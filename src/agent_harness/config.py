@@ -1,7 +1,7 @@
 """强类型配置加载模块（Pydantic v2 + python-dotenv）。
 
-设计要点：
-1. 使用 SecretStr 保护 API Key，防止打印配置或写入日志时意外泄露明文。
+支持双 API Profile（deepseek / qwen）自由切换，并在运行前由 CLI 进行选择与确认：
+1. 使用 SecretStr 保护所有 API Key，防止打印配置或写入日志时意外泄露明文。
 2. 环境变量优先于 .env 文件（load_dotenv(override=False)），符合 12-Factor 规范。
 3. 所有熔断阈值在启动时即完成强类型校验（Fail-Fast），避免运行时才暴露非法配置。
 """
@@ -9,10 +9,65 @@
 from __future__ import annotations
 
 import os
+from enum import StrEnum
 from pathlib import Path
 
 from dotenv import load_dotenv
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
+
+
+_PLACEHOLDER_KEYS = {
+    "",
+    "your_personal_deepseek_api_key_here",
+    "your_qwen_api_key_here",
+}
+
+
+class LLMProvider(StrEnum):
+    """支持的 LLM API 提供方。"""
+
+    DEEPSEEK = "deepseek"
+    QWEN = "qwen"
+
+
+class LLMProfile(BaseModel):
+    """单个 OpenAI 兼容模型端点的配置。"""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    provider: LLMProvider
+    api_key: SecretStr = Field(default=SecretStr(""))
+    base_url: str = Field(min_length=1)
+    model: str = Field(min_length=1)
+    input_price_per_1m_usd: float = Field(default=0.0, ge=0.0)
+    output_price_per_1m_usd: float = Field(default=0.0, ge=0.0)
+
+    @property
+    def has_api_key(self) -> bool:
+        """判断是否已配置非空且非占位符的 API Key。"""
+        raw = self.api_key.get_secret_value().strip()
+        return raw not in _PLACEHOLDER_KEYS
+
+
+def _default_profiles() -> dict[LLMProvider, LLMProfile]:
+    return {
+        LLMProvider.DEEPSEEK: LLMProfile(
+            provider=LLMProvider.DEEPSEEK,
+            api_key=SecretStr(""),
+            base_url="https://api.deepseek.com",
+            model="deepseek-chat",
+            input_price_per_1m_usd=0.27,
+            output_price_per_1m_usd=1.10,
+        ),
+        LLMProvider.QWEN: LLMProfile(
+            provider=LLMProvider.QWEN,
+            api_key=SecretStr(""),
+            base_url="http://localhost:8000/v1",
+            model="Qwen3.5-122B-A10B",
+            input_price_per_1m_usd=0.0,
+            output_price_per_1m_usd=0.0,
+        ),
+    }
 
 
 class AgentConfig(BaseModel):
@@ -20,15 +75,9 @@ class AgentConfig(BaseModel):
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    # LLM 接口配置（默认对接 DeepSeek OpenAI 兼容端点）
-    api_key: SecretStr = Field(default=SecretStr(""), description="DeepSeek / OpenAI 兼容 API Key")
-    base_url: str = Field(default="https://api.deepseek.com", min_length=1)
-    model: str = Field(default="deepseek-chat", min_length=1)
+    provider: LLMProvider = Field(default=LLMProvider.DEEPSEEK)
+    profiles: dict[LLMProvider, LLMProfile] = Field(default_factory=_default_profiles)
     temperature: float = Field(default=0.0, ge=0.0, le=2.0)
-
-    # 计费单价（用于本地实时估算费用熔断，单位：USD / 1M tokens）
-    input_price_per_1m_usd: float = Field(default=0.27, ge=0.0)
-    output_price_per_1m_usd: float = Field(default=1.10, ge=0.0)
 
     # 熔断与自愈阈值
     max_steps: int = Field(default=20, ge=1, le=200)
@@ -41,29 +90,75 @@ class AgentConfig(BaseModel):
     trace_dir: Path = Field(default=Path("traces"))
 
     @property
+    def active_profile(self) -> LLMProfile:
+        """返回当前激活提供方的模型配置。"""
+        return self.profiles[self.provider]
+
+    @property
+    def api_key(self) -> SecretStr:
+        return self.active_profile.api_key
+
+    @property
+    def base_url(self) -> str:
+        return self.active_profile.base_url
+
+    @property
+    def model(self) -> str:
+        return self.active_profile.model
+
+    @property
     def has_api_key(self) -> bool:
-        """判断是否已配置非空且非占位符的 API Key。"""
-        raw = self.api_key.get_secret_value().strip()
-        return bool(raw) and raw != "your_personal_deepseek_api_key_here"
+        return self.active_profile.has_api_key
+
+    def with_provider(self, provider: LLMProvider | str) -> AgentConfig:
+        """返回一个切换到指定 provider 的新配置副本（保持 frozen 不可变）。"""
+        target = LLMProvider(provider)
+        return self.model_copy(update={"provider": target})
 
     def estimate_cost_usd(self, prompt_tokens: int, completion_tokens: int) -> float:
-        """根据 Token 用量估算单次调用费用（USD）。"""
-        input_cost = (prompt_tokens / 1_000_000) * self.input_price_per_1m_usd
-        output_cost = (completion_tokens / 1_000_000) * self.output_price_per_1m_usd
+        """根据当前激活提供方的单价估算单次调用费用（USD）。"""
+        profile = self.active_profile
+        input_cost = (prompt_tokens / 1_000_000) * profile.input_price_per_1m_usd
+        output_cost = (completion_tokens / 1_000_000) * profile.output_price_per_1m_usd
         return round(input_cost + output_cost, 8)
 
     @classmethod
-    def from_env(cls, env_file: str | Path | None = ".env") -> AgentConfig:
+    def from_env(
+        cls,
+        env_file: str | Path | None = ".env",
+        provider: LLMProvider | str | None = None,
+    ) -> AgentConfig:
         """从环境变量与可选 .env 文件构造配置。"""
         if env_file is not None:
             env_path = Path(env_file)
             if env_path.exists():
                 load_dotenv(dotenv_path=env_path, override=False)
 
+        raw_provider = provider or os.getenv("AGENT_LLM_PROVIDER", LLMProvider.DEEPSEEK.value)
+        selected_provider = LLMProvider(str(raw_provider).strip().lower())
+
+        profiles = {
+            LLMProvider.DEEPSEEK: LLMProfile(
+                provider=LLMProvider.DEEPSEEK,
+                api_key=SecretStr(os.getenv("DEEPSEEK_API_KEY", "")),
+                base_url=os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com"),
+                model=os.getenv("DEEPSEEK_MODEL", "deepseek-chat"),
+                input_price_per_1m_usd=float(os.getenv("DEEPSEEK_INPUT_PRICE_PER_1M", "0.27")),
+                output_price_per_1m_usd=float(os.getenv("DEEPSEEK_OUTPUT_PRICE_PER_1M", "1.10")),
+            ),
+            LLMProvider.QWEN: LLMProfile(
+                provider=LLMProvider.QWEN,
+                api_key=SecretStr(os.getenv("QWEN_API_KEY", "")),
+                base_url=os.getenv("GROUP_MODEL_BASE_URL", "http://localhost:8000/v1"),
+                model=os.getenv("GROUP_MODEL_ID", "Qwen3.5-122B-A10B"),
+                input_price_per_1m_usd=float(os.getenv("QWEN_INPUT_PRICE_PER_1M", "0.0")),
+                output_price_per_1m_usd=float(os.getenv("QWEN_OUTPUT_PRICE_PER_1M", "0.0")),
+            ),
+        }
+
         return cls(
-            api_key=SecretStr(os.getenv("DEEPSEEK_API_KEY", "")),
-            base_url=os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com"),
-            model=os.getenv("DEEPSEEK_MODEL", "deepseek-chat"),
+            provider=selected_provider,
+            profiles=profiles,
             temperature=float(os.getenv("AGENT_TEMPERATURE", "0.0")),
             max_steps=int(os.getenv("AGENT_MAX_STEPS", "20")),
             max_cost_usd=float(os.getenv("AGENT_MAX_COST_USD", "0.50")),
