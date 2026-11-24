@@ -1,0 +1,39 @@
+# Environment & secrets (NEVER commit API keys or private data)
+.env
+.env.*
+!.env.example
+
+# Python caches & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+*.egg
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# Runtime outputs: traces, SQLite DBs, temporary sandboxes, eval runs
+traces/
+runs/
+*.jsonl
+*.db
+*.sqlite
+*.sqlite3
+.tmp_sandbox/
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
