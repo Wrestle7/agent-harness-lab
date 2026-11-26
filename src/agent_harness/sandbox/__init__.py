@@ -1,1 +1,23 @@
-"""隔离沙盒模块：临时目录复制、路径白名单校验与 Windows 进程树强杀。"""
+"""隔离沙盒模块导出。"""
+
+from agent_harness.sandbox.process import (
+    CommandResult,
+    kill_process_tree,
+    run_subprocess_in_sandbox,
+)
+from agent_harness.sandbox.workspace import (
+    DEFAULT_IGNORE_NAMES,
+    PathViolationError,
+    SandboxInitError,
+    SandboxWorkspace,
+)
+
+__all__ = [
+    "CommandResult",
+    "DEFAULT_IGNORE_NAMES",
+    "PathViolationError",
+    "SandboxInitError",
+    "SandboxWorkspace",
+    "kill_process_tree",
+    "run_subprocess_in_sandbox",
+]

@@ -1,0 +1,177 @@
+"""本地临时目录隔离沙盒与路径白名单校验。
+
+职责：
+1. 将目标任务仓库复制到独立临时目录，确保 Agent 任何修改不污染原项目。
+2. 所有文件读写路径必须经过 resolve_path() 严格解析真实路径（展开 ../ 与符号链接），
+   强制校验目标仍在沙盒根目录之内，拦截路径穿越攻击。
+"""
+
+from __future__ import annotations
+
+import os
+import shutil
+import stat
+import tempfile
+import time
+from pathlib import Path
+from typing import Any
+
+
+DEFAULT_IGNORE_NAMES: frozenset[str] = frozenset(
+    {
+        ".git",
+        "__pycache__",
+        ".pytest_cache",
+        ".mypy_cache",
+        ".ruff_cache",
+        ".venv",
+        "venv",
+    }
+)
+
+
+class SandboxInitError(RuntimeError):
+    """沙盒初始化失败（底层环境或源仓库不可用，应直接熔断停止）。"""
+
+
+class PathViolationError(PermissionError):
+    """文件路径越界（尝试访问沙盒根目录之外的路径或符号链接目标）。"""
+
+
+def _handle_remove_readonly(func: Any, path: str, _exc: Any) -> None:
+    """Windows 下清理只读文件（如只读缓存或索引）时的兜底处理。"""
+    try:
+        os.chmod(path, stat.S_IWRITE)
+        func(path)
+    except OSError:
+        pass
+
+
+class SandboxWorkspace:
+    """单次任务运行的隔离临时工作区。"""
+
+    def __init__(
+        self,
+        source_repo: str | Path,
+        *,
+        prefix: str = "agent-harness-",
+        ignore_names: frozenset[str] = DEFAULT_IGNORE_NAMES,
+        _existing_root: Path | None = None,
+    ) -> None:
+        self.source_repo = Path(source_repo)
+        self.prefix = prefix
+        self.ignore_names = ignore_names
+        self._temp_root: Path | None = None
+        self._repo_root: Path | None = _existing_root.resolve() if _existing_root else None
+        self._owns_dir = _existing_root is None
+
+    @classmethod
+    def from_existing_dir(cls, root: str | Path) -> SandboxWorkspace:
+        """基于已有隔离目录构造沙盒（cleanup 不会删除该目录，便于测试与外部托管）。"""
+        root_path = Path(root)
+        if not root_path.exists() or not root_path.is_dir():
+            raise SandboxInitError(f"目标目录不存在或不是文件夹: {root_path}")
+        return cls(source_repo=root_path, _existing_root=root_path)
+
+    @property
+    def root(self) -> Path:
+        """返回已解析的沙盒工作区绝对根路径。"""
+        if self._repo_root is None:
+            raise SandboxInitError("沙盒尚未初始化，请先调用 setup() 或使用 with 上下文。")
+        return self._repo_root
+
+    def setup(self) -> Path:
+        """复制源仓库到全新临时目录，并返回隔离后的根目录路径。"""
+        if self._repo_root is not None:
+            return self._repo_root
+
+        if not self.source_repo.exists() or not self.source_repo.is_dir():
+            raise SandboxInitError(f"源仓库不存在或不是目录: {self.source_repo}")
+
+        try:
+            temp_dir = Path(tempfile.mkdtemp(prefix=self.prefix))
+            repo_copy = temp_dir / "repo"
+            shutil.copytree(
+                self.source_repo,
+                repo_copy,
+                ignore=shutil.ignore_patterns(*self.ignore_names),
+                symlinks=False,
+            )
+        except OSError as exc:
+            raise SandboxInitError(f"初始化隔离沙盒失败: {exc}") from exc
+
+        self._temp_root = temp_dir
+        self._repo_root = repo_copy.resolve()
+        return self._repo_root
+
+    def cleanup(self) -> None:
+        """清理临时沙盒目录（仅清理自己创建的目录，带 Windows 短暂文件锁重试）。"""
+        if not self._owns_dir or self._temp_root is None:
+            return
+
+        target = self._temp_root
+        self._temp_root = None
+        self._repo_root = None
+
+        if not target.exists():
+            return
+
+        # Windows 上子进程刚被强杀时，文件句柄释放可能有几十毫秒延迟，做有限次短重试
+        for attempt in range(4):
+            try:
+                shutil.rmtree(target, onerror=_handle_remove_readonly)
+                return
+            except OSError:
+                if attempt == 3:
+                    shutil.rmtree(target, ignore_errors=True)
+                    return
+                time.sleep(0.1 * (attempt + 1))
+
+    def resolve_path(self, target: str | Path, *, must_exist: bool = False) -> Path:
+        """将任意路径解析为真实绝对路径，并严格校验其位于沙盒根目录内。
+
+        防护范围：
+        - 相对路径穿越（如 ../../.env）
+        - 绝对路径逃逸与 Windows 跨盘符路径（如 C:\\Windows\\win.ini）
+        - 符号链接指向沙盒外部（通过 resolve() 追踪真实目标）
+        """
+        root = self.root
+        raw_str = str(target).strip()
+        if not raw_str or "\x00" in raw_str:
+            raise PathViolationError(f"非法路径参数: {target!r}")
+
+        raw_path = Path(raw_str)
+        candidate = raw_path if raw_path.is_absolute() else (root / raw_path)
+
+        try:
+            resolved = candidate.resolve(strict=False)
+        except OSError as exc:
+            raise PathViolationError(f"路径解析失败: {target!r} ({exc})") from exc
+
+        if not resolved.is_relative_to(root):
+            raise PathViolationError(
+                f"路径越界拦截: {target!r} 解析为 {resolved}，超出沙盒目录 {root}"
+            )
+
+        if must_exist and not resolved.exists():
+            raise FileNotFoundError(f"沙盒内未找到路径: {target}")
+
+        return resolved
+
+    def to_relative_posix(self, path: Path) -> str:
+        """将沙盒内绝对路径转为统一的 POSIX 相对路径，方便展示给模型。"""
+        return path.resolve(strict=False).relative_to(self.root).as_posix()
+
+    def __enter__(self) -> SandboxWorkspace:
+        self.setup()
+        return self
+
+    def __exit__(self, exc_type: Any, exc: Any, tb: Any) -> None:
+        self.cleanup()
+
+    async def __aenter__(self) -> SandboxWorkspace:
+        self.setup()
+        return self
+
+    async def __aexit__(self, exc_type: Any, exc: Any, tb: Any) -> None:
+        self.cleanup()
