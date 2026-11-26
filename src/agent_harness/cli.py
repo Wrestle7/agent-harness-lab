@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import argparse
+import asyncio
 import platform
 import sys
 from collections.abc import Callable
@@ -15,6 +16,15 @@ from pathlib import Path
 
 from agent_harness import __version__
 from agent_harness.config import AgentConfig, LLMProvider
+from agent_harness.loop import AgentLoop, OpenAICompatibleLLMClient
+from agent_harness.sandbox import SandboxInitError, SandboxWorkspace
+from agent_harness.schemas import RunSummary, StopReason
+from agent_harness.tools import (
+    AutoApprovePolicy,
+    InteractivePermissionPolicy,
+    PermissionPolicy,
+    create_builtin_registry,
+)
 
 
 def _format_key_status(configured: bool) -> str:
@@ -132,7 +142,38 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Skip interactive API selection/confirmation (for scripts & evals)",
     )
+    run_parser.add_argument(
+        "--auto-approve-pytest",
+        action="store_true",
+        help="Allow run_pytest without interactive high-risk confirmation (for evals)",
+    )
     return parser
+
+
+async def _execute_agent_run(
+    config: AgentConfig,
+    repo_path: str | Path,
+    task: str,
+    *,
+    auto_approve_pytest: bool = False,
+) -> RunSummary:
+    """在隔离沙盒中运行完整 Agent Loop，并确保退出时关闭 HTTP 客户端与清理沙盒。"""
+    policy: PermissionPolicy = (
+        AutoApprovePolicy() if auto_approve_pytest else InteractivePermissionPolicy()
+    )
+    with SandboxWorkspace(repo_path) as sandbox:
+        registry = create_builtin_registry(
+            sandbox,
+            default_timeout_sec=config.tool_timeout_sec,
+        )
+        async with OpenAICompatibleLLMClient(config) as llm:
+            loop = AgentLoop(
+                config=config,
+                llm=llm,
+                registry=registry,
+                permission_policy=policy,
+            )
+            return await loop.run(task=task)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -154,11 +195,30 @@ def main(argv: list[str] | None = None) -> int:
         if not confirmed.has_api_key:
             print(f"错误：所选 provider={confirmed.provider.value} 尚未配置有效 API Key，请先在 .env 中填写。")
             return 1
+
+        try:
+            summary = asyncio.run(
+                _execute_agent_run(
+                    config=confirmed,
+                    repo_path=args.repo,
+                    task=args.task,
+                    auto_approve_pytest=args.auto_approve_pytest,
+                )
+            )
+        except SandboxInitError as exc:
+            print(f"沙盒初始化失败：{exc}")
+            return 1
+
+        print(f"\n=== Agent Run Summary ({summary.run_id}) ===")
+        print(f"Stop Reason: {summary.stop_reason.value}")
         print(
-            f"已确认使用 {confirmed.provider.value} ({confirmed.model})；"
-            "Agent Loop 与受控工具将在 W1 下一步接入。"
+            f"Budget:      steps={summary.budget.steps_used}, "
+            f"tokens={summary.budget.total_tokens}, "
+            f"cost=${summary.budget.total_cost_usd:.6f}"
         )
-        return 2
+        print(f"Trace File:  {summary.trace_path}")
+        print(f"Answer:\n{summary.final_answer}")
+        return 0 if summary.stop_reason == StopReason.COMPLETED else 1
 
     parser.print_help()
     return 1
