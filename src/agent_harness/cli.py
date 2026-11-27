@@ -152,6 +152,11 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Allow run_pytest without interactive high-risk confirmation (for evals)",
     )
+    run_parser.add_argument(
+        "--no-masking",
+        action="store_true",
+        help="Disable historical observation masking (for A/B ablation experiments)",
+    )
     return parser
 
 
@@ -208,6 +213,9 @@ def main(argv: list[str] | None = None) -> int:
         if not confirmed.has_api_key:
             print(f"错误：所选 provider={confirmed.provider.value} 尚未配置有效 API Key，请先在 .env 中填写。")
             return 1
+
+        if args.no_masking:
+            confirmed = confirmed.model_copy(update={"enable_observation_masking": False})
 
         try:
             summary = asyncio.run(

@@ -14,6 +14,7 @@ from typing import Any
 from uuid import uuid4
 
 from agent_harness.config import AgentConfig
+from agent_harness.context import ContextManager, ContextPolicy
 from agent_harness.loop.errors import (
     RetryPolicy,
     call_llm_with_retry,
@@ -65,6 +66,7 @@ class AgentLoop:
         permission_policy: PermissionPolicy,
         verifier: CompletionVerifier | None = None,
         retry_policy: RetryPolicy | None = None,
+        context_manager: ContextManager | None = None,
         max_verifier_rejections: int = 3,
         system_prompt: str = DEFAULT_SYSTEM_PROMPT,
     ) -> None:
@@ -74,6 +76,13 @@ class AgentLoop:
         self.permission_policy = permission_policy
         self.verifier = verifier
         self.retry_policy = retry_policy or RetryPolicy()
+        self.context_manager = context_manager or ContextManager(
+            ContextPolicy(
+                max_tool_output_chars=config.max_tool_output_chars,
+                enable_observation_masking=config.enable_observation_masking,
+                keep_recent_tool_messages=config.keep_recent_tool_messages,
+            )
+        )
         self.max_verifier_rejections = max_verifier_rejections
         self.system_prompt = system_prompt
 
@@ -102,6 +111,9 @@ class AgentLoop:
                 "max_cost_usd": self.config.max_cost_usd,
                 "max_validation_retries": self.config.max_validation_retries,
                 "loop_repeat_threshold": self.config.loop_repeat_threshold,
+                "max_tool_output_chars": self.context_manager.policy.max_tool_output_chars,
+                "enable_observation_masking": self.context_manager.policy.enable_observation_masking,
+                "keep_recent_tool_messages": self.context_manager.policy.keep_recent_tool_messages,
             },
         )
 
@@ -127,17 +139,33 @@ class AgentLoop:
                 break
 
             budget.steps_used = step
+            prepared = self.context_manager.prepare_messages_for_llm(messages)
+            if prepared.masked_count > 0:
+                trace.write_event(
+                    step=step,
+                    event_type="context_masked",
+                    payload={
+                        "masked_count": prepared.masked_count,
+                        "chars_before": prepared.chars_before,
+                        "chars_after": prepared.chars_after,
+                        "chars_saved": prepared.chars_saved,
+                    },
+                )
             trace.write_event(
                 step=step,
                 event_type="llm_request",
-                payload={"message_count": len(messages), "tool_count": len(openai_tools)},
+                payload={
+                    "message_count": len(prepared.messages),
+                    "tool_count": len(openai_tools),
+                    "context_chars": prepared.chars_after,
+                },
             )
 
             # 2. 调用大模型（临时网络/429/5xx 自动指数退避重试；400/401 零重试立刻停止）
             try:
                 response = await call_llm_with_retry(
                     self.llm,
-                    messages,
+                    prepared.messages,
                     openai_tools,
                     retry_policy=self.retry_policy,
                     trace=trace,
@@ -227,13 +255,26 @@ class AgentLoop:
                     )
                     break
 
-                # 将真实 pytest 失败输出打回给模型继续修复
+                # 将真实 pytest 失败输出经头尾截断后打回给模型继续修复（防 200KB 日志撑爆上下文）
+                ver_trunc = self.context_manager.format_tool_output(ver.output)
+                if ver_trunc.truncated:
+                    trace.write_event(
+                        step=step,
+                        event_type="context_truncated",
+                        payload={
+                            "tool_call_id": "verifier",
+                            "name": "verifier_pytest",
+                            "original_chars": ver_trunc.original_chars,
+                            "final_chars": ver_trunc.final_chars,
+                            "omitted_chars": ver_trunc.omitted_chars,
+                        },
+                    )
                 messages.append(
                     {
                         "role": Role.USER.value,
                         "content": (
                             "【系统客观验收未通过】禁止提前结束任务。独立运行 pytest 结果如下：\n"
-                            f"{ver.output}\n\n"
+                            f"{ver_trunc.text}\n\n"
                             "请继续定位并修复业务源码（禁止修改测试文件），待 pytest 全部通过后再总结。"
                         ),
                     }
@@ -313,11 +354,24 @@ class AgentLoop:
                     trace=trace,
                     step=step,
                 )
+                trunc = self.context_manager.format_tool_output(result.content)
+                if trunc.truncated:
+                    trace.write_event(
+                        step=step,
+                        event_type="context_truncated",
+                        payload={
+                            "tool_call_id": tc.id,
+                            "name": tc.name,
+                            "original_chars": trunc.original_chars,
+                            "final_chars": trunc.final_chars,
+                            "omitted_chars": trunc.omitted_chars,
+                        },
+                    )
                 messages.append(
                     {
                         "role": Role.TOOL.value,
                         "tool_call_id": tc.id,
-                        "content": result.content,
+                        "content": trunc.text,
                     }
                 )
 

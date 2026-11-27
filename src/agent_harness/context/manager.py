@@ -1,0 +1,190 @@
+"""上下文管理模块：大工具输出头尾截断 + 历史旧工具输出折叠（Observation Masking）。
+
+核心取舍：
+1. 头尾截断（默认前 40% + 后 60%）：Python / pytest 最关键的 AssertionError 和失败摘要
+   永远在尾部，只留头部会把关键报错切掉；偏重尾部可最大化保留排障线索。
+2. Observation Masking 而非 LLM 摘要压缩：
+   - 零额外 LLM 调用与延迟；
+   - 不改写历史 assistant 思考与 tool_calls 参数，绝不删减 role="tool" 消息（杜绝 API 400）；
+   - 仅将保护窗口之外且较长的旧工具正文折叠为单行占位符，并支持开关用于 A/B 对比实验。
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from agent_harness.schemas import Role
+
+
+class ContextPolicy(BaseModel):
+    """上下文截断与旧输出折叠的配置策略。"""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    max_tool_output_chars: int = Field(default=8_000, ge=200, le=200_000)
+    head_ratio: float = Field(default=0.4, ge=0.1, le=0.9)
+    enable_observation_masking: bool = Field(default=True)
+    keep_recent_tool_messages: int = Field(default=2, ge=0, le=20)
+    min_chars_to_mask: int = Field(default=200, ge=50, le=10_000)
+
+
+class TruncationResult(BaseModel):
+    """单条工具输出头尾截断后的统计结果。"""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    text: str
+    truncated: bool
+    original_chars: int = Field(ge=0)
+    final_chars: int = Field(ge=0)
+    omitted_chars: int = Field(ge=0)
+
+
+class MaskingResult(BaseModel):
+    """单轮发送给模型前的旧输出折叠视图与省字统计。"""
+
+    model_config = ConfigDict(extra="forbid")
+
+    messages: list[dict[str, Any]]
+    masked_count: int = Field(default=0, ge=0)
+    chars_before: int = Field(default=0, ge=0)
+    chars_after: int = Field(default=0, ge=0)
+    chars_saved: int = Field(default=0, ge=0)
+
+
+def truncate_head_tail(
+    text: str,
+    *,
+    max_chars: int = 8_000,
+    head_ratio: float = 0.4,
+) -> TruncationResult:
+    """对超长工具输出执行头尾截断，严格保证输出长度 <= max_chars。"""
+    original_len = len(text)
+    if original_len <= max_chars:
+        return TruncationResult(
+            text=text,
+            truncated=False,
+            original_chars=original_len,
+            final_chars=original_len,
+            omitted_chars=0,
+        )
+
+    # 先按最坏占位长度估算，再精确扣除，确保最终拼接长度严格不超过 max_chars
+    approx_marker = (
+        f"\n\n... [输出过长已头尾截断，中间省略 {original_len} 字符；"
+        "如需细节请缩小范围分页读取] ...\n\n"
+    )
+    body_budget = max(0, max_chars - len(approx_marker))
+    head_chars = int(body_budget * head_ratio)
+    tail_chars = body_budget - head_chars
+    omitted = max(0, original_len - head_chars - tail_chars)
+
+    marker = (
+        f"\n\n... [输出过长已头尾截断，中间省略 {omitted} 字符；"
+        "如需细节请缩小范围分页读取] ...\n\n"
+    )
+    if len(marker) > max_chars:
+        clipped = marker[:max_chars]
+        return TruncationResult(
+            text=clipped,
+            truncated=True,
+            original_chars=original_len,
+            final_chars=len(clipped),
+            omitted_chars=original_len,
+        )
+
+    head_part = text[:head_chars] if head_chars > 0 else ""
+    tail_part = text[-tail_chars:] if tail_chars > 0 else ""
+    final_text = f"{head_part}{marker}{tail_part}"
+    return TruncationResult(
+        text=final_text,
+        truncated=True,
+        original_chars=original_len,
+        final_chars=len(final_text),
+        omitted_chars=omitted,
+    )
+
+
+def _extract_tool_name_map(messages: list[dict[str, Any]]) -> dict[str, str]:
+    """从历史 assistant.tool_calls 中提取 tool_call_id -> tool_name 映射，供折叠提示展示。"""
+    mapping: dict[str, str] = {}
+    for msg in messages:
+        if msg.get("role") != Role.ASSISTANT.value:
+            continue
+        for tc in msg.get("tool_calls") or ():
+            tc_id = tc.get("id")
+            func = tc.get("function") or {}
+            name = func.get("name")
+            if isinstance(tc_id, str) and isinstance(name, str):
+                mapping[tc_id] = name
+    return mapping
+
+
+class ContextManager:
+    """负责单条工具输出截断与多轮历史旧输出折叠（不破坏原始 messages 列表）。"""
+
+    def __init__(self, policy: ContextPolicy | None = None) -> None:
+        self.policy = policy or ContextPolicy()
+
+    def format_tool_output(self, content: str) -> TruncationResult:
+        """工具结果写入对话历史前调用：超长时做头尾截断。"""
+        return truncate_head_tail(
+            content,
+            max_chars=self.policy.max_tool_output_chars,
+            head_ratio=self.policy.head_ratio,
+        )
+
+    def prepare_messages_for_llm(self, messages: list[dict[str, Any]]) -> MaskingResult:
+        """发送给 LLM 前构造轻量请求视图：只折叠保护窗口之外的较长旧 role='tool' 正文。"""
+        tool_indices = [
+            idx for idx, msg in enumerate(messages) if msg.get("role") == Role.TOOL.value
+        ]
+        tool_name_map = _extract_tool_name_map(messages)
+
+        if self.policy.enable_observation_masking:
+            keep_n = self.policy.keep_recent_tool_messages
+            protected = set(tool_indices[-keep_n:]) if keep_n > 0 else set()
+        else:
+            protected = set(tool_indices)
+
+        view: list[dict[str, Any]] = []
+        masked_count = 0
+        chars_before = 0
+        chars_after = 0
+
+        for idx, msg in enumerate(messages):
+            copied = dict(msg)
+            content = copied.get("content")
+            if isinstance(content, str):
+                chars_before += len(content)
+
+            if (
+                copied.get("role") == Role.TOOL.value
+                and idx not in protected
+                and isinstance(content, str)
+                and len(content) > self.policy.min_chars_to_mask
+            ):
+                call_id = str(copied.get("tool_call_id", ""))
+                tool_name = tool_name_map.get(call_id, "tool")
+                placeholder = (
+                    f"[已折叠历史工具输出：{tool_name}，原长 {len(content)} 字符；"
+                    "如需原文请重新调用该工具]"
+                )
+                if len(placeholder) < len(content):
+                    copied["content"] = placeholder
+                    masked_count += 1
+
+            final_content = copied.get("content")
+            if isinstance(final_content, str):
+                chars_after += len(final_content)
+            view.append(copied)
+
+        return MaskingResult(
+            messages=view,
+            masked_count=masked_count,
+            chars_before=chars_before,
+            chars_after=chars_after,
+            chars_saved=max(0, chars_before - chars_after),
+        )

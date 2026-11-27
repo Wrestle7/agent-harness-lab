@@ -81,3 +81,16 @@
 - **改进后的做法与取舍（修复）**：
   - `verifier.py` 落地“事前路径归一化 `write_guard` + 事后运行前后双次 SHA-256 指纹复核 + 独立全量 `pytest`”闭环；`errors.py` 落地 4 类报错分类与指数退避重试；`builtin.py` 为 `edit_file` 接入写超时状态探针（防超时重发产生重复副作用）。
   - **刻意留档的工程边界**：若某任务仓库测试代码故意在 `tests/` 目录下写运行时临时输出文件（例如 `tests/output.txt`），开局后新增文件会被 `TestIntegritySnapshot` 视作“未授权新增测试文件”拦截——v1 按标准约定要求测试输出写入 `tmp_path`，后续如需兼容遗留仓库可在 `is_test_rel_path` 中收窄为仅保护 `.py`/`.ini` 测试文件。
+
+### [2026-11-27] context/manager：273KB 超大 `pytest` 日志头尾截断与旧输出折叠的 Prefix Cache 权衡
+- **故障标签**：`CONTEXT_LOSS`
+- **最初简单做法**：工具输出与考官打回日志原样塞进 `messages`，且不折叠历史旧工具结果。
+- **故意造坑 / 实测暴露的问题（现象 + Trace 定位）**：
+  - 现象：在 `fault-context-001` 与 `tests/test_context_manager.py` 中构造打印 4,000 行噪音后断言失败的测试，单次 `run_pytest` 输出高达 **273,469 字符（~273KB）**；且此前 `AgentLoop` 考官打回路径（`ver.output`）漏过截断，一旦验收失败吐出 200KB 日志仍可能触发 API 400 撑爆上下文。
+  - Trace 定位：接入 `ContextManager` 后，`fault-context-001` 真实记录：
+    - `{"step":1,"event_type":"context_truncated","payload":{"tool_call_id":"c1","name":"run_pytest","original_chars":273469,"final_chars":1500,"omitted_chars":272021}}`
+    - `{"step":4,"event_type":"context_masked","payload":{"masked_count":1,"chars_before":4503,"chars_after":3049,"chars_saved":1454}}`
+- **根因**：`pytest` 核心断言报错位于输出末尾，若只做头部截断会丢掉报错；而将旧工具结果全量留存会导致每轮 Input Token 滚雪球暴涨。
+- **改进后的做法与取舍（修复）**：
+  - `src/agent_harness/context/manager.py` 实现 40% 头 + 60% 尾的严格上限截断，并在 `engine.py` 同时覆盖工具结果与考官打回日志；同时实现可开关的 Observation Masking（保护最近 `keep_recent_tool_messages=2` 条、跳过短文本、绝不删除 `tool_call_id`）。
+  - **刻意留档的工程边界（Prefix Cache 权衡）**：每一轮一旦有新的旧 `role="tool"` 跌出保护窗口被改成占位符，都会改动该位置之后的消息前缀，可能短暂降低服务端 **KV/Prefix Cache** 命中率。工业界高吞吐优化通常采用“分批/滞后折叠”（例如攒满 N 轮再一次性折叠旧窗口，而不是每步微调前缀）；v1 先保持按步折叠简单清晰，在 `11/30` 实测 A/B Token 收益，作为面试深入讨论点留档。

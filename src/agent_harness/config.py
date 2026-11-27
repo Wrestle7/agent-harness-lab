@@ -86,6 +86,11 @@ class AgentConfig(BaseModel):
     max_validation_retries: int = Field(default=3, ge=1, le=10)
     loop_repeat_threshold: int = Field(default=3, ge=2, le=20)
 
+    # 上下文管理（截断与旧输出折叠开关，用于 A/B 对比实验）
+    max_tool_output_chars: int = Field(default=8_000, ge=200, le=200_000)
+    enable_observation_masking: bool = Field(default=True)
+    keep_recent_tool_messages: int = Field(default=2, ge=0, le=20)
+
     # Trace 日志目录
     trace_dir: Path = Field(default=Path("traces"))
 
@@ -156,6 +161,9 @@ class AgentConfig(BaseModel):
             ),
         }
 
+        raw_masking = os.getenv("AGENT_ENABLE_OBSERVATION_MASKING", "true").strip().lower()
+        enable_masking = raw_masking not in {"0", "false", "no", "off"}
+
         return cls(
             provider=selected_provider,
             profiles=profiles,
@@ -165,5 +173,8 @@ class AgentConfig(BaseModel):
             tool_timeout_sec=float(os.getenv("AGENT_TOOL_TIMEOUT_SEC", "30")),
             max_validation_retries=int(os.getenv("AGENT_MAX_VALIDATION_RETRIES", "3")),
             loop_repeat_threshold=int(os.getenv("AGENT_LOOP_REPEAT_THRESHOLD", "3")),
+            max_tool_output_chars=int(os.getenv("AGENT_MAX_TOOL_OUTPUT_CHARS", "8000")),
+            enable_observation_masking=enable_masking,
+            keep_recent_tool_messages=int(os.getenv("AGENT_KEEP_RECENT_TOOL_MESSAGES", "2")),
             trace_dir=Path(os.getenv("AGENT_TRACE_DIR", "traces")),
         )
