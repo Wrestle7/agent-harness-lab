@@ -16,7 +16,12 @@ from pathlib import Path
 
 from agent_harness import __version__
 from agent_harness.config import AgentConfig, LLMProvider
-from agent_harness.loop import AgentLoop, OpenAICompatibleLLMClient
+from agent_harness.loop import (
+    AgentLoop,
+    OpenAICompatibleLLMClient,
+    PytestCompletionVerifier,
+    make_no_test_edit_guard,
+)
 from agent_harness.sandbox import SandboxInitError, SandboxWorkspace
 from agent_harness.schemas import RunSummary, StopReason
 from agent_harness.tools import (
@@ -157,11 +162,18 @@ async def _execute_agent_run(
     *,
     auto_approve_pytest: bool = False,
 ) -> RunSummary:
-    """在隔离沙盒中运行完整 Agent Loop，并确保退出时关闭 HTTP 客户端与清理沙盒。"""
-    policy: PermissionPolicy = (
-        AutoApprovePolicy() if auto_approve_pytest else InteractivePermissionPolicy()
-    )
+    """在隔离沙盒中运行完整 Agent Loop，自动装配防作弊护栏与 pytest 客观验证器。"""
     with SandboxWorkspace(repo_path) as sandbox:
+        write_guard = make_no_test_edit_guard(sandbox)
+        policy: PermissionPolicy = (
+            AutoApprovePolicy(write_guard=write_guard)
+            if auto_approve_pytest
+            else InteractivePermissionPolicy(write_guard=write_guard)
+        )
+        verifier = PytestCompletionVerifier(
+            sandbox,
+            timeout_sec=config.tool_timeout_sec,
+        )
         registry = create_builtin_registry(
             sandbox,
             default_timeout_sec=config.tool_timeout_sec,
@@ -172,6 +184,7 @@ async def _execute_agent_run(
                 llm=llm,
                 registry=registry,
                 permission_policy=policy,
+                verifier=verifier,
             )
             return await loop.run(task=task)
 

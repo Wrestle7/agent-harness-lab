@@ -97,6 +97,9 @@ async def run_subprocess_in_sandbox(
     # 强制子进程使用 UTF-8，避免 Windows 控制台默认 GBK 产生乱码
     merged_env["PYTHONUTF8"] = "1"
     merged_env["PYTHONIOENCODING"] = "utf-8"
+    # 禁用 .pyc 字节码缓存：防止 Agent 在 1 秒内做等长替换（如 `-` -> `+`）后，
+    # Python 因 .pyc 的 1 秒级 mtime 与文件字节数均未变化而误读旧缓存导致 pytest 假失败
+    merged_env["PYTHONDONTWRITEBYTECODE"] = "1"
     if env:
         merged_env.update(env)
 

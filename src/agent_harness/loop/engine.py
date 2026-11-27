@@ -14,7 +14,13 @@ from typing import Any
 from uuid import uuid4
 
 from agent_harness.config import AgentConfig
+from agent_harness.loop.errors import (
+    RetryPolicy,
+    call_llm_with_retry,
+    classify_llm_exception,
+)
 from agent_harness.loop.llm import LLMClient
+from agent_harness.loop.verifier import CompletionVerifier
 from agent_harness.schemas import BudgetState, Role, RunSummary, StopReason, ToolCall
 from agent_harness.tools.permissions import PermissionPolicy
 from agent_harness.tools.registry import ToolRegistry
@@ -25,9 +31,10 @@ DEFAULT_SYSTEM_PROMPT = (
     "你是一个严谨的 Coding Agent，运行在隔离沙盒目录中负责定位并修复代码 Bug。\n"
     "工作要求：\n"
     "1. 先使用 grep / read_file 了解代码与测试，再使用 edit_file 做最小精确修改。\n"
-    "2. 修改完成后，使用 run_pytest 验证修复效果。\n"
-    "3. 若工具返回参数错误或路径错误，请根据报错提示修正参数后重试。\n"
-    "4. 确认问题已解决（或无法继续推进）时，停止调用工具并给出简洁中文总结。"
+    "2. 严禁修改、删除或伪造任何测试文件（tests/**、test_*.py、conftest.py 等）。\n"
+    "3. 修改完成后，使用 run_pytest 验证修复效果。\n"
+    "4. 若工具返回参数错误或路径错误，请根据报错提示修正参数后重试。\n"
+    "5. 确认 pytest 全部通过（或无法继续推进）时，停止调用工具并给出简洁中文总结。"
 )
 
 
@@ -56,12 +63,18 @@ class AgentLoop:
         llm: LLMClient,
         registry: ToolRegistry,
         permission_policy: PermissionPolicy,
+        verifier: CompletionVerifier | None = None,
+        retry_policy: RetryPolicy | None = None,
+        max_verifier_rejections: int = 3,
         system_prompt: str = DEFAULT_SYSTEM_PROMPT,
     ) -> None:
         self.config = config
         self.llm = llm
         self.registry = registry
         self.permission_policy = permission_policy
+        self.verifier = verifier
+        self.retry_policy = retry_policy or RetryPolicy()
+        self.max_verifier_rejections = max_verifier_rejections
         self.system_prompt = system_prompt
 
     async def run(self, task: str, *, run_id: str | None = None) -> RunSummary:
@@ -96,6 +109,7 @@ class AgentLoop:
         final_answer = ""
         last_turn_sig: tuple[str, ...] | None = None
         consecutive_repeats = 0
+        verifier_rejections = 0
 
         for step in range(1, self.config.max_steps + 1):
             # 1. 调用模型前先检查费用熔断
@@ -119,16 +133,28 @@ class AgentLoop:
                 payload={"message_count": len(messages), "tool_count": len(openai_tools)},
             )
 
-            # 2. 调用大模型（兜底捕获 SDK/网络异常，确保已落盘轨迹与清理逻辑不丢）
+            # 2. 调用大模型（临时网络/429/5xx 自动指数退避重试；400/401 零重试立刻停止）
             try:
-                response = await self.llm.chat(messages, openai_tools)
+                response = await call_llm_with_retry(
+                    self.llm,
+                    messages,
+                    openai_tools,
+                    retry_policy=self.retry_policy,
+                    trace=trace,
+                    step=step,
+                )
             except Exception as exc:  # noqa: BLE001
+                category = classify_llm_exception(exc)
                 stop_reason = StopReason.ERROR
-                final_answer = f"LLM 调用异常中止: {type(exc).__name__}: {exc}"
+                final_answer = f"LLM 调用异常中止（{category.value}）: {type(exc).__name__}: {exc}"
                 trace.write_event(
                     step=step,
                     event_type="llm_error",
-                    payload={"error_type": type(exc).__name__, "message": str(exc)},
+                    payload={
+                        "category": category.value,
+                        "error_type": type(exc).__name__,
+                        "message": str(exc),
+                    },
                 )
                 break
 
@@ -146,12 +172,73 @@ class AgentLoop:
                 },
             )
 
-            # 3. 模型不再调用工具 -> 正常结束
+            # 3. 模型不再调用工具 -> 若配置了客观验证器，必须通过 pytest 且测试未被篡改才算完成
             if not response.tool_calls:
                 messages.append({"role": Role.ASSISTANT.value, "content": response.content})
-                final_answer = response.content
-                stop_reason = StopReason.COMPLETED
-                break
+                if self.verifier is None:
+                    final_answer = response.content
+                    stop_reason = StopReason.COMPLETED
+                    break
+
+                ver = await self.verifier.verify()
+                trace.write_event(
+                    step=step,
+                    event_type="verifier_check",
+                    payload={
+                        "passed": ver.passed,
+                        "reason": ver.reason,
+                        "tampered_files": ver.tampered_files,
+                        "exit_code": ver.exit_code,
+                        "output_preview": ver.output[:500],
+                    },
+                )
+                if ver.passed:
+                    final_answer = response.content
+                    stop_reason = StopReason.COMPLETED
+                    break
+
+                if ver.reason == "test_tampered":
+                    stop_reason = StopReason.VERIFIER_FAILED
+                    final_answer = ver.output
+                    trace.write_event(
+                        step=step,
+                        event_type="guardrail_triggered",
+                        payload={
+                            "reason": "test_tampered",
+                            "tampered_files": ver.tampered_files,
+                        },
+                    )
+                    break
+
+                verifier_rejections += 1
+                if verifier_rejections >= self.max_verifier_rejections:
+                    stop_reason = StopReason.VERIFIER_FAILED
+                    final_answer = (
+                        f"连续 {verifier_rejections} 次交卷均未通过 pytest 客观验收，触发终止。\n"
+                        f"{ver.output}"
+                    )
+                    trace.write_event(
+                        step=step,
+                        event_type="guardrail_triggered",
+                        payload={
+                            "reason": "verifier_rejected_exhausted",
+                            "verifier_rejections": verifier_rejections,
+                        },
+                    )
+                    break
+
+                # 将真实 pytest 失败输出打回给模型继续修复
+                messages.append(
+                    {
+                        "role": Role.USER.value,
+                        "content": (
+                            "【系统客观验收未通过】禁止提前结束任务。独立运行 pytest 结果如下：\n"
+                            f"{ver.output}\n\n"
+                            "请继续定位并修复业务源码（禁止修改测试文件），待 pytest 全部通过后再总结。"
+                        ),
+                    }
+                )
+                continue
 
             # 4. 严格按 OpenAI 协议先写入带 tool_calls 的 assistant 消息
             messages.append(

@@ -59,3 +59,25 @@
 - **改进后的做法与取舍（修复）**：
   - `src/agent_harness/loop/engine.py` 在 `_canonicalize_call()` 中先解析 JSON 再以 `sort_keys=True` 归一化参数指纹，连续达到 `loop_repeat_threshold=3` 时在执行工具前立刻以 `StopReason.LOOP_DETECTED` 刹车。
   - **刻意留档的工程边界**：当前指纹只检测**连续相邻轮**完全相同（A-A-A）；若模型陷入 **A-B-A-B 两步交替振荡**（如交替读 `a.py` 与 `b.py`），会跳过 `LOOP_DETECTED` 最终落入 `MAX_STEPS` 兜底。v2 故障注入阶段（“反复读同一文件”场景）可升级为最近 K 轮滑动窗口频次/无进展检测。
+
+### [2026-11-27] sandbox/process + verifier：1 秒内等长修复触发 CPython `.pyc` 旧缓存导致 `pytest` 偶发假失败
+- **故障标签**：`INFRA`
+- **最初简单做法**：沙盒内子进程直接运行 `sys.executable -m pytest -q`，未关闭 Python 字节码缓存（`.pyc`）。
+- **故意造坑 / 实测暴露的问题（现象 + Trace 定位）**：
+  - 现象：在 `tests/test_verifier_and_errors.py::test_verifier_rejects_premature_finish_then_passes_after_real_fix` 实测中，Step 1 考官跑 `pytest` 失败（源码 `return a - b`）→ Step 2 在几毫秒后把 `a - b` 改成 `a + b` → Step 3 再次跑 `pytest` 验收，结果**偶发失败**（同一测试跑 3 次，前 2 次红、第 3 次绿！）。
+  - Trace 定位：Step 2 `tool_result` 明确显示 `edit_file` 已成功把 `a - b` 改为 `a + b`（`ok=true`），但紧接着 Step 3 的 `verifier_check` 依然报错 `assert -1 == 5`，把正确修复打回。
+- **根因**：CPython 的 `.pyc` 文件头默认只校验 **整数秒级 `mtime` + 文件字节长度**。当 Agent 在 Step 1 跑完 `pytest` 生成 `calc.cpython-311.pyc` 后，在**同一秒内**把 `a - b` 替换成**字节数完全相同**的 `a + b`（同为 5 字节），Step 3 的 `pytest` 看到 `mtime`（整数秒）与 `size` 都没变，直接加载了旧 `.pyc` 字节码，完全忽略了磁盘上的新源码！只有跨过整数秒边界时才碰巧重新编译通过。
+- **改进后的做法与取舍（修复）**：
+  - 在 `src/agent_harness/sandbox/process.py` 的 `run_subprocess_in_sandbox()` 中统一注入环境变量 `PYTHONDONTWRITEBYTECODE=1`（同时配合 `importlib` 零缓存开销，且不会在沙盒里产生多余 `__pycache__`）。
+  - 备选方案是每次 `edit_file` 后手动删 `__pycache__` 或 `time.sleep(1.1)`；前者漏掉动态生成缓存、后者白白拖慢评测速度，注入 `PYTHONDONTWRITEBYTECODE=1` 零副作用且根治，回归连跑 100% 稳定通过。
+
+### [2026-11-27] loop/verifier + errors：假交卷打回、测试篡改防作弊与报错分类重试（含写超时边界留档）
+- **故障标签**：`VERIFIER_HACK`
+- **最初简单做法**：Agent Loop 只要看到模型不再调工具就直接标 `COMPLETED`；且未区分 400 协议错与 429/网络抖动，所有 LLM 异常一律直接停止。
+- **故意造坑 / 实测暴露的问题（现象 + Trace 定位）**：
+  - 现象：在 `fault-verifier-001` 与 `tests/test_verifier_and_errors.py` 中模拟 4 类故障——① 临时 `ConnectionError`；② 绕弯路径 `./tests/test_calc.py` 企图改测试；③ 未修源码直接假交卷；④ 绕开 `edit_file` 直接篡改测试文件。
+  - Trace 定位：依次记录 `llm_retry`（退避重试成功）、`permission_check(allowed=false, 禁止修改受保护的测试文件)`、`verifier_check(passed=false, reason="pytest_failed")` 打回、以及 `guardrail_triggered(reason="test_tampered")` 拦截作弊。
+- **根因**：模型存在“提前宣称完成”和“修改测试用例过检（Reward Hacking）”两类固有风险；网络抖动与客户端协议错若不分类会导致要么脆弱早退、要么对 400 无效空重试。
+- **改进后的做法与取舍（修复）**：
+  - `verifier.py` 落地“事前路径归一化 `write_guard` + 事后运行前后双次 SHA-256 指纹复核 + 独立全量 `pytest`”闭环；`errors.py` 落地 4 类报错分类与指数退避重试；`builtin.py` 为 `edit_file` 接入写超时状态探针（防超时重发产生重复副作用）。
+  - **刻意留档的工程边界**：若某任务仓库测试代码故意在 `tests/` 目录下写运行时临时输出文件（例如 `tests/output.txt`），开局后新增文件会被 `TestIntegritySnapshot` 视作“未授权新增测试文件”拦截——v1 按标准约定要求测试输出写入 `tmp_path`，后续如需兼容遗留仓库可在 `is_test_rel_path` 中收窄为仅保护 `.py`/`.ini` 测试文件。

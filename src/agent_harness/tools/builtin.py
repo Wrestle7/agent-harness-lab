@@ -5,13 +5,16 @@
 
 from __future__ import annotations
 
+import asyncio
 import os
 import re
 import sys
+from collections.abc import Awaitable, Callable
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from agent_harness.loop.errors import ProbeOutcome, execute_write_with_state_probe
 from agent_harness.sandbox.process import run_subprocess_in_sandbox
 from agent_harness.sandbox.workspace import DEFAULT_IGNORE_NAMES, SandboxWorkspace
 from agent_harness.tools.permissions import PermissionLevel
@@ -104,11 +107,18 @@ def create_builtin_registry(
     sandbox: SandboxWorkspace,
     *,
     default_timeout_sec: float = 30.0,
+    write_timeout_sec: float = 10.0,
     max_read_lines: int = DEFAULT_MAX_READ_LINES,
     max_file_bytes: int = DEFAULT_MAX_FILE_BYTES,
+    write_bytes_fn: Callable[[Path, bytes], Awaitable[None]] | None = None,
 ) -> ToolRegistry:
     """创建并注册 v1 的 4 个内置工具，全部绑定到指定沙盒实例。"""
     registry = ToolRegistry()
+
+    async def _default_write_bytes(path: Path, data: bytes) -> None:
+        await asyncio.to_thread(path.write_bytes, data)
+
+    effective_writer = write_bytes_fn or _default_write_bytes
 
     async def handle_read_file(args: ReadFileArgs) -> ToolOutput:
         resolved = sandbox.resolve_path(args.path, must_exist=True)
@@ -268,14 +278,39 @@ def create_builtin_registry(
         updated = original.replace(args.old_text, args.new_text, 1)
         if newline_style == "\r\n":
             updated = updated.replace("\n", "\r\n")
-        resolved.write_bytes(updated.encode("utf-8"))
+        target_bytes = updated.encode("utf-8")
+
+        def _probe_edit_state() -> ProbeOutcome:
+            try:
+                cur_bytes = resolved.read_bytes()
+            except OSError:
+                return "uncertain"
+            if cur_bytes == target_bytes:
+                return "applied"
+            if cur_bytes == raw_bytes:
+                return "not_applied"
+            return "uncertain"
+
+        probe = await execute_write_with_state_probe(
+            lambda: effective_writer(resolved, target_bytes),
+            _probe_edit_state,
+            timeout_sec=write_timeout_sec,
+        )
+        if not probe.succeeded:
+            return ToolOutput(
+                ok=False,
+                error_type="write_timeout",
+                content=f"修改 `{sandbox.to_relative_posix(resolved)}` 失败：{probe.message}",
+            )
+
         old_lines = len(args.old_text.splitlines())
         new_lines = len(args.new_text.splitlines())
+        extra_note = f"（{probe.message}）" if probe.timed_out else ""
         return ToolOutput(
             ok=True,
             content=(
                 f"已成功修改 `{sandbox.to_relative_posix(resolved)}` "
-                f"（替换 1 处：{old_lines} 行 -> {new_lines} 行）。"
+                f"（替换 1 处：{old_lines} 行 -> {new_lines} 行）。{extra_note}"
             ),
         )
 

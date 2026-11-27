@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from agent_harness.config import AgentConfig
-from agent_harness.loop import AgentLoop, LLMResponse
+from agent_harness.loop import AgentLoop, LLMResponse, RetryPolicy
 from agent_harness.sandbox import SandboxWorkspace
 from agent_harness.schemas import Role, StopReason, TokenUsage, ToolCall
 from agent_harness.tools import AutoApprovePolicy, create_builtin_registry
@@ -306,6 +306,7 @@ def test_agent_loop_handles_llm_exception_cleanly(tmp_path: Path) -> None:
                 llm=fake_llm,
                 registry=create_builtin_registry(sandbox),
                 permission_policy=AutoApprovePolicy(),
+                retry_policy=RetryPolicy(max_retries=0),
             )
             return await loop.run("test llm error", run_id="run-llm-err")
 

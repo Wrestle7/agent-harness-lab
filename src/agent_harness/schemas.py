@@ -26,6 +26,7 @@ class StopReason(StrEnum):
     """Agent Loop 的显式终止原因（有限状态机终态枚举）。"""
 
     COMPLETED = "completed"
+    VERIFIER_FAILED = "verifier_failed"
     MAX_STEPS = "max_steps"
     MAX_COST = "max_cost"
     LOOP_DETECTED = "loop_detected"
