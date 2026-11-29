@@ -1,0 +1,431 @@
+"""自动化评测引擎与开/关折叠 A/B 对照报告器（原生 Python + Pydantic v2）。
+
+核心设计：
+1. Fail-Fast 加载校验：启动前校验全部 benchmarks/task_*/task.json，缺字段立刻报错。
+2. 客观唯一真值：每个试次独立隔离沙盒 + 禁改测试护栏 + PytestCompletionVerifier，
+   以“测试文件 SHA-256 零篡改且独立 pytest 退出码为 0”作为唯一 passed=True 标准。
+3. 单试次故障隔离 + 实时落盘：每跑完 1 趟立刻追加写入 trials.jsonl 并 flush，
+   单条异常或中途 Ctrl+C 不会丢失已完成试次的结果与 Trace。
+4. 自动汇总 Pass@1、平均 Token、费用、端到端延迟与 A/B 省 Token 比例，
+   并自动附注小样本统计边界说明。
+"""
+
+from __future__ import annotations
+
+import json
+import time
+from collections import Counter
+from collections.abc import Callable
+from datetime import datetime, timezone
+from pathlib import Path
+from uuid import uuid4
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from agent_harness.config import AgentConfig
+from agent_harness.loop import (
+    AgentLoop,
+    LLMClient,
+    OpenAICompatibleLLMClient,
+    PytestCompletionVerifier,
+    make_no_test_edit_guard,
+)
+from agent_harness.sandbox import SandboxWorkspace
+from agent_harness.schemas import StopReason
+from agent_harness.tools import AutoApprovePolicy, StdioMCPClient, create_builtin_registry
+
+
+class BenchmarkTask(BaseModel):
+    """单个自建任务仓库的强类型元数据契约。"""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    task_id: str = Field(min_length=1)
+    title: str = Field(min_length=1)
+    bug_type: str = Field(min_length=1)
+    prompt: str = Field(min_length=1)
+    repo_path: Path
+
+
+class TrialResult(BaseModel):
+    """单次任务运行试次的明细结果。"""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    eval_id: str
+    variant: str
+    enable_observation_masking: bool
+    task_id: str
+    trial_index: int = Field(ge=1)
+    run_id: str
+    passed: bool
+    stop_reason: str
+    verifier_reason: str
+    tampered_files: list[str] = Field(default_factory=list)
+    steps_used: int = Field(default=0, ge=0)
+    prompt_tokens: int = Field(default=0, ge=0)
+    completion_tokens: int = Field(default=0, ge=0)
+    total_tokens: int = Field(default=0, ge=0)
+    cost_usd: float = Field(default=0.0, ge=0.0)
+    latency_sec: float = Field(default=0.0, ge=0.0)
+    trace_path: str | None = None
+    error: str | None = None
+
+
+class VariantSummary(BaseModel):
+    """单个实验组（如 masking_on / masking_off）的聚合指标。"""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    variant: str
+    enable_observation_masking: bool
+    total_trials: int = Field(ge=0)
+    passed_trials: int = Field(ge=0)
+    pass_at_1: float = Field(ge=0.0, le=1.0)
+    avg_steps: float = Field(ge=0.0)
+    avg_prompt_tokens: float = Field(ge=0.0)
+    avg_completion_tokens: float = Field(ge=0.0)
+    avg_total_tokens: float = Field(ge=0.0)
+    avg_cost_usd: float = Field(ge=0.0)
+    avg_latency_sec: float = Field(ge=0.0)
+    stop_reason_counts: dict[str, int] = Field(default_factory=dict)
+    per_task_pass_rate: dict[str, float] = Field(default_factory=dict)
+
+
+class EvalReport(BaseModel):
+    """一次完整评测（含可选 A/B 对照）的最终汇总报告。"""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    eval_id: str
+    provider: str
+    model: str
+    repeats: int = Field(ge=1)
+    use_mcp: bool = False
+    task_ids: list[str]
+    variants: list[VariantSummary]
+    trials: list[TrialResult]
+    output_dir: str
+
+
+LLMFactory = Callable[[AgentConfig], LLMClient]
+
+
+def load_benchmark_tasks(benchmarks_dir: str | Path = "benchmarks") -> list[BenchmarkTask]:
+    """扫描并强类型校验 benchmarks 目录下所有 task_* 任务仓库（Fail-Fast）。"""
+    root = Path(benchmarks_dir)
+    if not root.exists() or not root.is_dir():
+        raise FileNotFoundError(f"基准目录不存在或不是文件夹: {root}")
+
+    task_dirs = sorted(p for p in root.iterdir() if p.is_dir() and p.name.startswith("task_"))
+    if not task_dirs:
+        raise ValueError(f"基准目录 `{root}` 下未发现任何 `task_*` 任务子目录。")
+
+    tasks: list[BenchmarkTask] = []
+    seen_ids: set[str] = set()
+    for tdir in task_dirs:
+        meta_file = tdir / "task.json"
+        if not meta_file.exists():
+            raise FileNotFoundError(f"任务目录缺少 task.json 元数据文件: {tdir}")
+        raw = json.loads(meta_file.read_text(encoding="utf-8"))
+        task = BenchmarkTask(**raw, repo_path=tdir.resolve())
+        if task.task_id in seen_ids:
+            raise ValueError(f"发现重复 task_id: {task.task_id}")
+        seen_ids.add(task.task_id)
+        tasks.append(task)
+    return tasks
+
+
+def summarize_variant(
+    variant: str,
+    enable_observation_masking: bool,
+    trials: list[TrialResult],
+) -> VariantSummary:
+    """将同一实验组的全部试次明细聚合为 Pass@1、平均 Token、延迟与分任务通过率。"""
+    n = len(trials)
+    if n == 0:
+        return VariantSummary(
+            variant=variant,
+            enable_observation_masking=enable_observation_masking,
+            total_trials=0,
+            passed_trials=0,
+            pass_at_1=0.0,
+            avg_steps=0.0,
+            avg_prompt_tokens=0.0,
+            avg_completion_tokens=0.0,
+            avg_total_tokens=0.0,
+            avg_cost_usd=0.0,
+            avg_latency_sec=0.0,
+        )
+
+    passed_trials = sum(1 for t in trials if t.passed)
+    reason_counts = dict(Counter(t.stop_reason for t in trials))
+
+    by_task: dict[str, list[TrialResult]] = {}
+    for t in trials:
+        by_task.setdefault(t.task_id, []).append(t)
+    per_task = {
+        tid: round(sum(1 for x in group if x.passed) / len(group), 4)
+        for tid, group in sorted(by_task.items())
+    }
+
+    return VariantSummary(
+        variant=variant,
+        enable_observation_masking=enable_observation_masking,
+        total_trials=n,
+        passed_trials=passed_trials,
+        pass_at_1=round(passed_trials / n, 4),
+        avg_steps=round(sum(t.steps_used for t in trials) / n, 2),
+        avg_prompt_tokens=round(sum(t.prompt_tokens for t in trials) / n, 1),
+        avg_completion_tokens=round(sum(t.completion_tokens for t in trials) / n, 1),
+        avg_total_tokens=round(sum(t.total_tokens for t in trials) / n, 1),
+        avg_cost_usd=round(sum(t.cost_usd for t in trials) / n, 6),
+        avg_latency_sec=round(sum(t.latency_sec for t in trials) / n, 2),
+        stop_reason_counts=reason_counts,
+        per_task_pass_rate=per_task,
+    )
+
+
+async def run_single_trial(
+    *,
+    eval_id: str,
+    variant: str,
+    config: AgentConfig,
+    task: BenchmarkTask,
+    trial_index: int,
+    llm_factory: LLMFactory | None = None,
+    use_mcp: bool = False,
+) -> TrialResult:
+    """在独立隔离沙盒中执行单次评测试次，并捕获异常防止污染整批评测。"""
+    run_id = f"{eval_id}-{variant}-{task.task_id}-t{trial_index}"
+    started = time.perf_counter()
+
+    try:
+        with SandboxWorkspace(task.repo_path) as sandbox:
+            verifier = PytestCompletionVerifier(sandbox, timeout_sec=config.tool_timeout_sec)
+            write_guard = make_no_test_edit_guard(sandbox)
+            policy = AutoApprovePolicy(write_guard=write_guard)
+            registry = create_builtin_registry(sandbox, default_timeout_sec=config.tool_timeout_sec)
+
+            llm = llm_factory(config) if llm_factory is not None else OpenAICompatibleLLMClient(config)
+            try:
+                if use_mcp:
+                    async with StdioMCPClient.for_readonly_sandbox(
+                        sandbox.root, call_timeout_sec=config.tool_timeout_sec
+                    ) as mcp_client:
+                        await mcp_client.register_into(registry, replace=True)
+                        loop = AgentLoop(
+                            config=config,
+                            llm=llm,
+                            registry=registry,
+                            permission_policy=policy,
+                            verifier=verifier,
+                        )
+                        summary = await loop.run(task.prompt, run_id=run_id)
+                else:
+                    loop = AgentLoop(
+                        config=config,
+                        llm=llm,
+                        registry=registry,
+                        permission_policy=policy,
+                        verifier=verifier,
+                    )
+                    summary = await loop.run(task.prompt, run_id=run_id)
+
+                # 独立客观终检：只有测试零篡改且 pytest 全绿才判 passed=True
+                if summary.stop_reason == StopReason.COMPLETED:
+                    passed = True
+                    ver_reason = "pytest_passed"
+                    tampered: list[str] = []
+                else:
+                    final_ver = await verifier.verify()
+                    passed = final_ver.passed
+                    ver_reason = final_ver.reason
+                    tampered = final_ver.tampered_files
+            finally:
+                aclose = getattr(llm, "aclose", None)
+                if callable(aclose):
+                    await aclose()
+
+        latency = round(time.perf_counter() - started, 3)
+        return TrialResult(
+            eval_id=eval_id,
+            variant=variant,
+            enable_observation_masking=config.enable_observation_masking,
+            task_id=task.task_id,
+            trial_index=trial_index,
+            run_id=run_id,
+            passed=passed,
+            stop_reason=summary.stop_reason.value,
+            verifier_reason=ver_reason,
+            tampered_files=tampered,
+            steps_used=summary.budget.steps_used,
+            prompt_tokens=summary.budget.prompt_tokens,
+            completion_tokens=summary.budget.completion_tokens,
+            total_tokens=summary.budget.total_tokens,
+            cost_usd=summary.budget.total_cost_usd,
+            latency_sec=latency,
+            trace_path=summary.trace_path,
+        )
+    except Exception as exc:  # noqa: BLE001 - 单试次故障隔离，不中断整批评测
+        latency = round(time.perf_counter() - started, 3)
+        return TrialResult(
+            eval_id=eval_id,
+            variant=variant,
+            enable_observation_masking=config.enable_observation_masking,
+            task_id=task.task_id,
+            trial_index=trial_index,
+            run_id=run_id,
+            passed=False,
+            stop_reason=StopReason.ERROR.value,
+            verifier_reason="trial_exception",
+            latency_sec=latency,
+            error=f"{type(exc).__name__}: {exc}",
+        )
+
+
+def render_markdown_report(report: EvalReport) -> str:
+    """将 EvalReport 渲染为可直接贴进 README 的 Markdown 量化评测报告。"""
+    lines = [
+        f"# 评测报告（`{report.eval_id}`）",
+        "",
+        f"- **Provider / Model**：`{report.provider}` / `{report.model}`",
+        f"- **评测规模**：{len(report.task_ids)} 条任务 × {report.repeats} 次重复"
+        f"（每组 {len(report.task_ids) * report.repeats} 趟；MCP={'ON' if report.use_mcp else 'OFF'}）",
+        "",
+        "## 1. 汇总指标对比",
+        "",
+        "| 实验组 | 旧输出折叠 | Pass@1 | 通过/总计 | 平均步数 | 平均 Prompt Tokens | 平均总 Tokens | 平均延迟 (s) | 平均费用 (USD) |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for v in report.variants:
+        mask_str = "开启" if v.enable_observation_masking else "关闭"
+        lines.append(
+            f"| `{v.variant}` | {mask_str} | {v.pass_at_1 * 100:.1f}% | "
+            f"{v.passed_trials}/{v.total_trials} | {v.avg_steps:.2f} | "
+            f"{v.avg_prompt_tokens:.1f} | {v.avg_total_tokens:.1f} | "
+            f"{v.avg_latency_sec:.2f} | ${v.avg_cost_usd:.6f} |"
+        )
+
+    # 若包含开/关折叠 A/B 两组，自动计算 Token 节省比例并附注小样本边界声明
+    by_mask = {v.enable_observation_masking: v for v in report.variants}
+    if True in by_mask and False in by_mask:
+        on_v, off_v = by_mask[True], by_mask[False]
+        prompt_delta = off_v.avg_prompt_tokens - on_v.avg_prompt_tokens
+        prompt_pct = (prompt_delta / off_v.avg_prompt_tokens * 100.0) if off_v.avg_prompt_tokens > 0 else 0.0
+        total_delta = off_v.avg_total_tokens - on_v.avg_total_tokens
+        total_pct = (total_delta / off_v.avg_total_tokens * 100.0) if off_v.avg_total_tokens > 0 else 0.0
+        pass_diff_pp = (on_v.pass_at_1 - off_v.pass_at_1) * 100.0
+        lines.extend(
+            [
+                "",
+                "## 2. A/B 对照结论（开启 vs 关闭旧输出折叠）",
+                "",
+                f"- **主要对比指标（Token 成本）**：开启旧输出折叠后，平均 Prompt Tokens 变化 "
+                f"`{-prompt_delta:+.1f}`（节省 **{prompt_pct:.1f}%**），平均总 Tokens 变化 "
+                f"`{-total_delta:+.1f}`（节省 **{total_pct:.1f}%**）。",
+                f"- **成功率变化**：`Pass@1` 差异 `{pass_diff_pp:+.1f} pp`（{on_v.passed_trials}/{on_v.total_trials} vs {off_v.passed_trials}/{off_v.total_trials}）。",
+                "- **统计边界说明**：当前为 v1 小样本基准（样本量较小），成功率差异可能受模型采样随机波动影响；本实验以 **Token 消耗** 作为主要对比指标，v2 将扩充至 10+ 任务后复测。",
+            ]
+        )
+
+    lines.extend(["", "## 3. 分任务 Pass@1 明细", ""])
+    header = "| 任务 ID | " + " | ".join(f"`{v.variant}`" for v in report.variants) + " |"
+    sep = "|---|" + "|".join("---:" for _ in report.variants) + "|"
+    lines.extend([header, sep])
+    for tid in report.task_ids:
+        cells = [f"{v.per_task_pass_rate.get(tid, 0.0) * 100:.0f}%" for v in report.variants]
+        lines.append(f"| `{tid}` | " + " | ".join(cells) + " |")
+
+    lines.extend(["", "## 4. StopReason 分布", ""])
+    for v in report.variants:
+        dist = ", ".join(f"`{k}`={cnt}" for k, cnt in sorted(v.stop_reason_counts.items()))
+        lines.append(f"- **`{v.variant}`**：{dist or '无'}")
+
+    return "\n".join(lines) + "\n"
+
+
+async def run_eval_suite(
+    *,
+    config: AgentConfig,
+    tasks: list[BenchmarkTask],
+    repeats: int = 3,
+    ab_masking: bool = False,
+    output_dir: str | Path = "runs",
+    eval_id: str | None = None,
+    llm_factory: LLMFactory | None = None,
+    use_mcp: bool = False,
+    on_trial_complete: Callable[[TrialResult], None] | None = None,
+) -> EvalReport:
+    """串行执行完整基准评测（支持开启/关闭旧输出折叠 A/B 对照）并实时落盘结果与报告。"""
+    effective_eval_id = eval_id or (
+        f"eval-{datetime.now(timezone.utc):%Y%m%d-%H%M%S}-{uuid4().hex[:6]}"
+    )
+    run_dir = Path(output_dir) / effective_eval_id
+    traces_subdir = run_dir / "traces"
+    run_dir.mkdir(parents=True, exist_ok=True)
+    trials_jsonl = run_dir / "trials.jsonl"
+
+    variant_specs: list[tuple[str, bool]] = (
+        [("masking_off", False), ("masking_on", True)]
+        if ab_masking
+        else [
+            ("masking_on" if config.enable_observation_masking else "masking_off", config.enable_observation_masking)
+        ]
+    )
+
+    all_trials: list[TrialResult] = []
+    variant_summaries: list[VariantSummary] = []
+
+    for variant_name, enable_masking in variant_specs:
+        variant_cfg = config.model_copy(
+            update={
+                "enable_observation_masking": enable_masking,
+                "trace_dir": traces_subdir,
+            }
+        )
+        variant_trials: list[TrialResult] = []
+        for task in tasks:
+            for trial_idx in range(1, repeats + 1):
+                trial = await run_single_trial(
+                    eval_id=effective_eval_id,
+                    variant=variant_name,
+                    config=variant_cfg,
+                    task=task,
+                    trial_index=trial_idx,
+                    llm_factory=llm_factory,
+                    use_mcp=use_mcp,
+                )
+                variant_trials.append(trial)
+                all_trials.append(trial)
+                with trials_jsonl.open("a", encoding="utf-8") as f:
+                    f.write(trial.model_dump_json() + "\n")
+                    f.flush()
+                if on_trial_complete is not None:
+                    on_trial_complete(trial)
+
+        variant_summaries.append(
+            summarize_variant(variant_name, enable_masking, variant_trials)
+        )
+
+    report = EvalReport(
+        eval_id=effective_eval_id,
+        provider=config.provider.value,
+        model=config.model,
+        repeats=repeats,
+        use_mcp=use_mcp,
+        task_ids=[t.task_id for t in tasks],
+        variants=variant_summaries,
+        trials=all_trials,
+        output_dir=str(run_dir.resolve()),
+    )
+
+    (run_dir / "report.json").write_text(
+        report.model_dump_json(indent=2),
+        encoding="utf-8",
+    )
+    (run_dir / "report.md").write_text(
+        render_markdown_report(report),
+        encoding="utf-8",
+    )
+    return report

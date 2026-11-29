@@ -16,6 +16,7 @@ from pathlib import Path
 
 from agent_harness import __version__
 from agent_harness.config import AgentConfig, LLMProvider
+from agent_harness.evals import TrialResult, load_benchmark_tasks, render_markdown_report, run_eval_suite
 from agent_harness.loop import (
     AgentLoop,
     OpenAICompatibleLLMClient,
@@ -163,6 +164,42 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Serve read_file and grep via stdio MCP Server instead of in-process built-ins",
     )
+
+    eval_parser = subparsers.add_parser(
+        "eval", help="Run automated benchmark suite (with optional A/B observation masking)"
+    )
+    eval_parser.add_argument(
+        "--benchmarks",
+        default="benchmarks",
+        help="Path to benchmarks directory (default: benchmarks)",
+    )
+    eval_parser.add_argument(
+        "--repeats",
+        type=int,
+        default=3,
+        help="Number of repeated runs per task (default: 3)",
+    )
+    eval_parser.add_argument(
+        "--ab",
+        action="store_true",
+        help="Run A/B comparison (masking_off vs masking_on) on the same benchmark suite",
+    )
+    eval_parser.add_argument(
+        "--output-dir",
+        default="runs",
+        help="Directory to write eval reports and traces (default: runs)",
+    )
+    eval_parser.add_argument(
+        "--use-mcp",
+        action="store_true",
+        help="Serve read_file and grep via stdio MCP Server during evaluation",
+    )
+    eval_parser.add_argument(
+        "-y",
+        "--yes",
+        action="store_true",
+        help="Skip interactive API selection/confirmation",
+    )
     return parser
 
 
@@ -263,6 +300,56 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Trace File:  {summary.trace_path}")
         print(f"Answer:\n{summary.final_answer}")
         return 0 if summary.stop_reason == StopReason.COMPLETED else 1
+
+    if args.command == "eval":
+        if args.repeats < 1:
+            print("错误：--repeats 必须为 >= 1 的正整数。")
+            return 1
+        config = AgentConfig.from_env(env_file=args.env_file)
+        confirmed = select_and_confirm_provider(
+            config=config,
+            requested_provider=args.provider,
+            auto_confirm=args.yes,
+        )
+        if confirmed is None:
+            return 130
+        if not confirmed.has_api_key:
+            print(f"错误：所选 provider={confirmed.provider.value} 尚未配置有效 API Key，请先在 .env 中填写。")
+            return 1
+
+        try:
+            tasks = load_benchmark_tasks(args.benchmarks)
+        except (FileNotFoundError, ValueError) as exc:
+            print(f"加载评测基准失败：{exc}")
+            return 1
+
+        def _print_progress(trial: TrialResult) -> None:
+            status = "PASS" if trial.passed else "FAIL"
+            print(
+                f"  [{trial.variant}] {trial.task_id} #{trial.trial_index} -> {status} "
+                f"(stop={trial.stop_reason}, steps={trial.steps_used}, "
+                f"tokens={trial.total_tokens}, {trial.latency_sec:.1f}s)",
+                flush=True,
+            )
+
+        print(
+            f"\n开始自动化评测：{len(tasks)} 条任务 × {args.repeats} 次"
+            f"（{'A/B 开/关折叠对照' if args.ab else '单组评测'}）..."
+        )
+        report = asyncio.run(
+            run_eval_suite(
+                config=confirmed,
+                tasks=tasks,
+                repeats=args.repeats,
+                ab_masking=args.ab,
+                output_dir=args.output_dir,
+                use_mcp=args.use_mcp,
+                on_trial_complete=_print_progress,
+            )
+        )
+        print("\n" + render_markdown_report(report))
+        print(f"报告已落盘至: {report.output_dir}")
+        return 0
 
     parser.print_help()
     return 1

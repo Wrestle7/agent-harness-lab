@@ -1,0 +1,6 @@
+{
+  "task_id": "task_04_cart_discount",
+  "title": "购物车实例状态隔离与优惠券叠加顺序修复",
+  "bug_type": "mutable_default_and_pricing",
+  "prompt": "仓库中实现了购物车与优惠券折上折结算逻辑（src/cart.py 与 src/coupons.py），目前 tests/test_cart.py 有测试失败。请阅读源码与测试，修复状态污染和折扣计算 Bug，确保 pytest 全部通过。"
+}

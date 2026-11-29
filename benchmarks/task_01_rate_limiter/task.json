@@ -1,0 +1,6 @@
+{
+  "task_id": "task_01_rate_limiter",
+  "title": "滑动窗口限流器边界与配额统计修复",
+  "bug_type": "boundary_and_window_eviction",
+  "prompt": "仓库中实现了一个滑动窗口限流器（src/limiter.py），但 tests/test_limiter.py 中的测试未能通过。请阅读源码和测试，定位并修复限流器中的逻辑缺陷，确保 pytest 全部通过。"
+}
