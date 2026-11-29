@@ -8,18 +8,29 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 from agent_harness.schemas import TraceEvent
 
 
+TraceEventCallback = Callable[[TraceEvent], None]
+
+
 class JsonlTraceWriter:
     """面向单次 Agent 运行的 JSONL Trace 追加写入器。"""
 
-    def __init__(self, trace_dir: Path, run_id: str) -> None:
+    def __init__(
+        self,
+        trace_dir: Path,
+        run_id: str,
+        *,
+        on_event: TraceEventCallback | None = None,
+    ) -> None:
         self.trace_dir = Path(trace_dir)
         self.run_id = run_id
+        self.on_event = on_event
         self.trace_dir.mkdir(parents=True, exist_ok=True)
         self.path = self.trace_dir / f"{run_id}.jsonl"
 
@@ -29,7 +40,7 @@ class JsonlTraceWriter:
         event_type: str,
         payload: dict[str, Any] | None = None,
     ) -> TraceEvent:
-        """构造一条 TraceEvent 并以单行 JSON 追加落盘。"""
+        """构造一条 TraceEvent 并以单行 JSON 追加落盘；若注册了回调则实时通知。"""
         event = TraceEvent(
             run_id=self.run_id,
             step=step,
@@ -39,6 +50,8 @@ class JsonlTraceWriter:
         with self.path.open("a", encoding="utf-8") as f:
             f.write(event.model_dump_json() + "\n")
             f.flush()
+        if self.on_event is not None:
+            self.on_event(event)
         return event
 
 

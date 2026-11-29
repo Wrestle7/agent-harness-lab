@@ -25,7 +25,7 @@ from agent_harness.loop.verifier import CompletionVerifier
 from agent_harness.schemas import BudgetState, Role, RunSummary, StopReason, ToolCall
 from agent_harness.tools.permissions import PermissionPolicy
 from agent_harness.tools.registry import ToolRegistry
-from agent_harness.trace import JsonlTraceWriter
+from agent_harness.trace import JsonlTraceWriter, TraceEventCallback
 
 
 DEFAULT_SYSTEM_PROMPT = (
@@ -134,6 +134,7 @@ class AgentLoop:
         verifier: CompletionVerifier | None = None,
         retry_policy: RetryPolicy | None = None,
         context_manager: ContextManager | None = None,
+        on_event: TraceEventCallback | None = None,
         max_verifier_rejections: int = 3,
         system_prompt: str = DEFAULT_SYSTEM_PROMPT,
     ) -> None:
@@ -150,6 +151,7 @@ class AgentLoop:
                 keep_recent_tool_messages=config.keep_recent_tool_messages,
             )
         )
+        self.on_event = on_event
         self.max_verifier_rejections = max_verifier_rejections
         self.system_prompt = system_prompt
 
@@ -158,7 +160,11 @@ class AgentLoop:
         effective_run_id = run_id or (
             f"run-{datetime.now(timezone.utc):%Y%m%d-%H%M%S}-{uuid4().hex[:6]}"
         )
-        trace = JsonlTraceWriter(self.config.trace_dir, effective_run_id)
+        trace = JsonlTraceWriter(
+            self.config.trace_dir,
+            effective_run_id,
+            on_event=self.on_event,
+        )
         budget = BudgetState()
         openai_tools = self.registry.to_openai_tools()
 

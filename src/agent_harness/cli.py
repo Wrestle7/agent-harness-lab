@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import json
 import platform
 import sys
 from collections.abc import Callable
@@ -24,7 +25,7 @@ from agent_harness.loop import (
     make_no_test_edit_guard,
 )
 from agent_harness.sandbox import SandboxInitError, SandboxWorkspace
-from agent_harness.schemas import RunSummary, StopReason
+from agent_harness.schemas import RunSummary, StopReason, TraceEvent
 from agent_harness.tools import (
     AutoApprovePolicy,
     InteractivePermissionPolicy,
@@ -32,6 +33,7 @@ from agent_harness.tools import (
     StdioMCPClient,
     create_builtin_registry,
 )
+from agent_harness.trace import TraceEventCallback
 
 
 def _format_key_status(configured: bool) -> str:
@@ -203,6 +205,89 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _summarize_tool_args(arguments_raw: str) -> str:
+    """提取工具最核心的参数摘要（如 path/pattern/target），用于 CLI 简洁回显。"""
+    try:
+        parsed = json.loads(arguments_raw)
+    except json.JSONDecodeError:
+        return arguments_raw[:40]
+    if not isinstance(parsed, dict) or not parsed:
+        return ""
+    for key in ("path", "target", "pattern"):
+        if key in parsed and parsed[key] not in (None, ""):
+            val = str(parsed[key])
+            return val if len(val) <= 48 else (val[:45] + "...")
+    first_k, first_v = next(iter(parsed.items()))
+    summary = f"{first_k}={first_v}"
+    return summary if len(summary) <= 48 else (summary[:45] + "...")
+
+
+def make_cli_event_printer(
+    print_fn: Callable[[str], None] | None = None,
+) -> TraceEventCallback:
+    """构造面向 CLI `run` 的轻量实时步骤回显回调（评测模式不挂载，保持静默）。"""
+    emit = print_fn or (lambda line: print(line, flush=True))
+    arg_summaries: dict[str, str] = {}
+
+    def _on_event(event: TraceEvent) -> None:
+        step = event.step
+        p = event.payload
+        etype = event.event_type
+
+        if etype == "tool_call":
+            tc_id = str(p.get("id", ""))
+            if tc_id:
+                arg_summaries[tc_id] = _summarize_tool_args(str(p.get("arguments_raw", "")))
+            return
+
+        if etype == "tool_result":
+            tc_id = str(p.get("tool_call_id", ""))
+            name = str(p.get("name", "tool"))
+            arg_hint = arg_summaries.get(tc_id, "")
+            ok = bool(p.get("ok", False))
+            duration_ms = float(p.get("duration_ms", 0.0))
+            status = "ok" if ok else f"FAIL [{p.get('error_type') or 'error'}]"
+            emit(f"[Step {step}] tool: {name}({arg_hint}) -> {status} ({duration_ms:.0f}ms)")
+            return
+
+        if etype == "context_masked":
+            cnt = int(p.get("masked_count", 0))
+            saved = int(p.get("chars_saved", 0))
+            noun = "message" if cnt == 1 else "messages"
+            emit(f"[Step {step}] context: masked {cnt} old tool {noun} (-{saved:,} chars)")
+            return
+
+        if etype == "context_truncated":
+            name = str(p.get("name", "tool"))
+            orig = int(p.get("original_chars", 0))
+            final = int(p.get("final_chars", 0))
+            emit(f"[Step {step}] context: truncated {name} output ({orig:,} -> {final:,} chars)")
+            return
+
+        if etype == "llm_retry":
+            attempt = p.get("attempt")
+            max_retries = p.get("max_retries")
+            delay = p.get("delay_sec")
+            err = p.get("error_type", "error")
+            emit(f"[Step {step}] llm: retry {attempt}/{max_retries} in {delay}s ({err})")
+            return
+
+        if etype == "verifier_check":
+            passed = bool(p.get("passed", False))
+            reason = str(p.get("reason", ""))
+            if passed:
+                emit(f"[Step {step}] verifier: pytest -> PASSED (hash verified)")
+            else:
+                emit(f"[Step {step}] verifier: pytest -> FAILED [{reason}]")
+            return
+
+        if etype == "guardrail_triggered":
+            reason = str(p.get("reason", "unknown"))
+            emit(f"[Step {step}] guardrail: triggered [{reason}]")
+
+    return _on_event
+
+
 async def _execute_agent_run(
     config: AgentConfig,
     repo_path: str | Path,
@@ -210,6 +295,7 @@ async def _execute_agent_run(
     *,
     auto_approve_pytest: bool = False,
     use_mcp: bool = False,
+    on_event: TraceEventCallback | None = None,
 ) -> RunSummary:
     """在隔离沙盒中运行完整 Agent Loop，自动装配防作弊护栏与 pytest 客观验证器。"""
     with SandboxWorkspace(repo_path) as sandbox:
@@ -240,6 +326,7 @@ async def _execute_agent_run(
                         registry=registry,
                         permission_policy=policy,
                         verifier=verifier,
+                        on_event=on_event,
                     )
                     return await loop.run(task=task)
 
@@ -249,6 +336,7 @@ async def _execute_agent_run(
                 registry=registry,
                 permission_policy=policy,
                 verifier=verifier,
+                on_event=on_event,
             )
             return await loop.run(task=task)
 
@@ -284,6 +372,7 @@ def main(argv: list[str] | None = None) -> int:
                     task=args.task,
                     auto_approve_pytest=args.auto_approve_pytest,
                     use_mcp=args.use_mcp,
+                    on_event=make_cli_event_printer(),
                 )
             )
         except SandboxInitError as exc:

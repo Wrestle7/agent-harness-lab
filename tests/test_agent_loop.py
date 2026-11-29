@@ -8,8 +8,9 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
+from agent_harness.cli import make_cli_event_printer
 from agent_harness.config import AgentConfig
-from agent_harness.loop import AgentLoop, LLMResponse, RetryPolicy
+from agent_harness.loop import AgentLoop, LLMResponse, PytestCompletionVerifier, RetryPolicy
 from agent_harness.sandbox import SandboxWorkspace
 from agent_harness.schemas import Role, StopReason, TokenUsage, ToolCall
 from agent_harness.tools import AutoApprovePolicy, create_builtin_registry
@@ -350,4 +351,56 @@ def test_agent_loop_detects_periodic_three_file_thrashing_and_line_range_reread(
     summary = asyncio.run(_run())
     assert summary.stop_reason == StopReason.LOOP_DETECTED
     assert summary.budget.steps_used == 6  # 第 6 步立刻刹住，不再空烧满 15 步！
+
+
+def test_agent_loop_live_event_callback_for_cli_echo(tmp_path: Path) -> None:
+    """验证 CLI 实时回显回调覆盖 tool / context_masked / verifier 事件，且默认 None 时保持静默。"""
+    repo = _make_buggy_repo(tmp_path)
+    (repo / "src" / "notes.txt").write_text("LONG_CONTENT " * 40, encoding="utf-8")
+    cfg = AgentConfig(
+        trace_dir=tmp_path / "traces",
+        max_steps=6,
+        enable_observation_masking=True,
+        keep_recent_tool_messages=1,
+    )
+
+    fake_llm = FakeLLMClient(
+        [
+            LLMResponse(tool_calls=[ToolCall(id="c1", name="read_file", arguments_raw='{"path":"src/notes.txt"}')]),
+            LLMResponse(
+                tool_calls=[
+                    ToolCall(
+                        id="c2",
+                        name="edit_file",
+                        arguments_raw=json.dumps(
+                            {"path": "src/calc.py", "old_text": "return a - b  # bug", "new_text": "return a + b"}
+                        ),
+                    )
+                ]
+            ),
+            LLMResponse(content="修复完成。"),
+        ]
+    )
+
+    echoed: list[str] = []
+
+    async def _run():
+        with SandboxWorkspace(repo) as sandbox:
+            loop = AgentLoop(
+                config=cfg,
+                llm=fake_llm,
+                registry=create_builtin_registry(sandbox),
+                permission_policy=AutoApprovePolicy(),
+                verifier=PytestCompletionVerifier(sandbox),
+                on_event=make_cli_event_printer(print_fn=echoed.append),
+            )
+            return await loop.run("修复 calc.py", run_id="run-cli-echo")
+
+    summary = asyncio.run(_run())
+    assert summary.stop_reason == StopReason.COMPLETED
+    assert any("[Step 1] tool: read_file(src/notes.txt) -> ok" in line for line in echoed)
+    assert any("[Step 2] tool: edit_file(src/calc.py) -> ok" in line for line in echoed)
+    assert any("[Step 3] context: masked 1 old tool message" in line for line in echoed)
+    assert any("[Step 3] verifier: pytest -> PASSED (hash verified)" in line for line in echoed)
+
 
