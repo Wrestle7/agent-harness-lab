@@ -266,6 +266,7 @@ async def run_single_trial(
             cost_usd=summary.budget.total_cost_usd,
             latency_sec=latency,
             trace_path=summary.trace_path,
+            error=summary.final_answer if summary.stop_reason == StopReason.ERROR else None,
         )
     except Exception as exc:  # noqa: BLE001 - 单试次故障隔离，不中断整批评测
         latency = round(time.perf_counter() - started, 3)
@@ -355,6 +356,7 @@ async def run_eval_suite(
     eval_id: str | None = None,
     llm_factory: LLMFactory | None = None,
     use_mcp: bool = False,
+    max_consecutive_infra_errors: int = 3,
     on_trial_complete: Callable[[TrialResult], None] | None = None,
 ) -> EvalReport:
     """串行执行完整基准评测（支持开启/关闭旧输出折叠 A/B 对照）并实时落盘结果与报告。"""
@@ -376,8 +378,12 @@ async def run_eval_suite(
 
     all_trials: list[TrialResult] = []
     variant_summaries: list[VariantSummary] = []
+    consecutive_infra_errors = 0
+    aborted_by_infra = False
 
     for variant_name, enable_masking in variant_specs:
+        if aborted_by_infra:
+            break
         variant_cfg = config.model_copy(
             update={
                 "enable_observation_masking": enable_masking,
@@ -386,6 +392,8 @@ async def run_eval_suite(
         )
         variant_trials: list[TrialResult] = []
         for task in tasks:
+            if aborted_by_infra:
+                break
             for trial_idx in range(1, repeats + 1):
                 trial = await run_single_trial(
                     eval_id=effective_eval_id,
@@ -404,9 +412,18 @@ async def run_eval_suite(
                 if on_trial_complete is not None:
                     on_trial_complete(trial)
 
-        variant_summaries.append(
-            summarize_variant(variant_name, enable_masking, variant_trials)
-        )
+                if trial.stop_reason == StopReason.ERROR.value and trial.total_tokens == 0:
+                    consecutive_infra_errors += 1
+                    if max_consecutive_infra_errors > 0 and consecutive_infra_errors >= max_consecutive_infra_errors:
+                        aborted_by_infra = True
+                        break
+                else:
+                    consecutive_infra_errors = 0
+
+        if variant_trials:
+            variant_summaries.append(
+                summarize_variant(variant_name, enable_masking, variant_trials)
+            )
 
     report = EvalReport(
         eval_id=effective_eval_id,

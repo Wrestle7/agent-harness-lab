@@ -109,3 +109,15 @@
   - 从 `tools/__init__.py` 移除对 `mcp_server` 的 eager import，消除 `RuntimeWarning`；
   - `mcp_server.py` 失败时统一抛出带 `[error_type]` 前缀的错误，`mcp_client.py` 桥接层正则解析精确还原 `path_violation` / `validation_error`，并用动态 Pydantic `extra="forbid"` 在客户端侧提前拦下错填字段（如 `file_path` 耗时仅 `0.06ms`，省掉一次跨进程 RPC）。
   - **刻意留档的工程边界**：`_json_schema_type_to_python` 当前覆盖常见基础类型与 `anyOf` 可空联合，暂不递归展开极复杂的嵌套 `$ref` / `oneOf` JSON Schema（若接入此类复杂第三方 MCP Server，客户端会优雅退化为 `Any` 交由服务端校验兜底）。
+
+### [2026-11-29] loop/llm + evals：真实 502 故障暴露的“双层重试放大（Retry Amplification）”与评测批次熔断缺失
+- **故障标签**：`INFRA`
+- **最初简单做法**：`OpenAICompatibleLLMClient` 初始化 `AsyncOpenAI` 时沿用默认 `max_retries=2`，同时外层 `call_llm_with_retry()` 又配了 `max_retries=3`；评测跑批 `run_eval_suite()` 对单试次异常做了隔离，但没有跨试次的连续基础设施故障熔断。
+- **故意造坑 / 实测暴露的问题（现象 + Trace 定位）**：
+  - 现象：在 `11/29` 启动课题组 Qwen 5×3 A/B 真实评测（`eval-20261129-111148-aacf31`）时，远端网关恰好返回 `502 Bad Gateway`。结果单趟失败耗时长达 **~70 秒**，且评测脚本持续空跑下一趟（若不人工取消将白耗 ~35 分钟）。
+  - Trace 定位：查看 `eval-20261129-111148-aacf31-masking_off-task_01_rate_limiter-t1.jsonl`，每两次 `llm_retry` 之间间隔高达 **~17 秒**（远大于我们设置的 `0.5s / 1.0s / 2.0s` 退避）：
+    - `11:11:48` `llm_request` → `11:12:05` `llm_retry(attempt=1, delay_sec=0.5, 502)` → `11:12:22` `llm_retry(attempt=2, delay_sec=1.0, 502)` → `11:12:39` `llm_retry(attempt=3, delay_sec=2.0, 502)` → `11:12:58` `llm_error(502)`。
+- **根因**：① `openai` SDK 默认内置 `max_retries=2`，与我们自研的 `call_llm_with_retry(max_retries=3)` 发生**乘法嵌套放大**，单次 `step=1` 实际悄悄发了 $(1+2)\times(1+3)=12$ 次 HTTP 请求，且 SDK 内层重试对 JSONL Trace 完全不可见；② 评测引擎在连续 0-token `StopReason.ERROR` 时缺少批次级早停熔断。
+- **改进后的做法与取舍（修复）**：
+  - 在 `src/agent_harness/loop/llm.py` 中显式设置 `AsyncOpenAI(..., max_retries=0)`，将重试控制权与可观测性 100% 收归自研 `call_llm_with_retry()`；
+  - 在 `src/agent_harness/evals/runner.py` 中新增 `max_consecutive_infra_errors=3` 批次级熔断（连续 3 趟 0-token 基础设施错即提前收尾并落盘已有明细），同时将 `summary.final_answer` 透传写入 `TrialResult.error`。

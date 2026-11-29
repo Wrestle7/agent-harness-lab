@@ -55,6 +55,8 @@ class OpenAICompatibleLLMClient:
             api_key=config.api_key.get_secret_value(),
             base_url=config.base_url,
             timeout=request_timeout_sec,
+            # 关闭 SDK 隐藏重试，避免与外层 call_llm_with_retry 叠加产生 (1+2)*(1+3)=12 次重试风暴
+            max_retries=0,
         )
 
     async def chat(
