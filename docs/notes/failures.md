@@ -121,3 +121,23 @@
 - **改进后的做法与取舍（修复）**：
   - 在 `src/agent_harness/loop/llm.py` 中显式设置 `AsyncOpenAI(..., max_retries=0)`，将重试控制权与可观测性 100% 收归自研 `call_llm_with_retry()`；
   - 在 `src/agent_harness/evals/runner.py` 中新增 `max_consecutive_infra_errors=3` 批次级熔断（连续 3 趟 0-token 基础设施错即提前收尾并落盘已有明细），同时将 `summary.final_answer` 透传写入 `TrialResult.error`。
+
+
+### [2026-11-29] context/manager + loop/engine：5×3 真实 A/B 评测暴露“折叠保护窗口过小引发 3 文件上下文抖动（Context Thrashing）”
+- **故障标签**：`CONTEXT_LOSS` / `PLANNING_ERROR`
+- **最初简单做法**：`ContextPolicy` 默认将旧输出折叠保护窗口设为 `keep_recent_tool_messages=2`，占位符写着“如需原文请重新调用该工具”；同时 `AgentLoop` 的 `LOOP_DETECTED` 仅检测 1 步连续重复（`A-A-A`）。
+- **故意造坑 / 实测暴露的问题（现象 + Trace 定位）**：
+  - 现象：在 DeepSeek (`deepseek-chat`) 上运行首次 5 任务 × 3 次开/关折叠 A/B 真实评测（`eval-20261129-113906-f9c76b`，30 趟总花费约 $0.23）：
+    - `masking_off`：**15/15（100.0% Pass@1）**，平均 4.80 步，平均 **14,791.5 tokens**（$0.0046/趟）；
+    - `masking_on`（`keep=2`）：在仅需 2 个文件工作集的任务上成功大省 Token（如 `task_01_rate_limiter` 从 **14,569 → 8,237 tokens，省 43.5%**；`task_04_cart_discount` 从 **13,960 → 11,766 tokens，省 15.7%**）；但在需要同时看 3 个文件的 `task_03_lru_cache`（0/3）和 `task_05_task_dag`（0/3）上全部跑满 `max_steps=20` 失败，拉低整体 `Pass@1` 至 **53.3%（8/15）**、平均 Token 反飙至 **35,552.3**！
+  - Trace 定位：检查 `eval-20261129-113906-f9c76b-masking_on-task_03_lru_cache-t1.jsonl`：
+    - Step 1 读 `src/cache.py` + `tests/test_cache.py` → Step 2 读第 3 个文件 `src/stats.py`；
+    - Step 3 触发 `context_masked(masked_count=1)` 把 `src/cache.py` 折掉 → 模型重读 `src/cache.py`；
+    - Step 4 折掉 `tests/test_cache.py` → 模型重读 `tests/test_cache.py`；
+    - Step 5 折掉 `src/stats.py` → 模型重读 `src/stats.py`；
+    - 如此陷入 `cache.py → test_cache.py → stats.py` 三步周期抖动直至 Step 20 `max_steps`！
+- **根因**：
+  1. **经典工作集抖动（Thrashing）**：任务工作集为 3 个文件，但折叠保护窗口仅 `keep_recent_tool_messages=2`（`working_set > window`），读第 3 个文件必然把第 1 个刚读的源码折掉，叠加占位符提示“如需原文请重新调用”，直接诱发模型无限循环重读；
+  2. **1 步判重漏检多步振荡**：`A → B → C → A → B → C` 周期为 3，绕过了仅查连续相邻轮（`A-A-A`）的 `LOOP_DETECTED`，一路空转烧满 20 步。
+- **改进后的做法与取舍（修复方向）**：
+  - 方案：将保护窗口按工作集需求调优（`keep_recent_tool_messages=4` + 优化占位符措辞不诱导重读），并将 `AgentLoop` 重复检测升级为支持周期性振荡（`A-B-A-B` / `A-B-C-A-B-C`）的滑动窗口检测，随后在同评测集复测验证。

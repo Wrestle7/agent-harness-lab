@@ -26,7 +26,7 @@ class ContextPolicy(BaseModel):
     max_tool_output_chars: int = Field(default=8_000, ge=200, le=200_000)
     head_ratio: float = Field(default=0.4, ge=0.1, le=0.9)
     enable_observation_masking: bool = Field(default=True)
-    keep_recent_tool_messages: int = Field(default=2, ge=0, le=20)
+    keep_recent_tool_messages: int = Field(default=4, ge=0, le=20)
     min_chars_to_mask: int = Field(default=200, ge=50, le=10_000)
 
 
@@ -170,7 +170,7 @@ class ContextManager:
                 tool_name = tool_name_map.get(call_id, "tool")
                 placeholder = (
                     f"[已折叠历史工具输出：{tool_name}，原长 {len(content)} 字符；"
-                    "如需原文请重新调用该工具]"
+                    "请优先基于已有上下文推进修改，避免反复重读]"
                 )
                 if len(placeholder) < len(content):
                     copied["content"] = placeholder

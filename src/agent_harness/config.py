@@ -89,7 +89,7 @@ class AgentConfig(BaseModel):
     # 上下文管理（截断与旧输出折叠开关，用于 A/B 对比实验）
     max_tool_output_chars: int = Field(default=8_000, ge=200, le=200_000)
     enable_observation_masking: bool = Field(default=True)
-    keep_recent_tool_messages: int = Field(default=2, ge=0, le=20)
+    keep_recent_tool_messages: int = Field(default=4, ge=0, le=20)
 
     # Trace 日志目录
     trace_dir: Path = Field(default=Path("traces"))
@@ -175,6 +175,6 @@ class AgentConfig(BaseModel):
             loop_repeat_threshold=int(os.getenv("AGENT_LOOP_REPEAT_THRESHOLD", "3")),
             max_tool_output_chars=int(os.getenv("AGENT_MAX_TOOL_OUTPUT_CHARS", "8000")),
             enable_observation_masking=enable_masking,
-            keep_recent_tool_messages=int(os.getenv("AGENT_KEEP_RECENT_TOOL_MESSAGES", "2")),
+            keep_recent_tool_messages=int(os.getenv("AGENT_KEEP_RECENT_TOOL_MESSAGES", "4")),
             trace_dir=Path(os.getenv("AGENT_TRACE_DIR", "traces")),
         )

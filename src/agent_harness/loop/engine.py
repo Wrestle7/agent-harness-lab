@@ -54,6 +54,73 @@ def _turn_signature(calls: list[ToolCall]) -> tuple[str, ...]:
     return tuple(_canonicalize_call(c) for c in calls)
 
 
+def _extract_coarse_read_targets(calls: list[ToolCall]) -> list[str] | None:
+    """若本轮全部为只读调用（read_file/grep），返回粗粒度目标列表（忽略行号差异）；否则返回 None。"""
+    targets: list[str] = []
+    for call in calls:
+        if call.name not in {"read_file", "grep"}:
+            return None
+        try:
+            parsed = json.loads(call.arguments_raw)
+        except json.JSONDecodeError:
+            parsed = {}
+        target = parsed.get("path", "") if isinstance(parsed, dict) else ""
+        targets.append(f"{call.name}:{target}")
+    return targets
+
+
+def _detect_loop_pattern(
+    turn_history: list[tuple[str, ...]],
+    coarse_read_history: list[list[str] | None],
+    *,
+    repeat_threshold: int,
+) -> str | None:
+    """检测三类鬼打墙：
+    1. 1 步连续重复（A-A-A，达到 repeat_threshold）；
+    2. 2-3 步周期振荡（A-B-A-B-A-B 或 A-B-C-A-B-C）；
+    3. 滑动窗口内无写入进展的反复重读同一文件（哪怕每次换 start_line/end_line）。
+    """
+    n = len(turn_history)
+    # 1. 1 步连续完全相同（A-A-A）
+    if n >= repeat_threshold and len(set(turn_history[-repeat_threshold:])) == 1:
+        return (
+            f"检测到连续 {repeat_threshold} 轮重复执行相同工具调用"
+            f"（{', '.join(turn_history[-1])}），触发鬼打墙熔断。"
+        )
+
+    # 2. 2 步周期（连续 3 个周期 = 6 轮）或 3 步周期（连续 2 个周期 = 6 轮）
+    for period, min_cycles in ((2, 3), (3, 2)):
+        needed = period * min_cycles
+        if n >= needed:
+            tail = turn_history[-needed:]
+            cycle = tail[-period:]
+            if len(set(cycle)) > 1 and all(
+                tail[i * period : (i + 1) * period] == cycle for i in range(min_cycles)
+            ):
+                return (
+                    f"检测到 {period} 步周期性振荡调用（连续 {min_cycles} 个周期原地循环），"
+                    "触发鬼打墙熔断。"
+                )
+
+    # 3. 滑动窗口（最近 6 轮）全是只读操作且同一文件被重复读 >= 3 次（防换着行号重读抖动）
+    window = 6
+    if n >= window:
+        recent_reads = coarse_read_history[-window:]
+        if all(item is not None for item in recent_reads):
+            counts: dict[str, int] = {}
+            for targets in recent_reads:
+                for t in targets or ():
+                    counts[t] = counts.get(t, 0) + 1
+            worst_target, worst_cnt = max(counts.items(), key=lambda kv: kv[1])
+            if worst_cnt >= repeat_threshold:
+                return (
+                    f"检测到最近 {window} 轮无代码修改且反复只读同一目标 `{worst_target}` "
+                    f"达 {worst_cnt} 次（疑似上下文抖动），触发无进展熔断。"
+                )
+
+    return None
+
+
 class AgentLoop:
     """可控、可观测的异步 Coding Agent 主循环。"""
 
@@ -119,8 +186,8 @@ class AgentLoop:
 
         stop_reason = StopReason.MAX_STEPS
         final_answer = ""
-        last_turn_sig: tuple[str, ...] | None = None
-        consecutive_repeats = 0
+        turn_history: list[tuple[str, ...]] = []
+        coarse_read_history: list[list[str] | None] = []
         verifier_rejections = 0
 
         for step in range(1, self.config.max_steps + 1):
@@ -300,26 +367,25 @@ class AgentLoop:
                 }
             )
 
-            # 5. 连续重复调用检测（先拦再执行，避免把同一无用动作执行第 N 次）
+            # 5. 重复与周期振荡检测（覆盖 A-A-A、A-B-A-B、A-B-C-A-B-C 及无写入反复重读同一文件）
             current_sig = _turn_signature(response.tool_calls)
-            if current_sig == last_turn_sig:
-                consecutive_repeats += 1
-            else:
-                last_turn_sig = current_sig
-                consecutive_repeats = 1
+            turn_history.append(current_sig)
+            coarse_read_history.append(_extract_coarse_read_targets(response.tool_calls))
 
-            if consecutive_repeats >= self.config.loop_repeat_threshold:
+            loop_alert = _detect_loop_pattern(
+                turn_history,
+                coarse_read_history,
+                repeat_threshold=self.config.loop_repeat_threshold,
+            )
+            if loop_alert is not None:
                 stop_reason = StopReason.LOOP_DETECTED
-                final_answer = (
-                    f"检测到连续 {consecutive_repeats} 轮重复执行相同工具调用"
-                    f"（{', '.join(current_sig)}），触发鬼打墙熔断。"
-                )
+                final_answer = loop_alert
                 trace.write_event(
                     step=step,
                     event_type="guardrail_triggered",
                     payload={
                         "reason": StopReason.LOOP_DETECTED.value,
-                        "consecutive_repeats": consecutive_repeats,
+                        "detail": loop_alert,
                         "signature": list(current_sig),
                     },
                 )

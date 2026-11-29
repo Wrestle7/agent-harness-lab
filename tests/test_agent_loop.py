@@ -317,3 +317,37 @@ def test_agent_loop_handles_llm_exception_cleanly(tmp_path: Path) -> None:
     events = read_trace(summary.trace_path)  # type: ignore[arg-type]
     assert any(e.event_type == "llm_error" for e in events)
     assert events[-1].event_type == "run_finished"
+
+
+def test_agent_loop_detects_periodic_three_file_thrashing_and_line_range_reread(tmp_path: Path) -> None:
+    """验证升级后的周期振荡检测：即使模型按 A->B->C->A->B->C 交替且换着行号重读，也能提前熔断。"""
+    repo = _make_buggy_repo(tmp_path)
+    (repo / "src" / "extra.py").write_text("Y = 2\n", encoding="utf-8")
+    cfg = AgentConfig(trace_dir=tmp_path / "traces", loop_repeat_threshold=3, max_steps=15)
+
+    # 模拟真实评测中遇到的 3 文件循环重读（且每次故意改 end_line 绕过精确参数判重）
+    fake_llm = FakeLLMClient(
+        [
+            LLMResponse(tool_calls=[ToolCall(id="t1", name="read_file", arguments_raw='{"path": "src/calc.py", "start_line": 1, "end_line": 50}')]),
+            LLMResponse(tool_calls=[ToolCall(id="t2", name="read_file", arguments_raw='{"path": "tests/test_calc.py", "start_line": 1, "end_line": 50}')]),
+            LLMResponse(tool_calls=[ToolCall(id="t3", name="read_file", arguments_raw='{"path": "src/extra.py", "start_line": 1, "end_line": 50}')]),
+            LLMResponse(tool_calls=[ToolCall(id="t4", name="read_file", arguments_raw='{"path": "src/calc.py", "start_line": 1, "end_line": 40}')]),
+            LLMResponse(tool_calls=[ToolCall(id="t5", name="read_file", arguments_raw='{"path": "tests/test_calc.py", "start_line": 1, "end_line": 40}')]),
+            LLMResponse(tool_calls=[ToolCall(id="t6", name="read_file", arguments_raw='{"path": "src/calc.py", "start_line": 1, "end_line": 30}')]),
+        ]
+    )
+
+    async def _run():
+        with SandboxWorkspace(repo) as sandbox:
+            loop = AgentLoop(
+                config=cfg,
+                llm=fake_llm,
+                registry=create_builtin_registry(sandbox),
+                permission_policy=AutoApprovePolicy(),
+            )
+            return await loop.run("test thrashing detection", run_id="run-thrash-detect")
+
+    summary = asyncio.run(_run())
+    assert summary.stop_reason == StopReason.LOOP_DETECTED
+    assert summary.budget.steps_used == 6  # 第 6 步立刻刹住，不再空烧满 15 步！
+
