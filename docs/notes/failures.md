@@ -94,3 +94,18 @@
 - **改进后的做法与取舍（修复）**：
   - `src/agent_harness/context/manager.py` 实现 40% 头 + 60% 尾的严格上限截断，并在 `engine.py` 同时覆盖工具结果与考官打回日志；同时实现可开关的 Observation Masking（保护最近 `keep_recent_tool_messages=2` 条、跳过短文本、绝不删除 `tool_call_id`）。
   - **刻意留档的工程边界（Prefix Cache 权衡）**：每一轮一旦有新的旧 `role="tool"` 跌出保护窗口被改成占位符，都会改动该位置之后的消息前缀，可能短暂降低服务端 **KV/Prefix Cache** 命中率。工业界高吞吐优化通常采用“分批/滞后折叠”（例如攒满 N 轮再一次性折叠旧窗口，而不是每步微调前缀）；v1 先保持按步折叠简单清晰，在 `11/30` 实测 A/B Token 收益，作为面试深入讨论点留档。
+
+### [2026-11-29] tools/mcp：stdio MCP Server 子进程 `runpy` 重复导入警告与跨进程错误类型保真
+- **故障标签**：`INFRA`
+- **最初简单做法**：在 `tools/__init__.py` 中直接 re-export `mcp_server.py` 的工厂函数，并用 `python -m agent_harness.tools.mcp_server` 启动 stdio MCP Server。
+- **故意造坑 / 实测暴露的问题（现象 + Trace 定位）**：
+  - 现象：在 `fault-mcp-001` 跨进程演示启动 `mcp_server` 时，`stderr` 报出 `<frozen runpy>:128: RuntimeWarning: 'agent_harness.tools.mcp_server' found in sys.modules after import of package 'agent_harness.tools'`；此外如果 MCP Server 只把异常字符串返回而不带标签，客户端很难区分越界攻击（`path_violation`）与普通工具错误。
+  - Trace 定位：修复后 `fault-mcp-001` 干净运行并准确还原跨进程故障类型：
+    - `{"step":1,"event_type":"tool_result","payload":{"name":"grep","ok":true,"content":"app.py:2: return 'hello mcp'","duration_ms":5.3}}`
+    - `{"step":2,"event_type":"tool_result","payload":{"name":"read_file","ok":false,"error_type":"path_violation","duration_ms":2.48}}`
+    - `{"step":3,"event_type":"tool_result","payload":{"name":"read_file","ok":false,"error_type":"validation_error","duration_ms":0.06}}`
+- **根因**：`python -m pkg.mod` 会先加载父包 `pkg/__init__.py`，若父包提前导入了 `mod`，会导致模块在真正作为 `__main__` 执行前已进入 `sys.modules`。
+- **改进后的做法与取舍（修复）**：
+  - 从 `tools/__init__.py` 移除对 `mcp_server` 的 eager import，消除 `RuntimeWarning`；
+  - `mcp_server.py` 失败时统一抛出带 `[error_type]` 前缀的错误，`mcp_client.py` 桥接层正则解析精确还原 `path_violation` / `validation_error`，并用动态 Pydantic `extra="forbid"` 在客户端侧提前拦下错填字段（如 `file_path` 耗时仅 `0.06ms`，省掉一次跨进程 RPC）。
+  - **刻意留档的工程边界**：`_json_schema_type_to_python` 当前覆盖常见基础类型与 `anyOf` 可空联合，暂不递归展开极复杂的嵌套 `$ref` / `oneOf` JSON Schema（若接入此类复杂第三方 MCP Server，客户端会优雅退化为 `Any` 交由服务端校验兜底）。

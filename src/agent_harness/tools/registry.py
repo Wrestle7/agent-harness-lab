@@ -47,10 +47,15 @@ class ToolSpec:
     args_model: type[BaseModel]
     permission_level: PermissionLevel
     handler: ToolHandler
+    input_schema: dict[str, Any] | None = None
 
     def to_openai_tool(self) -> dict[str, Any]:
         """导出为 OpenAI Chat Completions 兼容的 Function Tool Schema。"""
-        schema = self.args_model.model_json_schema()
+        schema = (
+            dict(self.input_schema)
+            if self.input_schema is not None
+            else self.args_model.model_json_schema()
+        )
         schema.pop("title", None)
         return {
             "type": "function",
@@ -79,9 +84,9 @@ class ToolRegistry:
     def __init__(self) -> None:
         self._specs: dict[str, ToolSpec] = {}
 
-    def register(self, spec: ToolSpec) -> None:
-        """注册单个工具，不允许重名覆盖。"""
-        if spec.name in self._specs:
+    def register(self, spec: ToolSpec, *, replace: bool = False) -> None:
+        """注册单个工具；默认禁止重名覆盖，显式传 replace=True 时可平滑替换为 MCP 等外部实现。"""
+        if not replace and spec.name in self._specs:
             raise ValueError(f"工具名已存在，禁止重复注册: {spec.name}")
         self._specs[spec.name] = spec
 

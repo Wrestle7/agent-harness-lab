@@ -1,4 +1,4 @@
-"""工具系统与三级权限模块导出。"""
+"""工具系统、三级权限与 MCP 桥接模块导出。"""
 
 from agent_harness.tools.builtin import (
     EditFileArgs,
@@ -7,6 +7,7 @@ from agent_harness.tools.builtin import (
     RunPytestArgs,
     create_builtin_registry,
 )
+from agent_harness.tools.mcp_client import StdioMCPClient
 from agent_harness.tools.permissions import (
     AutoApprovePolicy,
     DenyHighRiskPolicy,
@@ -29,6 +30,7 @@ __all__ = [
     "PermissionPolicy",
     "ReadFileArgs",
     "RunPytestArgs",
+    "StdioMCPClient",
     "ToolOutput",
     "ToolRegistry",
     "ToolSpec",

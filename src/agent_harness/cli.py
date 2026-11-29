@@ -28,6 +28,7 @@ from agent_harness.tools import (
     AutoApprovePolicy,
     InteractivePermissionPolicy,
     PermissionPolicy,
+    StdioMCPClient,
     create_builtin_registry,
 )
 
@@ -157,6 +158,11 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Disable historical observation masking (for A/B ablation experiments)",
     )
+    run_parser.add_argument(
+        "--use-mcp",
+        action="store_true",
+        help="Serve read_file and grep via stdio MCP Server instead of in-process built-ins",
+    )
     return parser
 
 
@@ -166,6 +172,7 @@ async def _execute_agent_run(
     task: str,
     *,
     auto_approve_pytest: bool = False,
+    use_mcp: bool = False,
 ) -> RunSummary:
     """在隔离沙盒中运行完整 Agent Loop，自动装配防作弊护栏与 pytest 客观验证器。"""
     with SandboxWorkspace(repo_path) as sandbox:
@@ -184,6 +191,21 @@ async def _execute_agent_run(
             default_timeout_sec=config.tool_timeout_sec,
         )
         async with OpenAICompatibleLLMClient(config) as llm:
+            if use_mcp:
+                async with StdioMCPClient.for_readonly_sandbox(
+                    sandbox.root,
+                    call_timeout_sec=config.tool_timeout_sec,
+                ) as mcp_client:
+                    await mcp_client.register_into(registry, replace=True)
+                    loop = AgentLoop(
+                        config=config,
+                        llm=llm,
+                        registry=registry,
+                        permission_policy=policy,
+                        verifier=verifier,
+                    )
+                    return await loop.run(task=task)
+
             loop = AgentLoop(
                 config=config,
                 llm=llm,
@@ -224,6 +246,7 @@ def main(argv: list[str] | None = None) -> int:
                     repo_path=args.repo,
                     task=args.task,
                     auto_approve_pytest=args.auto_approve_pytest,
+                    use_mcp=args.use_mcp,
                 )
             )
         except SandboxInitError as exc:
