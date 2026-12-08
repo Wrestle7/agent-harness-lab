@@ -91,6 +91,14 @@ class AgentConfig(BaseModel):
     enable_observation_masking: bool = Field(default=True)
     keep_recent_tool_messages: int = Field(default=4, ge=0, le=20)
 
+    # v2 执行计划（Plan）与轻量记忆（Memory）配置
+    enable_plan_tool: bool = Field(default=True)
+    enable_memory: bool = Field(default=True)
+    memory_file: Path = Field(default=Path(".agent_harness/failure_memory.jsonl"))
+    max_project_rules_chars: int = Field(default=3_000, ge=200, le=50_000)
+    max_memory_lessons: int = Field(default=3, ge=0, le=20)
+    max_memory_lessons_chars: int = Field(default=1_500, ge=200, le=20_000)
+
     # Trace 日志目录
     trace_dir: Path = Field(default=Path("traces"))
 
@@ -164,6 +172,12 @@ class AgentConfig(BaseModel):
         raw_masking = os.getenv("AGENT_ENABLE_OBSERVATION_MASKING", "true").strip().lower()
         enable_masking = raw_masking not in {"0", "false", "no", "off"}
 
+        raw_plan = os.getenv("AGENT_ENABLE_PLAN_TOOL", "true").strip().lower()
+        enable_plan_tool = raw_plan not in {"0", "false", "no", "off"}
+
+        raw_memory = os.getenv("AGENT_ENABLE_MEMORY", "true").strip().lower()
+        enable_memory = raw_memory not in {"0", "false", "no", "off"}
+
         return cls(
             provider=selected_provider,
             profiles=profiles,
@@ -176,5 +190,11 @@ class AgentConfig(BaseModel):
             max_tool_output_chars=int(os.getenv("AGENT_MAX_TOOL_OUTPUT_CHARS", "8000")),
             enable_observation_masking=enable_masking,
             keep_recent_tool_messages=int(os.getenv("AGENT_KEEP_RECENT_TOOL_MESSAGES", "4")),
+            enable_plan_tool=enable_plan_tool,
+            enable_memory=enable_memory,
+            memory_file=Path(os.getenv("AGENT_MEMORY_FILE", ".agent_harness/failure_memory.jsonl")),
+            max_project_rules_chars=int(os.getenv("AGENT_MAX_PROJECT_RULES_CHARS", "3000")),
+            max_memory_lessons=int(os.getenv("AGENT_MAX_MEMORY_LESSONS", "3")),
+            max_memory_lessons_chars=int(os.getenv("AGENT_MAX_MEMORY_LESSONS_CHARS", "1500")),
             trace_dir=Path(os.getenv("AGENT_TRACE_DIR", "traces")),
         )

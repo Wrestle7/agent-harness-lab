@@ -24,6 +24,8 @@ from agent_harness.loop import (
     PytestCompletionVerifier,
     make_no_test_edit_guard,
 )
+from agent_harness.memory import LightweightMemoryManager, MemoryBundle
+from agent_harness.plan import PlanState, create_plan_tool
 from agent_harness.sandbox import SandboxInitError, SandboxWorkspace
 from agent_harness.schemas import RunSummary, StopReason, TraceEvent
 from agent_harness.tools import (
@@ -166,6 +168,21 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Serve read_file and grep via stdio MCP Server instead of in-process built-ins",
     )
+    run_parser.add_argument(
+        "--no-plan",
+        action="store_true",
+        help="Disable update_plan tool during this run",
+    )
+    run_parser.add_argument(
+        "--no-memory",
+        action="store_true",
+        help="Disable project rules and historical failure memory loading",
+    )
+    run_parser.add_argument(
+        "--memory-file",
+        default=None,
+        help="Optional path to historical failure memory JSONL file",
+    )
 
     eval_parser = subparsers.add_parser(
         "eval", help="Run automated benchmark suite (with optional A/B observation masking)"
@@ -284,6 +301,29 @@ def make_cli_event_printer(
         if etype == "guardrail_triggered":
             reason = str(p.get("reason", "unknown"))
             emit(f"[Step {step}] guardrail: triggered [{reason}]")
+            return
+
+        if etype == "memory_loaded":
+            rules_src = p.get("rules_source") or "none"
+            lessons = p.get("lesson_ids") or []
+            conflicts = p.get("conflict_groups") or []
+            emit(
+                f"[Step {step}] memory: rules={rules_src}, "
+                f"lessons={len(lessons)}, conflicts={len(conflicts)}"
+            )
+            return
+
+        if etype == "memory_warning":
+            emit(f"[Step {step}] memory warning: {p.get('warning', '')}")
+            return
+
+        if etype in {"plan_updated", "plan_replanned"}:
+            ver = p.get("version", 0)
+            done = p.get("completed_items", 0)
+            total = p.get("total_items", 0)
+            tag = "replan" if etype == "plan_replanned" else "plan"
+            reason = f" ({p.get('replan_reason')})" if p.get("replan_reason") else ""
+            emit(f"[Step {step}] {tag}: v{ver} ({done}/{total} done){reason}")
 
     return _on_event
 
@@ -297,7 +337,8 @@ async def _execute_agent_run(
     use_mcp: bool = False,
     on_event: TraceEventCallback | None = None,
 ) -> RunSummary:
-    """在隔离沙盒中运行完整 Agent Loop，自动装配防作弊护栏与 pytest 客观验证器。"""
+    """在隔离沙盒中运行完整 Agent Loop，自动装配防作弊护栏、Plan、轻量 Memory 与 pytest 验证器。"""
+    source_repo_name = Path(repo_path).resolve().name
     with SandboxWorkspace(repo_path) as sandbox:
         write_guard = make_no_test_edit_guard(sandbox)
         policy: PermissionPolicy = (
@@ -313,6 +354,25 @@ async def _execute_agent_run(
             sandbox,
             default_timeout_sec=config.tool_timeout_sec,
         )
+        plan_state: PlanState | None = None
+        if config.enable_plan_tool:
+            plan_state = PlanState()
+            registry.register(create_plan_tool(plan_state))
+
+        memory_bundle: MemoryBundle | None = None
+        if config.enable_memory:
+            mem_mgr = LightweightMemoryManager(
+                memory_file=config.memory_file,
+                max_rules_chars=config.max_project_rules_chars,
+                top_k=config.max_memory_lessons,
+                max_lessons_chars=config.max_memory_lessons_chars,
+            )
+            memory_bundle = mem_mgr.load_for_task(
+                repo_root=sandbox.root,
+                task=task,
+                repo_label=source_repo_name,
+            )
+
         async with OpenAICompatibleLLMClient(config) as llm:
             if use_mcp:
                 async with StdioMCPClient.for_readonly_sandbox(
@@ -326,6 +386,8 @@ async def _execute_agent_run(
                         registry=registry,
                         permission_policy=policy,
                         verifier=verifier,
+                        plan_state=plan_state,
+                        memory_bundle=memory_bundle,
                         on_event=on_event,
                     )
                     return await loop.run(task=task)
@@ -336,6 +398,8 @@ async def _execute_agent_run(
                 registry=registry,
                 permission_policy=policy,
                 verifier=verifier,
+                plan_state=plan_state,
+                memory_bundle=memory_bundle,
                 on_event=on_event,
             )
             return await loop.run(task=task)
@@ -361,8 +425,17 @@ def main(argv: list[str] | None = None) -> int:
             print(f"错误：所选 provider={confirmed.provider.value} 尚未配置有效 API Key，请先在 .env 中填写。")
             return 1
 
+        overrides: dict[str, object] = {}
         if args.no_masking:
-            confirmed = confirmed.model_copy(update={"enable_observation_masking": False})
+            overrides["enable_observation_masking"] = False
+        if args.no_plan:
+            overrides["enable_plan_tool"] = False
+        if args.no_memory:
+            overrides["enable_memory"] = False
+        if args.memory_file:
+            overrides["memory_file"] = Path(args.memory_file)
+        if overrides:
+            confirmed = confirmed.model_copy(update=overrides)
 
         try:
             summary = asyncio.run(

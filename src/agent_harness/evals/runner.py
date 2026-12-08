@@ -30,6 +30,8 @@ from agent_harness.loop import (
     PytestCompletionVerifier,
     make_no_test_edit_guard,
 )
+from agent_harness.memory import LightweightMemoryManager, MemoryBundle
+from agent_harness.plan import PlanState, create_plan_tool
 from agent_harness.sandbox import SandboxWorkspace
 from agent_harness.schemas import StopReason
 from agent_harness.tools import AutoApprovePolicy, StdioMCPClient, create_builtin_registry
@@ -206,6 +208,24 @@ async def run_single_trial(
             write_guard = make_no_test_edit_guard(sandbox)
             policy = AutoApprovePolicy(write_guard=write_guard)
             registry = create_builtin_registry(sandbox, default_timeout_sec=config.tool_timeout_sec)
+            plan_state: PlanState | None = None
+            if config.enable_plan_tool:
+                plan_state = PlanState()
+                registry.register(create_plan_tool(plan_state))
+
+            memory_bundle: MemoryBundle | None = None
+            if config.enable_memory:
+                mem_mgr = LightweightMemoryManager(
+                    memory_file=config.memory_file,
+                    max_rules_chars=config.max_project_rules_chars,
+                    top_k=config.max_memory_lessons,
+                    max_lessons_chars=config.max_memory_lessons_chars,
+                )
+                memory_bundle = mem_mgr.load_for_task(
+                    repo_root=sandbox.root,
+                    task=task.prompt,
+                    repo_label=task.task_id,
+                )
 
             llm = llm_factory(config) if llm_factory is not None else OpenAICompatibleLLMClient(config)
             try:
@@ -220,6 +240,8 @@ async def run_single_trial(
                             registry=registry,
                             permission_policy=policy,
                             verifier=verifier,
+                            plan_state=plan_state,
+                            memory_bundle=memory_bundle,
                         )
                         summary = await loop.run(task.prompt, run_id=run_id)
                 else:
@@ -229,6 +251,8 @@ async def run_single_trial(
                         registry=registry,
                         permission_policy=policy,
                         verifier=verifier,
+                        plan_state=plan_state,
+                        memory_bundle=memory_bundle,
                     )
                     summary = await loop.run(task.prompt, run_id=run_id)
 

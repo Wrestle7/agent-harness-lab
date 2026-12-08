@@ -22,6 +22,8 @@ from agent_harness.loop.errors import (
 )
 from agent_harness.loop.llm import LLMClient
 from agent_harness.loop.verifier import CompletionVerifier
+from agent_harness.memory import MemoryBundle
+from agent_harness.plan import PlanState, create_plan_tool
 from agent_harness.schemas import BudgetState, Role, RunSummary, StopReason, ToolCall
 from agent_harness.tools.permissions import PermissionPolicy
 from agent_harness.tools.registry import ToolRegistry
@@ -55,11 +57,14 @@ def _turn_signature(calls: list[ToolCall]) -> tuple[str, ...]:
 
 
 def _extract_coarse_read_targets(calls: list[ToolCall]) -> list[str] | None:
-    """若本轮全部为只读调用（read_file/grep），返回粗粒度目标列表（忽略行号差异）；否则返回 None。"""
+    """若本轮全部为无代码推进调用（read_file/grep/update_plan），返回粗粒度目标列表；否则返回 None。"""
     targets: list[str] = []
     for call in calls:
-        if call.name not in {"read_file", "grep"}:
+        if call.name not in {"read_file", "grep", "update_plan"}:
             return None
+        if call.name == "update_plan":
+            targets.append("update_plan:board")
+            continue
         try:
             parsed = json.loads(call.arguments_raw)
         except json.JSONDecodeError:
@@ -78,7 +83,8 @@ def _detect_loop_pattern(
     """检测三类鬼打墙：
     1. 1 步连续重复（A-A-A，达到 repeat_threshold）；
     2. 2-3 步周期振荡（A-B-A-B-A-B 或 A-B-C-A-B-C）；
-    3. 滑动窗口内无写入进展的反复重读同一文件（哪怕每次换 start_line/end_line）。
+    3. 滑动窗口内无写入进展的反复重读/改计划（哪怕每次换参数或文案）。
+    （注：连续纯改计划空转单独按“成功执行次数”统计，避免误伤 update_plan 参数校验自愈。）
     """
     n = len(turn_history)
     # 1. 1 步连续完全相同（A-A-A）
@@ -102,7 +108,7 @@ def _detect_loop_pattern(
                     "触发鬼打墙熔断。"
                 )
 
-    # 3. 滑动窗口（最近 6 轮）全是只读操作且同一文件被重复读 >= 3 次（防换着行号重读抖动）
+    # 3. 滑动窗口（最近 6 轮）零写入进展且反复只读/改计划达阈值
     window = 6
     if n >= window:
         recent_reads = coarse_read_history[-window:]
@@ -114,8 +120,8 @@ def _detect_loop_pattern(
             worst_target, worst_cnt = max(counts.items(), key=lambda kv: kv[1])
             if worst_cnt >= repeat_threshold:
                 return (
-                    f"检测到最近 {window} 轮无代码修改且反复只读同一目标 `{worst_target}` "
-                    f"达 {worst_cnt} 次（疑似上下文抖动），触发无进展熔断。"
+                    f"检测到最近 {window} 轮无代码修改且反复执行非进展操作 `{worst_target}` "
+                    f"达 {worst_cnt} 次（疑似上下文抖动或计划空转），触发无进展熔断。"
                 )
 
     return None
@@ -134,6 +140,8 @@ class AgentLoop:
         verifier: CompletionVerifier | None = None,
         retry_policy: RetryPolicy | None = None,
         context_manager: ContextManager | None = None,
+        plan_state: PlanState | None = None,
+        memory_bundle: MemoryBundle | None = None,
         on_event: TraceEventCallback | None = None,
         max_verifier_rejections: int = 3,
         system_prompt: str = DEFAULT_SYSTEM_PROMPT,
@@ -151,6 +159,10 @@ class AgentLoop:
                 keep_recent_tool_messages=config.keep_recent_tool_messages,
             )
         )
+        self.plan_state = plan_state
+        if self.plan_state is not None and self.registry.get("update_plan") is None:
+            self.registry.register(create_plan_tool(self.plan_state))
+        self.memory_bundle = memory_bundle
         self.on_event = on_event
         self.max_verifier_rejections = max_verifier_rejections
         self.system_prompt = system_prompt
@@ -168,9 +180,24 @@ class AgentLoop:
         budget = BudgetState()
         openai_tools = self.registry.to_openai_tools()
 
+        effective_system_prompt = self.system_prompt
+        if (
+            effective_system_prompt == DEFAULT_SYSTEM_PROMPT
+            and self.registry.get("update_plan") is not None
+        ):
+            effective_system_prompt = (
+                f"{effective_system_prompt}\n"
+                "6. 面对多文件或多步骤复杂任务，可先调用 update_plan 拆分步骤，"
+                "执行中发现新线索时附 replan_reason 动态重规划；简单 1-2 步修改无需强行建计划。"
+            )
+
+        initial_user_content = task
+        if self.memory_bundle is not None and self.memory_bundle.has_content:
+            initial_user_content = f"{task}\n\n{self.memory_bundle.rendered_prompt}"
+
         messages: list[dict[str, Any]] = [
-            {"role": Role.SYSTEM.value, "content": self.system_prompt},
-            {"role": Role.USER.value, "content": task},
+            {"role": Role.SYSTEM.value, "content": effective_system_prompt},
+            {"role": Role.USER.value, "content": initial_user_content},
         ]
 
         trace.write_event(
@@ -187,13 +214,38 @@ class AgentLoop:
                 "max_tool_output_chars": self.context_manager.policy.max_tool_output_chars,
                 "enable_observation_masking": self.context_manager.policy.enable_observation_masking,
                 "keep_recent_tool_messages": self.context_manager.policy.keep_recent_tool_messages,
+                "plan_enabled": self.registry.get("update_plan") is not None,
+                "memory_enabled": self.memory_bundle is not None,
             },
         )
+        if self.memory_bundle is not None:
+            trace.write_event(
+                step=0,
+                event_type="memory_loaded",
+                payload={
+                    "rules_source": self.memory_bundle.project_rules.source_file,
+                    "rules_chars": self.memory_bundle.project_rules.final_chars,
+                    "rules_truncated": self.memory_bundle.project_rules.truncated,
+                    "lessons_scanned": self.memory_bundle.total_lessons_scanned,
+                    "lesson_ids": [c.lesson.id for c in self.memory_bundle.selected_lessons],
+                    "conflict_groups": self.memory_bundle.conflict_groups,
+                    "skipped_corrupt_lines": self.memory_bundle.skipped_corrupt_lines,
+                    "skipped_inactive": self.memory_bundle.skipped_inactive,
+                    "total_chars": self.memory_bundle.total_chars,
+                },
+            )
+            for warn in self.memory_bundle.warnings:
+                trace.write_event(
+                    step=0,
+                    event_type="memory_warning",
+                    payload={"warning": warn},
+                )
 
         stop_reason = StopReason.MAX_STEPS
         final_answer = ""
         turn_history: list[tuple[str, ...]] = []
         coarse_read_history: list[list[str] | None] = []
+        consecutive_plan_only_turns = 0
         verifier_rejections = 0
 
         for step in range(1, self.config.max_steps + 1):
@@ -212,7 +264,15 @@ class AgentLoop:
                 break
 
             budget.steps_used = step
-            prepared = self.context_manager.prepare_messages_for_llm(messages)
+            live_board = (
+                self.plan_state.render_board()
+                if self.plan_state is not None and self.plan_state.has_plan
+                else None
+            )
+            prepared = self.context_manager.prepare_messages_for_llm(
+                messages,
+                live_plan_board=live_board,
+            )
             if prepared.masked_count > 0:
                 trace.write_event(
                     step=step,
@@ -414,6 +474,9 @@ class AgentLoop:
             # 7. 顺序执行本轮全部工具调用，逐条按 tool_call_id 回填 role="tool"
             turn_had_validation_error = False
             validation_exhausted = False
+            turn_all_plan_ok = bool(response.tool_calls) and all(
+                tc.name == "update_plan" for tc in response.tool_calls
+            )
             for tc in response.tool_calls:
                 trace.write_event(
                     step=step,
@@ -426,6 +489,28 @@ class AgentLoop:
                     trace=trace,
                     step=step,
                 )
+                if not result.ok:
+                    turn_all_plan_ok = False
+                if (
+                    tc.name == "update_plan"
+                    and result.ok
+                    and self.plan_state is not None
+                    and self.plan_state.history
+                ):
+                    latest_plan = self.plan_state.history[-1]
+                    trace.write_event(
+                        step=step,
+                        event_type="plan_replanned" if latest_plan.is_replan else "plan_updated",
+                        payload={
+                            "version": latest_plan.version,
+                            "is_replan": latest_plan.is_replan,
+                            "replan_reason": latest_plan.replan_reason,
+                            "total_items": latest_plan.total_items,
+                            "completed_items": latest_plan.completed_items,
+                            "in_progress_id": latest_plan.in_progress_id,
+                            "items": [item.model_dump() for item in self.plan_state.items],
+                        },
+                    )
                 trunc = self.context_manager.format_tool_output(result.content)
                 if trunc.truncated:
                     trace.write_event(
@@ -474,6 +559,28 @@ class AgentLoop:
             # 本轮全部工具调用均无参数校验错误 -> 自愈成功，清零连续错计数
             if not turn_had_validation_error:
                 budget.consecutive_validation_errors = 0
+
+            # 仅统计“成功执行”的纯改计划轮次，防止模型自愈 update_plan 参数错误时被误杀
+            if turn_all_plan_ok:
+                consecutive_plan_only_turns += 1
+                if consecutive_plan_only_turns >= self.config.loop_repeat_threshold:
+                    stop_reason = StopReason.LOOP_DETECTED
+                    final_answer = (
+                        f"检测到连续 {consecutive_plan_only_turns} 轮仅反复改写执行计划（update_plan）"
+                        "却无任何代码读取或修改进展，触发计划空转熔断。"
+                    )
+                    trace.write_event(
+                        step=step,
+                        event_type="guardrail_triggered",
+                        payload={
+                            "reason": StopReason.LOOP_DETECTED.value,
+                            "detail": final_answer,
+                            "consecutive_plan_only_turns": consecutive_plan_only_turns,
+                        },
+                    )
+                    break
+            elif not turn_had_validation_error:
+                consecutive_plan_only_turns = 0
         else:
             # for 循环跑满 max_steps 仍未结束 -> 明确记录 max_steps 熔断
             stop_reason = StopReason.MAX_STEPS

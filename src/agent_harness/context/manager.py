@@ -52,6 +52,7 @@ class MaskingResult(BaseModel):
     chars_before: int = Field(default=0, ge=0)
     chars_after: int = Field(default=0, ge=0)
     chars_saved: int = Field(default=0, ge=0)
+    plan_board_pinned: bool = Field(default=False)
 
 
 def truncate_head_tail(
@@ -136,8 +137,18 @@ class ContextManager:
             head_ratio=self.policy.head_ratio,
         )
 
-    def prepare_messages_for_llm(self, messages: list[dict[str, Any]]) -> MaskingResult:
-        """发送给 LLM 前构造轻量请求视图：只折叠保护窗口之外的较长旧 role='tool' 正文。"""
+    def prepare_messages_for_llm(
+        self,
+        messages: list[dict[str, Any]],
+        *,
+        live_plan_board: str | None = None,
+    ) -> MaskingResult:
+        """发送给 LLM 前构造轻量请求视图：
+        1. 折叠保护窗口之外的较长旧 role='tool' 正文；
+        2. 若存在最新计划白板（live_plan_board），将其附加到末尾消息的临时视图中，
+           既保证最新计划永远不被折叠/冲淡，又保持早期消息前缀稳定（Prefix Cache 友好）
+           且严格兼容 OpenAI/DeepSeek/Qwen 消息角色顺序。
+        """
         tool_indices = [
             idx for idx, msg in enumerate(messages) if msg.get("role") == Role.TOOL.value
         ]
@@ -181,10 +192,28 @@ class ContextManager:
                 chars_after += len(final_content)
             view.append(copied)
 
+        # 将最新计划白板挂在当前末尾 user/tool 消息尾部（不修改原始 messages 历史）
+        plan_board_pinned = False
+        board = (live_plan_board or "").strip()
+        if board and view:
+            tail = view[-1]
+            tail_role = tail.get("role")
+            tail_content = tail.get("content")
+            if (
+                tail_role in {Role.TOOL.value, Role.USER.value}
+                and isinstance(tail_content, str)
+                and board not in tail_content
+            ):
+                suffix = f"\n\n---\n{board}"
+                tail["content"] = tail_content + suffix
+                chars_after += len(suffix)
+                plan_board_pinned = True
+
         return MaskingResult(
             messages=view,
             masked_count=masked_count,
             chars_before=chars_before,
             chars_after=chars_after,
             chars_saved=max(0, chars_before - chars_after),
+            plan_board_pinned=plan_board_pinned,
         )
