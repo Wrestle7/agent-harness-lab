@@ -8,14 +8,16 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from agent_harness.config import AgentConfig
+import pytest
+
+from agent_harness.config import AgentConfig, SandboxMode
 from agent_harness.evals import (
     load_benchmark_tasks,
     render_markdown_report,
     run_eval_suite,
 )
 from agent_harness.loop import LLMResponse
-from agent_harness.sandbox import SandboxWorkspace, run_subprocess_in_sandbox
+from agent_harness.sandbox import SandboxWorkspace, check_docker_available, run_subprocess_in_sandbox
 from agent_harness.schemas import TokenUsage, ToolCall
 
 
@@ -168,10 +170,19 @@ def test_eval_suite_ab_masking_and_trial_isolation(tmp_path: Path) -> None:
     assert render_markdown_report(report) == md
 
 
+@pytest.mark.parametrize("mode", list(SandboxMode))
 def test_hidden_tests_catch_public_overfitting_and_concurrent_runner_preserves_integrity(
     tmp_path: Path,
+    mode: SandboxMode,
 ) -> None:
     """验证 SWE-bench 公开/隐藏测试分离防硬编码作弊 + 4 路并发跑批原子落盘。"""
+    docker = mode == SandboxMode.DOCKER
+    cfg = AgentConfig(max_steps=5, sandbox_mode=mode)
+    if docker:
+        status = check_docker_available(cfg.docker_image)
+        if not status.ready:
+            pytest.skip(status.detail)
+
     bench = tmp_path / "holdout_bench"
     tdir = bench / "task_01_overfit"
     (tdir / "src").mkdir(parents=True)
@@ -194,12 +205,17 @@ def test_hidden_tests_catch_public_overfitting_and_concurrent_runner_preserves_i
         "def add(a, b):\n    return a - b\n", encoding="utf-8", newline="\n"
     )
     (tdir / "tests" / "test_calc.py").write_text(
-        "from src.calc import add\ndef test_public():\n    assert add(2, 3) == 5\n",
+        "from pathlib import Path\nfrom src.calc import add\n"
+        "def test_public():\n"
+        + ("    assert Path('/.dockerenv').exists()\n" if docker else "")
+        + "    assert add(2, 3) == 5\n",
         encoding="utf-8",
         newline="\n",
     )
     (tdir / "hidden_tests" / "test_hidden_calc.py").write_text(
-        "from src.calc import add\ndef test_hidden():\n    assert add(10, 20) == 30\n",
+        "from pathlib import Path\nfrom src.calc import add\n"
+        "def test_hidden():\n"
+        + ("    assert Path('/.dockerenv').exists()\n" if docker else "    assert add(10, 20) == 30\n"),
         encoding="utf-8",
         newline="\n",
     )
@@ -230,12 +246,11 @@ def test_hidden_tests_catch_public_overfitting_and_concurrent_runner_preserves_i
                 )
             return LLMResponse(content="公开测试已通过！", usage=usage)
 
-    cfg = AgentConfig(max_steps=5)
     report = asyncio.run(
         run_eval_suite(
             config=cfg,
             tasks=tasks,
-            repeats=4,
+            repeats=1 if docker else 4,
             ab_masking=False,
             output_dir=tmp_path / "runs",
             eval_id="eval-holdout-concurrent",
@@ -245,6 +260,12 @@ def test_hidden_tests_catch_public_overfitting_and_concurrent_runner_preserves_i
     )
 
     assert report.concurrency == 4
+    if docker:
+        trial, = report.trials
+        assert trial.public_passed is True
+        assert trial.hidden_passed is True
+        assert trial.verifier_reason == "public_and_hidden_passed"
+        return
     assert len(report.trials) == 4
     # 全部 4 趟均被隐藏测试揪出硬编码作弊：public_passed=True, hidden_passed=False, passed=False
     for tr in report.trials:

@@ -1,4 +1,4 @@
-"""4 个内置受控工具（read_file / grep / edit_file / run_pytest）。
+"""内置受控工具（list_files / read_file / grep / edit_file / run_pytest）。
 
 全部工具均绑定到单个 SandboxWorkspace 实例，所有路径访问必须经过 sandbox.resolve_path()。
 """
@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import asyncio
+import heapq
 import os
 import re
 import sys
@@ -16,7 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from agent_harness.loop.errors import ProbeOutcome, execute_write_with_state_probe
 from agent_harness.sandbox.process import run_subprocess_in_sandbox
-from agent_harness.sandbox.workspace import DEFAULT_IGNORE_NAMES, SandboxWorkspace
+from agent_harness.sandbox.workspace import DEFAULT_IGNORE_NAMES, PathViolationError, SandboxWorkspace
 from agent_harness.tools.permissions import PermissionLevel
 from agent_harness.tools.registry import ToolOutput, ToolRegistry, ToolSpec
 
@@ -54,6 +55,14 @@ class GrepArgs(BaseModel):
     path: str = Field(default=".", description="搜索起始目录或文件（沙盒内相对路径）")
     is_regex: bool = Field(default=False, description="为 True 时按正则表达式匹配，否则按纯文本匹配")
     max_results: int = Field(default=50, ge=1, le=200, description="最多返回的匹配行数")
+
+
+class ListFilesArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    path: str = "."
+    max_depth: int = Field(default=3, ge=1, le=8)
+    max_entries: int = Field(default=200, ge=1, le=500)
 
 
 class EditFileArgs(BaseModel):
@@ -112,13 +121,46 @@ def create_builtin_registry(
     max_file_bytes: int = DEFAULT_MAX_FILE_BYTES,
     write_bytes_fn: Callable[[Path, bytes], Awaitable[None]] | None = None,
 ) -> ToolRegistry:
-    """创建并注册 v1 的 4 个内置工具，全部绑定到指定沙盒实例。"""
+    """创建绑定到指定沙盒实例的内置工具。"""
     registry = ToolRegistry()
 
     async def _default_write_bytes(path: Path, data: bytes) -> None:
         await asyncio.to_thread(path.write_bytes, data)
 
     effective_writer = write_bytes_fn or _default_write_bytes
+
+    async def handle_list_files(args: ListFilesArgs) -> ToolOutput:
+        base = sandbox.resolve_path(args.path, must_exist=True)
+        relative = base.relative_to(sandbox.root)
+        if DEFAULT_IGNORE_NAMES.intersection(relative.parts):
+            return ToolOutput(ok=False, error_type="tool_error", content="该路径不在文件列表中。")
+        if not base.is_dir():
+            return ToolOutput(ok=True, content=relative.as_posix())
+
+        pending: list[tuple[str, int, Path]] = []
+
+        def add_children(directory: Path, depth: int) -> None:
+            for child in directory.iterdir():
+                if child.name not in DEFAULT_IGNORE_NAMES:
+                    heapq.heappush(pending, (child.relative_to(sandbox.root).as_posix(), depth, child))
+
+        add_children(base, 1)
+        entries: list[str] = []
+        while pending:
+            path, depth, child = heapq.heappop(pending)
+            try:
+                resolved = sandbox.resolve_path(child, must_exist=True)
+            except (PathViolationError, FileNotFoundError):
+                continue
+            if DEFAULT_IGNORE_NAMES.intersection(resolved.relative_to(sandbox.root).parts):
+                continue
+            if len(entries) == args.max_entries:
+                entries.append(f"...[已达到 max_entries={args.max_entries} 上限，可缩小 path 或 max_depth]...")
+                break
+            entries.append(path)
+            if depth < args.max_depth and resolved == child and resolved.is_dir():
+                add_children(resolved, depth + 1)
+        return ToolOutput(ok=True, content="\n".join(entries) or "目录为空。")
 
     async def handle_read_file(args: ReadFileArgs) -> ToolOutput:
         resolved = sandbox.resolve_path(args.path, must_exist=True)
@@ -364,6 +406,15 @@ def create_builtin_registry(
             ),
         )
 
+    registry.register(
+        ToolSpec(
+            name="list_files",
+            description="按字典序列出沙盒内的仓库相对路径，支持限制遍历深度和返回条数。",
+            args_model=ListFilesArgs,
+            permission_level=PermissionLevel.READ_ONLY,
+            handler=handle_list_files,
+        )
+    )
     registry.register(
         ToolSpec(
             name="read_file",

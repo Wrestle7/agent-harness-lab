@@ -120,6 +120,36 @@ def test_sandbox_blocks_path_traversal_and_external_paths(tmp_path: Path) -> Non
                 sandbox.resolve_path(bad)
 
 
+@pytest.mark.asyncio
+async def test_list_files_orders_limits_and_hides_excluded_paths(tmp_path: Path) -> None:
+    repo = _make_sample_repo(tmp_path)
+    (repo / "hidden_tests").mkdir()
+    (repo / "hidden_tests" / "test_holdout.py").write_text("assert True\n", encoding="utf-8")
+    with SandboxWorkspace(repo) as sandbox:
+        assert not (sandbox.root / "hidden_tests").exists()
+        (sandbox.root / "src.py").touch()
+        (sandbox.root / "src" / "__pycache__").mkdir()
+        registry = create_builtin_registry(sandbox)
+
+        async def list_files(**arguments: object):
+            return await registry.execute(
+                ToolCall(id="list", name="list_files", arguments_raw=json.dumps(arguments)),
+                permission_policy=AutoApprovePolicy(),
+            )
+
+        result = await list_files()
+        paths = result.content.splitlines()
+        assert result.ok
+        assert paths == sorted(paths)
+        assert {"src", "src.py", "src/calc.py"}.issubset(paths)
+        assert not any("hidden_tests" in path or "__pycache__" in path for path in paths)
+        shallow = await list_files(max_depth=1, max_entries=2)
+        assert len(shallow.content.splitlines()) == 3
+        assert "max_entries=2" in shallow.content
+        assert not (await list_files(path="../")).ok
+        assert not (await list_files(path="hidden_tests")).ok
+
+
 def test_tools_openai_schema_and_validation_self_healing(tmp_path: Path) -> None:
     repo = _make_sample_repo(tmp_path)
     trace = JsonlTraceWriter(tmp_path / "traces", "run-val-001")
@@ -129,10 +159,10 @@ def test_tools_openai_schema_and_validation_self_healing(tmp_path: Path) -> None
             registry = create_builtin_registry(sandbox)
             policy = AutoApprovePolicy()
 
-            # 1. OpenAI Schema 导出完整包含 4 个工具
+            # 1. 导出全部内置工具的 OpenAI Schema。
             schemas = registry.to_openai_tools()
             names = [item["function"]["name"] for item in schemas]
-            assert names == ["read_file", "grep", "edit_file", "run_pytest"]
+            assert names == ["list_files", "read_file", "grep", "edit_file", "run_pytest"]
 
             # 2. 非法 JSON 字符串 -> validation_error（不抛异常）
             r_json = await registry.execute(

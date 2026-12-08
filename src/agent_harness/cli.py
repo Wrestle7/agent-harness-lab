@@ -222,6 +222,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="Serve read_file and grep via stdio MCP Server during evaluation",
     )
     eval_parser.add_argument(
+        "--sandbox",
+        choices=[mode.value for mode in SandboxMode],
+        help="Run evaluation tests in a local or Docker sandbox",
+    )
+    eval_parser.add_argument(
         "--difficulty",
         choices=["easy", "medium", "hard"],
         default=None,
@@ -586,8 +591,16 @@ def main(argv: list[str] | None = None) -> int:
             eval_overrides["keep_recent_tool_messages"] = args.keep_recent_tools
         if args.working_set_files is not None:
             eval_overrides["protect_unique_read_files"] = args.working_set_files
+        if args.sandbox is not None:
+            eval_overrides["sandbox_mode"] = SandboxMode(args.sandbox)
         if eval_overrides:
             confirmed = confirmed.model_copy(update=eval_overrides)
+
+        if confirmed.sandbox_mode == SandboxMode.DOCKER:
+            docker_status = check_docker_available(confirmed.docker_image)
+            if not docker_status.ready:
+                print(f"错误：Docker 沙盒不可用：{docker_status.detail}")
+                return 1
 
         def _print_progress(trial: TrialResult) -> None:
             status = "PASS" if trial.passed else "FAIL"

@@ -35,7 +35,7 @@ from agent_harness.trace import JsonlTraceWriter, TraceEventCallback
 DEFAULT_SYSTEM_PROMPT = (
     "你是一个严谨的 Coding Agent，运行在隔离沙盒目录中负责定位并修复代码 Bug。\n"
     "工作要求：\n"
-    "1. 先使用 grep / read_file 了解代码与测试，再使用 edit_file 做最小精确修改。\n"
+    "1. 先使用 list_files / grep / read_file 探索代码与测试，再使用 edit_file 做最小精确修改。\n"
     "2. 严禁修改、删除或伪造任何测试文件（tests/**、test_*.py、conftest.py 等）。\n"
     "3. 修改完成后，使用 run_pytest 验证修复效果。\n"
     "4. 若工具返回参数错误或路径错误，请根据报错提示修正参数后重试。\n"
@@ -81,27 +81,55 @@ def _turn_signature(calls: list[ToolCall]) -> tuple[str, ...]:
     return tuple(_canonicalize_call(c) for c in calls)
 
 
-def _extract_coarse_read_targets(calls: list[ToolCall]) -> list[str] | None:
-    """若本轮全部为无代码推进调用（read_file/grep/update_plan），返回粗粒度目标列表；否则返回 None。"""
-    targets: list[str] = []
+ReadRange = tuple[int, int]
+ReadTarget = tuple[str, ReadRange | None]
+
+
+def _read_file_target(args: dict[str, Any]) -> tuple[str, ReadRange] | None:
+    path = args.get("path")
+    if not isinstance(path, str) or not (path := _normalize_rel_path(path)):
+        return None
+    try:
+        start = int(args.get("start_line", 1))
+        end = args.get("end_line")
+        end = min(int(end), start + 199) if end is not None else start + 199
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return (path, (start, end)) if 1 <= start <= end else None
+
+
+def _overlaps_read(current: ReadRange, previous: ReadRange) -> bool:
+    start, end = current
+    intersection = min(end, previous[1]) - max(start, previous[0]) + 1
+    return intersection * 2 >= end - start + 1
+
+
+def _extract_coarse_read_targets(calls: list[ToolCall]) -> list[ReadTarget] | None:
+    """记录无写入调用的目标，并保留 read_file 的行区间。"""
+    targets: list[ReadTarget] = []
     for call in calls:
-        if call.name not in {"read_file", "grep", "update_plan"}:
+        if call.name not in {"read_file", "grep", "list_files", "update_plan"}:
             return None
         if call.name == "update_plan":
-            targets.append("update_plan:board")
+            targets.append(("update_plan:board", None))
+            continue
+        if call.name != "read_file":
+            targets.append((_canonicalize_call(call), None))
             continue
         try:
             parsed = json.loads(call.arguments_raw)
         except json.JSONDecodeError:
-            parsed = {}
-        target = parsed.get("path", "") if isinstance(parsed, dict) else ""
-        targets.append(f"{call.name}:{target}")
+            continue
+        target = _read_file_target(parsed) if isinstance(parsed, dict) else None
+        if target is not None:
+            path, line_range = target
+            targets.append((f"read_file:{path}", line_range))
     return targets
 
 
 def _detect_loop_pattern(
     turn_history: list[tuple[str, ...]],
-    coarse_read_history: list[list[str] | None],
+    coarse_read_history: list[list[ReadTarget] | None],
     *,
     repeat_threshold: int,
 ) -> str | None:
@@ -138,11 +166,19 @@ def _detect_loop_pattern(
     if n >= window:
         recent_reads = coarse_read_history[-window:]
         if all(item is not None for item in recent_reads):
-            counts: dict[str, int] = {}
+            seen: dict[str, list[ReadRange | None]] = {}
+            worst_target, worst_cnt = "", 0
             for targets in recent_reads:
-                for t in targets or ():
-                    counts[t] = counts.get(t, 0) + 1
-            worst_target, worst_cnt = max(counts.items(), key=lambda kv: kv[1])
+                for target, line_range in targets or ():
+                    previous = seen.setdefault(target, [])
+                    count = 1 + (
+                        len(previous) if line_range is None else sum(
+                            _overlaps_read(line_range, earlier) for earlier in previous if earlier is not None
+                        )
+                    )
+                    if count > worst_cnt:
+                        worst_target, worst_cnt = target, count
+                    previous.append(line_range)
             if worst_cnt >= repeat_threshold:
                 return (
                     f"检测到最近 {window} 轮无代码修改且反复执行非进展操作 `{worst_target}` "
@@ -304,7 +340,7 @@ class AgentLoop:
         stop_reason = StopReason.MAX_STEPS
         final_answer = ""
         turn_history: list[tuple[str, ...]] = []
-        coarse_read_history: list[list[str] | None] = []
+        coarse_read_history: list[list[ReadTarget] | None] = []
         consecutive_plan_only_turns = 0
         read_ranges_since_edit: dict[str, list[tuple[int, int]]] = {}
         redundant_read_hits_since_edit: dict[str, int] = {}
@@ -605,24 +641,11 @@ class AgentLoop:
                         read_ranges_since_edit.pop(edited_path, None)
                         redundant_read_hits_since_edit.pop(edited_path, None)
                 elif tc.name == "read_file" and result.ok:
-                    try:
-                        read_args = json.loads(tc.arguments_raw)
-                        read_path = _normalize_rel_path(str(read_args.get("path", "")))
-                        r_start = int(read_args.get("start_line", 1))
-                        raw_end = read_args.get("end_line")
-                        r_end = int(raw_end) if raw_end is not None else (r_start + 199)
-                    except (json.JSONDecodeError, TypeError, ValueError):
-                        read_path, r_start, r_end = "", 1, 200
-                    if read_path:
+                    target = _read_file_target(json.loads(tc.arguments_raw))
+                    if target is not None:
+                        read_path, (r_start, r_end) = target
                         prev_ranges = read_ranges_since_edit.setdefault(read_path, [])
-                        req_span = max(1, r_end - r_start + 1)
-                        # 仅当本次读取与历史已读行区间重叠占比 >= 50% 时才判为真正重读，
-                        # 放行翻页续读时常见的 5~10 行上下文衔接重叠（如 1-110 -> 104-121）。
-                        overlaps = any(
-                            (min(r_end, p_end) - max(r_start, p_start) + 1) / req_span >= 0.5
-                            for p_start, p_end in prev_ranges
-                            if not (r_end < p_start or r_start > p_end)
-                        )
+                        overlaps = any(_overlaps_read((r_start, r_end), earlier) for earlier in prev_ranges)
                         prev_ranges.append((r_start, r_end))
                         if overlaps:
                             hit_cnt = redundant_read_hits_since_edit.get(read_path, 0) + 1

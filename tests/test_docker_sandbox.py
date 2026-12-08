@@ -177,7 +177,9 @@ def test_real_docker_sandbox_pytest_network_isolation_and_timeout_cleanup(tmp_pa
         newline="\n",
     )
     (repo / "tests" / "test_math_ops.py").write_text(
+        "import os\n"
         "import socket\n"
+        "from pathlib import Path\n"
         "from src.math_ops import mul\n\n"
         "def test_mul():\n"
         "    assert mul(6, 7) == 42\n\n"
@@ -190,7 +192,23 @@ def test_real_docker_sandbox_pytest_network_isolation_and_timeout_cleanup(tmp_pa
         "    except OSError:\n"
         "        pass\n"
         "    finally:\n"
-        "        s.close()\n",
+        "        s.close()\n\n"
+        "def test_resource_limits_and_read_only_root():\n"
+        "    cgroup = Path('/sys/fs/cgroup')\n"
+        "    if (cgroup / 'cpu.max').is_file():\n"
+        "        quota, period = (cgroup / 'cpu.max').read_text().split()\n"
+        "        memory = cgroup / 'memory.max'\n"
+        "        pids = cgroup / 'pids.max'\n"
+        "    else:\n"
+        "        cpu = cgroup / 'cpu'\n"
+        "        quota = (cpu / 'cpu.cfs_quota_us').read_text()\n"
+        "        period = (cpu / 'cpu.cfs_period_us').read_text()\n"
+        "        memory = cgroup / 'memory' / 'memory.limit_in_bytes'\n"
+        "        pids = cgroup / 'pids' / 'pids.max'\n"
+        "    assert int(quota) == int(period) > 0\n"
+        "    assert int(memory.read_text()) == 512 * 1024**2\n"
+        "    assert int(pids.read_text()) == 64\n"
+        "    assert os.statvfs('/').f_flag & os.ST_RDONLY\n",
         encoding="utf-8",
         newline="\n",
     )
@@ -201,7 +219,7 @@ def test_real_docker_sandbox_pytest_network_isolation_and_timeout_cleanup(tmp_pa
             res = await sb.run_pytest(["-q"], timeout_sec=20.0)
             assert res.timed_out is False
             assert res.exit_code == 0, f"stdout={res.stdout}\nstderr={res.stderr}"
-            assert "2 passed" in res.stdout
+            assert "3 passed" in res.stdout
             assert not (sb.root / ".pytest_cache").exists()
 
             # 2. 死循环超时强杀容器，校验零残留容器

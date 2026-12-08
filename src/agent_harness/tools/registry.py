@@ -27,7 +27,7 @@ from agent_harness.trace import JsonlTraceWriter
 
 
 DEFAULT_CORE_TOOLS: frozenset[str] = frozenset(
-    {"read_file", "grep", "edit_file", "run_pytest", "update_plan"}
+    {"list_files", "read_file", "grep", "edit_file", "run_pytest", "update_plan"}
 )
 
 

@@ -226,6 +226,7 @@ async def run_hidden_tests_holdout(
     sandbox_root: Path,
     *,
     timeout_sec: float = 30.0,
+    sandbox: SandboxWorkspace | None = None,
 ) -> tuple[bool | None, str]:
     """SWE-bench 风格二阶段隐藏终审：在公开测试通过后，外部注入 hidden_tests/ 并独立运行 pytest。"""
     hidden_src = source_repo / "hidden_tests"
@@ -237,11 +238,14 @@ async def run_hidden_tests_holdout(
         shutil.rmtree(hidden_dst, ignore_errors=True)
     shutil.copytree(hidden_src, hidden_dst)
 
-    res = await run_subprocess_in_sandbox(
-        [sys.executable, "-m", "pytest", "-q", "hidden_tests"],
-        cwd=sandbox_root,
-        timeout_sec=timeout_sec,
-    )
+    if sandbox is not None:
+        res = await sandbox.run_pytest(["-q", "hidden_tests"], timeout_sec=timeout_sec)
+    else:
+        res = await run_subprocess_in_sandbox(
+            [sys.executable, "-m", "pytest", "-q", "hidden_tests"],
+            cwd=sandbox_root,
+            timeout_sec=timeout_sec,
+        )
     if res.timed_out:
         return False, "hidden_tests_timeout"
     if res.exit_code == 0:
@@ -264,7 +268,11 @@ async def run_single_trial(
     started = time.perf_counter()
 
     try:
-        with SandboxWorkspace(task.repo_path) as sandbox:
+        with SandboxWorkspace(
+            task.repo_path,
+            mode=config.sandbox_mode.value,
+            docker_image=config.docker_image,
+        ) as sandbox:
             verifier = PytestCompletionVerifier(sandbox, timeout_sec=config.tool_timeout_sec)
             write_guard = make_no_test_edit_guard(sandbox)
             policy = AutoApprovePolicy(write_guard=write_guard)
@@ -336,6 +344,7 @@ async def run_single_trial(
                         task.repo_path,
                         sandbox.root,
                         timeout_sec=config.tool_timeout_sec,
+                        sandbox=sandbox,
                     )
                     if hidden_passed is False:
                         passed = False

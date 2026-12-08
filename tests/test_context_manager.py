@@ -59,6 +59,7 @@ def test_observation_masking_protects_recent_keeps_short_and_preserves_protocol(
         ContextPolicy(
             enable_observation_masking=True,
             keep_recent_tool_messages=2,
+            protect_unique_read_files=0,
             min_chars_to_mask=200,
         )
     )
@@ -131,6 +132,7 @@ def test_agent_loop_truncates_200kb_and_ab_toggles_observation_masking(tmp_path:
             max_tool_output_chars=1_500,
             enable_observation_masking=enable_masking,
             keep_recent_tool_messages=2,
+            protect_unique_read_files=0,
         )
         llm = _RecordingLLM(_make_script())
         with SandboxWorkspace(repo) as sandbox:

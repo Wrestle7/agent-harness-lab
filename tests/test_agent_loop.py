@@ -11,6 +11,7 @@ from typing import Any
 from agent_harness.cli import make_cli_event_printer
 from agent_harness.config import AgentConfig
 from agent_harness.loop import AgentLoop, LLMResponse, PytestCompletionVerifier, RetryPolicy
+from agent_harness.loop.engine import _detect_loop_pattern, _extract_coarse_read_targets, _turn_signature
 from agent_harness.sandbox import SandboxWorkspace
 from agent_harness.schemas import Role, StopReason, TokenUsage, ToolCall
 from agent_harness.tools import AutoApprovePolicy, create_builtin_registry
@@ -353,6 +354,26 @@ def test_agent_loop_detects_periodic_three_file_thrashing_and_line_range_reread(
     assert summary.budget.steps_used == 6  # 第 6 步立刻刹住，不再空烧满 15 步！
 
 
+def test_read_only_window_allows_non_overlapping_pages() -> None:
+    arguments = [
+        ("read_file", {"path": "src/large.py", "start_line": 1, "end_line": 200}),
+        ("read_file", {"path": "src/helpers.py"}),
+        ("read_file", {"path": "src/large.py", "start_line": 201, "end_line": 400}),
+        ("grep", {"pattern": "class ", "path": "src"}),
+        ("read_file", {"path": "src/large.py", "start_line": 401, "end_line": 600}),
+        ("list_files", {"path": "tests"}),
+    ]
+    calls = [
+        [ToolCall(id=f"t{step}", name=name, arguments_raw=json.dumps(args))]
+        for step, (name, args) in enumerate(arguments)
+    ]
+    assert _detect_loop_pattern(
+        [_turn_signature(turn) for turn in calls],
+        [_extract_coarse_read_targets(turn) for turn in calls],
+        repeat_threshold=3,
+    ) is None
+
+
 def test_agent_loop_live_event_callback_for_cli_echo(tmp_path: Path) -> None:
     """验证 CLI 实时回显回调覆盖 tool / context_masked / verifier 事件，且默认 None 时保持静默。"""
     repo = _make_buggy_repo(tmp_path)
@@ -362,6 +383,7 @@ def test_agent_loop_live_event_callback_for_cli_echo(tmp_path: Path) -> None:
         max_steps=6,
         enable_observation_masking=True,
         keep_recent_tool_messages=1,
+        protect_unique_read_files=0,
     )
 
     fake_llm = FakeLLMClient(

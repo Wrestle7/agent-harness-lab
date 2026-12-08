@@ -72,7 +72,7 @@ def test_mcp_stdio_discovery_calls_security_and_self_healing(tmp_path: Path) -> 
                 assert registry.get("read_file").permission_level == PermissionLevel.READ_ONLY  # type: ignore[union-attr]
                 assert "通过 MCP" in registry.get("read_file").description  # type: ignore[union-attr]
                 tool_names = [t["function"]["name"] for t in registry.to_openai_tools()]
-                assert set(tool_names) == {"read_file", "grep", "edit_file", "run_pytest"}
+                assert set(tool_names) == {"list_files", "read_file", "grep", "edit_file", "run_pytest"}
 
                 # 1. 跨进程 MCP grep 成功
                 r_grep = await registry.execute(

@@ -28,9 +28,9 @@ class ContextPolicy(BaseModel):
     max_tool_output_chars: int = Field(default=8_000, ge=200, le=200_000)
     head_ratio: float = Field(default=0.4, ge=0.1, le=0.9)
     enable_observation_masking: bool = Field(default=True)
-    keep_recent_tool_messages: int = Field(default=4, ge=0, le=20)
+    keep_recent_tool_messages: int = Field(default=2, ge=0, le=20)
     protect_unique_read_files: int = Field(
-        default=0,
+        default=6,
         ge=0,
         le=20,
         description="工作集感知折叠：>0 时额外保护最近 N 个未编辑/未重读的唯一文件 read_file 原文，同时更早折叠 grep/旧 pytest/已编辑旧源码",

@@ -385,7 +385,7 @@ async def scenario_3_conflicting_memory(output_dir: Path) -> FaultScenarioResult
 
 
 async def scenario_4_thirty_tools(output_dir: Path) -> FaultScenarioResult:
-    """场景 4：一次挂 30 个工具（5 核心 + 25 扩展/噪音）触发按需裁剪并量化省 Schema 字符。"""
+    """场景 4：用 30 个工具验证按需裁剪，并量化节省的 Schema 字符。"""
     with tempfile.TemporaryDirectory() as td:
         repo = Path(td) / "many_tools_repo"
         repo.mkdir()
@@ -398,7 +398,7 @@ async def scenario_4_thirty_tools(output_dir: Path) -> FaultScenarioResult:
             async def _noop_handler(_: _DummyToolArgs) -> ToolOutput:
                 return ToolOutput(ok=True, content="ok")
 
-            # 先注册 1 个与限流器任务强相关的扩展工具 + 24 个无关外部噪音工具（含 update_plan 共 30 个）
+            # 注册相关扩展，再用无关工具补足 30 个名额，为 update_plan 预留一个。
             registry.register(
                 ToolSpec(
                     name="rate_limit_inspector",
@@ -434,7 +434,7 @@ async def scenario_4_thirty_tools(output_dir: Path) -> FaultScenarioResult:
                 ("ci_trigger_nightly", "手动触发夜间全量构建流水线"),
                 ("translate_i18n_json", "批量翻译前端国际化文案资源文件"),
             ]
-            for name, desc in noisy_domains:
+            for name, desc in noisy_domains[:29 - len(registry.to_openai_tools())]:
                 registry.register(
                     ToolSpec(
                         name=name,
@@ -471,7 +471,7 @@ async def scenario_4_thirty_tools(output_dir: Path) -> FaultScenarioResult:
         tf_ev["total_tools"] == 30
         and tf_ev["selected_tools"] == 10
         and len(sent_names) == 10
-        and {"read_file", "grep", "edit_file", "run_pytest", "update_plan", "rate_limit_inspector"}.issubset(
+        and {"list_files", "read_file", "grep", "edit_file", "run_pytest", "update_plan", "rate_limit_inspector"}.issubset(
             set(sent_names)
         )
         and saved_pct > 50.0
