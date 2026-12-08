@@ -238,6 +238,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="Protect latest fresh read_file outputs for up to N unique files (working-set-aware masking)",
     )
     eval_parser.add_argument(
+        "--concurrency",
+        type=int,
+        default=4,
+        help="Number of concurrent evaluation workers via asyncio.Semaphore (default: 4)",
+    )
+    eval_parser.add_argument(
         "-y",
         "--yes",
         action="store_true",
@@ -551,7 +557,7 @@ def main(argv: list[str] | None = None) -> int:
 
         print(
             f"\n开始自动化评测：{len(tasks)} 条任务 × {args.repeats} 次"
-            f"（{'A/B 开/关折叠对照' if args.ab else '单组评测'}）..."
+            f"（{'A/B 开/关折叠对照' if args.ab else '单组评测'}，并发={max(1, args.concurrency)}）..."
         )
         report = asyncio.run(
             run_eval_suite(
@@ -561,6 +567,7 @@ def main(argv: list[str] | None = None) -> int:
                 ab_masking=args.ab,
                 output_dir=args.output_dir,
                 use_mcp=args.use_mcp,
+                concurrency=max(1, args.concurrency),
                 on_trial_complete=_print_progress,
             )
         )

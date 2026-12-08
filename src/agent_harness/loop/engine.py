@@ -590,9 +590,13 @@ class AgentLoop:
                         read_path, r_start, r_end = "", 1, 200
                     if read_path:
                         prev_ranges = read_ranges_since_edit.setdefault(read_path, [])
+                        req_span = max(1, r_end - r_start + 1)
+                        # 仅当本次读取与历史已读行区间重叠占比 >= 50% 时才判为真正重读，
+                        # 放行翻页续读时常见的 5~10 行上下文衔接重叠（如 1-110 -> 104-121）。
                         overlaps = any(
-                            not (r_end < p_start or r_start > p_end)
+                            (min(r_end, p_end) - max(r_start, p_start) + 1) / req_span >= 0.5
                             for p_start, p_end in prev_ranges
+                            if not (r_end < p_start or r_start > p_end)
                         )
                         prev_ranges.append((r_start, r_end))
                         if overlaps:

@@ -1,0 +1,7 @@
+{
+  "task_id": "task_18_state_machine_dsl",
+  "title": "层次有限状态机 Guard 守卫、父态事件冒泡与钩子异常原子回滚修复",
+  "bug_type": "hierarchical_fsm_guards_bubbling_and_atomicity",
+  "difficulty": "hard",
+  "prompt": "仓库中实现了一个支持父子层次状态、Guard 守卫条件与 on_exit/on_enter 生命周期钩子的有限状态机引擎（src/models.py、src/hierarchy.py、src/machine.py），目前 tests/test_fsm.py 有多个测试未通过。请阅读全部源码与测试，修复子态未命中事件向父态冒泡查找、多条同事件转移按 Guard 顺序择优匹配（Guard 失败不触发任何钩子）、跨层级转移时的准确退出/进入链（仅退入 LCA 公共祖先以下节点）以及动作异常时保持原状态与上下文不被半残修改的原子回滚缺陷，确保 pytest 全部通过。"
+}

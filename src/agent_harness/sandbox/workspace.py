@@ -26,6 +26,7 @@ DEFAULT_IGNORE_NAMES: frozenset[str] = frozenset(
         ".ruff_cache",
         ".venv",
         "venv",
+        "hidden_tests",  # SWE-bench 风格隐藏终审测试，运行期物理隔离不可见
     }
 )
 

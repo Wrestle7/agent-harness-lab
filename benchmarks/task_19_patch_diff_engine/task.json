@@ -1,0 +1,7 @@
+{
+  "task_id": "task_19_patch_diff_engine",
+  "title": "轻量 Unified Diff 多 Hunk 行号偏移累计、严格校验与原子打补丁修复",
+  "bug_type": "unified_diff_parser_and_atomic_patch",
+  "difficulty": "hard",
+  "prompt": "仓库中实现了一个轻量 Unified Diff 解析与打补丁引擎（src/models.py、src/parser.py、src/applier.py），目前 tests/test_patch.py 有多个测试未通过。请阅读源码与测试，修复多 hunk 行号偏移累计（前一个 hunk 增删行后影响后续 hunk 定位）、单行省略计数（如 @@ -3 +3,2 @@）解析、上下文/删除行严格匹配校验失败抛 PatchApplyError 且保证原文本不被半截篡改，以及尾随换行符保真缺陷，确保 pytest 全部通过。"
+}

@@ -237,3 +237,16 @@
     - **Hard 组 `Pass@1` 从 0/6 (0%) → 6/6 (100%)**，且平均 Prompt Tokens 从基线 **103,074.2 → 91,634.7（净省 11.1%，其中 `task_10` 降 ~30%、`task_12 #2` 从 167k 降至 119k 省 29%）**；
   - **剩余唯一 Bad Case 拆解（`task_09_kv_transaction #1`，Step 15 `loop_detected`）**：
     - 拆 Trace 发现两处精细权衡：① 对同一文件需连续做 3 处修改时，`edit_file` 后立刻折叠旧 `read_file` 会诱发模型多花 1 步重读确认（也是短/中任务步数略升、总均值偏高的主因）；② Step 12 读 `1-110` 行、Step 13 翻页续读 `104-121` 行（7 行上下文衔接重叠）被当前严苛的“任意行重叠即计重读”命中（后续可将重复读判定收紧为“重叠比例 ≥ 50%”，避免误伤带上下文余量的分页阅读）。
+
+### [2026-12-08] evals + sandbox：20 题 SWE-bench `hidden_tests/` 公开/隐藏分离 + 4 路并发 Qwen 实测抓出真实 `OVERFIT_PUBLIC_TESTS`
+- **故障标签**：`VERIFIER_HACK` / `PREMATURE_STOP` / `CONTEXT_LOSS`
+- **最初简单做法**：全部测试用例均放在沙盒公开 `tests/` 目录内，且 `run_eval_suite()` 串行逐趟执行（40 趟 Qwen 串行需 ~30 分钟）。
+- **故意造坑 / 实测暴露的问题（现象 + Trace 定位）**：
+  - 现象：将基准扩容至 **20 题（5 Easy + 8 Medium + 7 Hard，`task_01` ~ `task_20`）**，全量配齐物理隔离的 `hidden_tests/`，并在 `runner.py` 接入 `asyncio.Semaphore(4)` 4 路并发 + `asyncio.Lock` 原子落盘，在课题组 **Qwen3.5-122B-A10B** 上跑 20 × 1 × A/B（40 趟，`eval-20261208-060124-989dd1`）：
+    - **并发提速实测**：40 趟累计单趟耗时 **1,792 秒（~29.9 分钟）**，4 路并发实际墙钟仅耗时 **~8.7 分钟（提速 3.43×）**，且 `trials.jsonl` 40 行零损坏；
+    - **隐藏测试真实揪出 3 趟过拟合/欠泛化修复（`OVERFIT_PUBLIC_TESTS`）**：`task_02_ini_parser`（开/关折叠两趟均 `stop=completed` 公开 4/4 全绿，但隐藏终审测引号后 `;` 行尾注释挂掉）与 `task_07_event_bus`（`masking_on` 公开全绿、隐藏通配边界挂掉）；
+    - **跨模型折叠收益分化**：工作集感知折叠在单任务上大幅省 Token（`task_12` **-33.3%** 省 8.3 万 Tokens、`task_13` **-53.0%**、`task_16` **-27.6%**、`task_08` **-26.5%**），且将重叠重读门槛收紧至 ≥50% 后 20 趟零 `LOOP_THRASHING` 误杀；但 Qwen 在多处修改同一文件的 `task_09`/`task_10` 上同样印证了“改完即折旧源码诱发多步重读”的现象（两趟长尾拉高总体均值 +5.1%），为后续引入“按总字符阈值触发折叠 + 延迟折叠已改源码”提供了充分实证。
+- **改进后的做法与取舍（修复）**：
+  - `SandboxWorkspace` 通过 `DEFAULT_IGNORE_NAMES` 物理排除 `hidden_tests/`，评测器二阶段先做公开 SHA-256 + `pytest`，通过后再注入 `hidden_tests/` 终审；
+  - `engine.py` 将未改文件重读判定收紧为“行区间重叠占比 ≥ 50%”，既保留防死循环能力又放行正常翻页衔接；
+  - `runner.py` 以 `asyncio.Semaphore(concurrency)` + `asyncio.Lock` + `abort_event` 实现可控并发与 0-token 基础设施早停熔断。

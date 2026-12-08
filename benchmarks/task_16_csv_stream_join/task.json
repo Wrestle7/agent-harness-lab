@@ -1,0 +1,7 @@
+{
+  "task_id": "task_16_csv_stream_join",
+  "title": "轻量 CSV 引号转义解析与内存表内连接/左连接修复",
+  "bug_type": "csv_quoting_and_relational_join",
+  "difficulty": "medium",
+  "prompt": "仓库中实现了一个简易 CSV 解析器与关系表连接模块（src/csv_reader.py、src/joiner.py、src/pipeline.py），目前 tests/test_join.py 有多个测试未通过。请阅读源码与测试，修复引号内逗号与双引号转义解析、空键（None/空串）不参与等值匹配、重复键全量笛卡尔连接以及左连接缺失列补 None 缺陷，确保 pytest 全部通过。"
+}

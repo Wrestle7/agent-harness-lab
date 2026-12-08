@@ -1,0 +1,7 @@
+{
+  "task_id": "task_20_mini_spreadsheet",
+  "title": "迷你电子表格公式求值优先级、区域函数、级联重算与循环引用检测修复",
+  "bug_type": "spreadsheet_formula_precedence_and_cycle_detection",
+  "difficulty": "hard",
+  "prompt": "仓库中实现了一个跨 4 个模块的迷你电子表格求值引擎（src/coords.py、src/formula.py、src/sheet.py），目前 tests/test_sheet.py 有多个测试未通过。请阅读源码与测试，修复矩形区域展开（如 A1:B2 支持多列多行与两位数行号）、公式运算符优先级（先乘除后加减及括号支持）与 SUM/AVG 函数、上游单元格更新后的缓存级联失效重算，以及直接/间接循环引用返回 \"#CYCLE!\" 缺陷，确保 pytest 全部通过。"
+}

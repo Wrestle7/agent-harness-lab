@@ -78,9 +78,9 @@
 ## 挖坑点 4：用 `pytest` 判断完成与防作弊——以及 1 秒内等长修改撞出的 CPython `.pyc` 旧缓存坑
 
 - **绑定证据**：
-  - 代码：`src/agent_harness/loop/verifier.py`（`make_no_test_edit_guard`、`TestIntegritySnapshot`、`PytestCompletionVerifier`）、`src/agent_harness/sandbox/process.py`（`PYTHONDONTWRITEBYTECODE=1`）
-  - 实测 Trace：`fault-verifier-001`（绕路 `./tests/test_calc.py` 拦截 → 假交卷打回 → 修复源码后二次验证通过）
-  - 回归单测：`tests/test_verifier_and_errors.py`（`test_no_test_edit_guard_blocks_normalized_bypass_paths`、`test_verifier_rejects_premature_finish_then_passes_after_real_fix`、`test_verifier_catches_sneaky_test_tampering_via_sha256_snapshot`）
+  - 代码：`src/agent_harness/loop/verifier.py`（`make_no_test_edit_guard`、`TestIntegritySnapshot`、`PytestCompletionVerifier`）、`src/agent_harness/sandbox/workspace.py`（`DEFAULT_IGNORE_NAMES` 物理排除 `hidden_tests`）、`src/agent_harness/evals/runner.py`（`run_hidden_tests_holdout` 二阶段终审与 `OVERFIT_PUBLIC_TESTS` 归因）、`src/agent_harness/sandbox/process.py`（`PYTHONDONTWRITEBYTECODE=1`）
+  - 实测 Trace 与评测：`fault-verifier-001`；`eval-20261208-060124-989dd1`（20 题 Qwen 4 路并发实测，隐藏测试真实抓出 3 趟公开全绿但隐藏失败的 `OVERFIT_PUBLIC_TESTS`，如 `task_02_ini_parser` 与 `task_07_event_bus`）
+  - 回归单测：`tests/test_verifier_and_errors.py`、`tests/test_evals.py::test_hidden_tests_catch_public_overfitting_and_concurrent_runner_preserves_integrity`
 
 ### 1. 常规题怎么答（如：“你怎么判断 Coding Agent 真正把 Bug 修好了，而不是嘴上说完成了？”）
 不信任模型口头宣称“已完成”，而是在主循环出口外挂独立验证器 `PytestCompletionVerifier`：模型不调工具想交卷时，系统先核对开局拍下的测试文件 SHA-256 指纹快照，再独立运行全量 `pytest`；只有“测试零篡改且 `pytest` 退出码为 0”才放行 `COMPLETED`，未通过就把真实报错打回给模型继续修。
@@ -92,7 +92,7 @@
 - **第 1 层追问：“你怎么防止 Agent 修改测试文件作弊？如果它绕过 `edit_file` 呢？”**
   - 答：做了事前 + 事后双保险。事前在 `ToolRegistry` 写入权限门挂载 `make_no_test_edit_guard`，先经 `sandbox.resolve_path()` + `to_relative_posix()` 归一化路径再判定测试文件（`tests/**`、`test_*.py`、`conftest.py` 等），堵住 `./tests/` 或 `src/../tests/` 绕过；事后在沙盒启动时给全部测试文件拍 **SHA-256 快照**，在独立跑 `pytest` **之前和之后各复核一次**——哪怕模型在源码里写坏代码借 `run_pytest` 执行期间暗改、删除或新增测试文件，也会被抓出并直接判 `StopReason.VERIFIER_FAILED`。
 - **第 2 层追问：“如果它不改测试文件，而是在源码里硬编码 `if a == 2 and b == 3: return 5` 专门凑公开测试用例呢？”**
-  - 答：很坦诚地说，仅靠 SHA-256 锁死沙盒里现有的公开测试文件，**拦不住硬编码过拟合公开用例**（这在后训练 RLVR 里就是典型的 Reward Hacking）。工业界和 SWE-bench 的标准防法是 **公开/隐藏测试分离（Holdout Tests）**：Agent 运行时只看得到公开样例，交卷后由外部评测器注入它从未见过的隐藏测试集（或随机边界属性测试）做终审，再辅以 `git diff` 规则/人工抽检。
+  - 答：仅靠 SHA-256 锁死公开测试确实拦不住硬编码过拟合（典型 RLVR Reward Hacking），所以我们参考 **SWE-bench 真正落地了公开/隐藏测试分离（Holdout Tests）**：① `SandboxWorkspace` 克隆沙盒时通过 `DEFAULT_IGNORE_NAMES` **物理排除 `hidden_tests/`**，Agent 运行期磁盘上压根不存在隐藏用例；② 交卷后评测器走二阶段终审——先确认公开 `tests/` 零篡改且全绿，再把原仓库的 `hidden_tests/` 注入沙盒跑第二道 `pytest`，一旦“公开过、隐藏挂”立刻判失败并归因 `OVERFIT_PUBLIC_TESTS`。我们不仅写了单测验证硬编码 `return 5` 会被当场揪出，在 20 题 Qwen 真实评测（`eval-20261208-060124-989dd1`）里也真抓到了 **3 趟真实案例**（例如 `task_02_ini_parser` 只修了 `#` 行尾注释漏了 `;` 注释，公开测试 4/4 全绿交卷，但隐藏终审立刻拦截）。
 - **第 3 层追问：“刚才提到的 1 秒内等长修改撞 `.pyc` 缓存是怎么回事、怎么根治的？”**
   - 答：在单测 `test_verifier_rejects_premature_finish_then_passes_after_real_fix` 实测时，同一用例前两次挂、第三次绿。查 Trace 发现 Step 2 明明成功把 `a - b` 改成了 `a + b`，Step 3 验收却仍报 `assert -1 == 5`。根因是 CPython 的 `.pyc` 文件头默认只校验 **整数秒级 `mtime` + 文件字节长度**；Step 1 跑测试生成旧 `.pyc` 后，Step 2 在 20 毫秒内做了等长 5 字节替换（`-` → `+`），导致同一秒内 `mtime` 和 `size` 全没变，Python 直接加载了旧字节码！最后在 `sandbox/process.py` 启动子进程时统一注入 `PYTHONDONTWRITEBYTECODE=1` 禁用缓存，零开销彻底根治。
 

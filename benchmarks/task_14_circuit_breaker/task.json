@@ -1,0 +1,7 @@
+{
+  "task_id": "task_14_circuit_breaker",
+  "title": "熔断器滑动窗口失败率、冷却半开探测与并发探测上限修复",
+  "bug_type": "circuit_breaker_fsm_and_window",
+  "difficulty": "medium",
+  "prompt": "仓库中实现了一个带滑动窗口的熔断器状态机（src/states.py、src/window.py、src/breaker.py），目前 tests/test_breaker.py 中有多个测试未通过。请阅读源码与测试，修复最小样本门槛与失败率窗口淘汰、冷却期后自动切 HALF_OPEN、半开探测并发上限与连续成功恢复 CLOSED 逻辑，确保 pytest 全部通过。"
+}

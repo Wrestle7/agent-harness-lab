@@ -1,0 +1,7 @@
+{
+  "task_id": "task_17_http_router",
+  "title": "Web HTTP 路由器静态/参数/通配优先级、405 Allow 响应与洋葱中间件修复",
+  "bug_type": "http_router_precedence_decoding_and_middleware",
+  "difficulty": "hard",
+  "prompt": "仓库中实现了一个跨 4 个模块的轻量 Web HTTP 路由器（src/request.py、src/pattern.py、src/middleware.py、src/router.py），目前 tests/test_router.py 有多个测试未通过。请阅读全部源码与测试，修复路由匹配优先级（静态段 > 参数段 :id > 通配段 *path，不受注册顺序影响）、路径参数 URL 解码、405 Method Not Allowed 及排序 Allow 列表、以及中间件洋葱模型执行顺序缺陷，确保 pytest 全部通过。"
+}

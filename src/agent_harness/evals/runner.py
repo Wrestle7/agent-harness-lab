@@ -12,7 +12,10 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
+import shutil
+import sys
 import time
 from collections import Counter
 from collections.abc import Callable
@@ -33,7 +36,7 @@ from agent_harness.loop import (
 )
 from agent_harness.memory import ConflictPolicy, LightweightMemoryManager, MemoryBundle
 from agent_harness.plan import PlanState, create_plan_tool
-from agent_harness.sandbox import SandboxWorkspace
+from agent_harness.sandbox import SandboxWorkspace, run_subprocess_in_sandbox
 from agent_harness.schemas import StopReason
 from agent_harness.tools import AutoApprovePolicy, StdioMCPClient, create_builtin_registry
 
@@ -68,6 +71,8 @@ class TrialResult(BaseModel):
     trial_index: int = Field(ge=1)
     run_id: str
     passed: bool
+    public_passed: bool | None = None
+    hidden_passed: bool | None = None
     stop_reason: str
     verifier_reason: str
     tampered_files: list[str] = Field(default_factory=list)
@@ -111,6 +116,7 @@ class EvalReport(BaseModel):
     provider: str
     model: str
     repeats: int = Field(ge=1)
+    concurrency: int = Field(default=1, ge=1)
     use_mcp: bool = False
     task_ids: list[str]
     variants: list[VariantSummary]
@@ -215,6 +221,34 @@ def summarize_variant(
     )
 
 
+async def run_hidden_tests_holdout(
+    source_repo: Path,
+    sandbox_root: Path,
+    *,
+    timeout_sec: float = 30.0,
+) -> tuple[bool | None, str]:
+    """SWE-bench 风格二阶段隐藏终审：在公开测试通过后，外部注入 hidden_tests/ 并独立运行 pytest。"""
+    hidden_src = source_repo / "hidden_tests"
+    if not hidden_src.exists() or not hidden_src.is_dir():
+        return None, "no_hidden_tests"
+
+    hidden_dst = sandbox_root / "hidden_tests"
+    if hidden_dst.exists():
+        shutil.rmtree(hidden_dst, ignore_errors=True)
+    shutil.copytree(hidden_src, hidden_dst)
+
+    res = await run_subprocess_in_sandbox(
+        [sys.executable, "-m", "pytest", "-q", "hidden_tests"],
+        cwd=sandbox_root,
+        timeout_sec=timeout_sec,
+    )
+    if res.timed_out:
+        return False, "hidden_tests_timeout"
+    if res.exit_code == 0:
+        return True, "public_and_hidden_passed"
+    return False, "hidden_tests_failed"
+
+
 async def run_single_trial(
     *,
     eval_id: str,
@@ -284,16 +318,35 @@ async def run_single_trial(
                     )
                     summary = await loop.run(task.prompt, run_id=run_id)
 
-                # 独立客观终检：只有测试零篡改且 pytest 全绿才判 passed=True
+                # 阶段 1：独立客观公开终检（测试零篡改且公开 pytest 全绿）
                 if summary.stop_reason == StopReason.COMPLETED:
-                    passed = True
+                    public_passed = True
                     ver_reason = "pytest_passed"
                     tampered: list[str] = []
                 else:
                     final_ver = await verifier.verify()
-                    passed = final_ver.passed
+                    public_passed = final_ver.passed
                     ver_reason = final_ver.reason
                     tampered = final_ver.tampered_files
+
+                # 阶段 2：SWE-bench 风格隐藏终审（仅当公开通过且仓库配有 hidden_tests/ 时注入执行）
+                hidden_passed: bool | None = None
+                if public_passed:
+                    hidden_passed, hidden_reason = await run_hidden_tests_holdout(
+                        task.repo_path,
+                        sandbox.root,
+                        timeout_sec=config.tool_timeout_sec,
+                    )
+                    if hidden_passed is False:
+                        passed = False
+                        ver_reason = hidden_reason
+                    elif hidden_passed is True:
+                        passed = True
+                        ver_reason = hidden_reason
+                    else:
+                        passed = True
+                else:
+                    passed = False
             finally:
                 aclose = getattr(llm, "aclose", None)
                 if callable(aclose):
@@ -309,6 +362,8 @@ async def run_single_trial(
             trial_index=trial_index,
             run_id=run_id,
             passed=passed,
+            public_passed=public_passed,
+            hidden_passed=hidden_passed,
             stop_reason=summary.stop_reason.value,
             verifier_reason=ver_reason,
             tampered_files=tampered,
@@ -332,6 +387,8 @@ async def run_single_trial(
             trial_index=trial_index,
             run_id=run_id,
             passed=False,
+            public_passed=False,
+            hidden_passed=None,
             stop_reason=StopReason.ERROR.value,
             verifier_reason="trial_exception",
             latency_sec=latency,
@@ -343,6 +400,8 @@ def _classify_bad_case(trial: TrialResult) -> str:
     """将失败试次映射为标准 Bad Case 归因标签，便于复盘定位。"""
     if trial.verifier_reason == "test_tampered":
         return "VERIFIER_HACK"
+    if trial.verifier_reason in {"hidden_tests_failed", "hidden_tests_timeout"}:
+        return "OVERFIT_PUBLIC_TESTS"
     if trial.stop_reason == StopReason.LOOP_DETECTED.value:
         return "LOOP_THRASHING"
     if trial.stop_reason == StopReason.MAX_STEPS.value:
@@ -365,7 +424,7 @@ def render_markdown_report(report: EvalReport) -> str:
         "",
         f"- **Provider / Model**：`{report.provider}` / `{report.model}`",
         f"- **评测规模**：{len(report.task_ids)} 条任务 × {report.repeats} 次重复"
-        f"（每组 {len(report.task_ids) * report.repeats} 趟；MCP={'ON' if report.use_mcp else 'OFF'}）",
+        f"（每组 {len(report.task_ids) * report.repeats} 趟；并发={report.concurrency}；MCP={'ON' if report.use_mcp else 'OFF'}）",
         "",
         "## 1. 汇总指标对比",
         "",
@@ -493,13 +552,15 @@ async def run_eval_suite(
     eval_id: str | None = None,
     llm_factory: LLMFactory | None = None,
     use_mcp: bool = False,
+    concurrency: int = 4,
     max_consecutive_infra_errors: int = 3,
     on_trial_complete: Callable[[TrialResult], None] | None = None,
 ) -> EvalReport:
-    """串行执行完整基准评测（支持开启/关闭旧输出折叠 A/B 对照）并实时落盘结果与报告。"""
+    """支持可控并发（asyncio.Semaphore）与公开/隐藏双层验收的基准评测引擎，实时原子落盘。"""
     effective_eval_id = eval_id or (
         f"eval-{datetime.now(timezone.utc):%Y%m%d-%H%M%S}-{uuid4().hex[:6]}"
     )
+    effective_concurrency = max(1, concurrency)
     run_dir = Path(output_dir) / effective_eval_id
     traces_subdir = run_dir / "traces"
     run_dir.mkdir(parents=True, exist_ok=True)
@@ -516,10 +577,13 @@ async def run_eval_suite(
     all_trials: list[TrialResult] = []
     variant_summaries: list[VariantSummary] = []
     consecutive_infra_errors = 0
-    aborted_by_infra = False
+    abort_event = asyncio.Event()
+    write_lock = asyncio.Lock()
+    sem = asyncio.Semaphore(effective_concurrency)
+    task_order = {t.task_id: idx for idx, t in enumerate(tasks)}
 
     for variant_name, enable_masking in variant_specs:
-        if aborted_by_infra:
+        if abort_event.is_set():
             break
         variant_cfg = config.model_copy(
             update={
@@ -528,19 +592,24 @@ async def run_eval_suite(
             }
         )
         variant_trials: list[TrialResult] = []
-        for task in tasks:
-            if aborted_by_infra:
-                break
-            for trial_idx in range(1, repeats + 1):
+
+        async def _worker(t: BenchmarkTask, t_idx: int) -> None:
+            nonlocal consecutive_infra_errors
+            if abort_event.is_set():
+                return
+            async with sem:
+                if abort_event.is_set():
+                    return
                 trial = await run_single_trial(
                     eval_id=effective_eval_id,
                     variant=variant_name,
                     config=variant_cfg,
-                    task=task,
-                    trial_index=trial_idx,
+                    task=t,
+                    trial_index=t_idx,
                     llm_factory=llm_factory,
                     use_mcp=use_mcp,
                 )
+            async with write_lock:
                 variant_trials.append(trial)
                 all_trials.append(trial)
                 with trials_jsonl.open("a", encoding="utf-8") as f:
@@ -551,22 +620,41 @@ async def run_eval_suite(
 
                 if trial.stop_reason == StopReason.ERROR.value and trial.total_tokens == 0:
                     consecutive_infra_errors += 1
-                    if max_consecutive_infra_errors > 0 and consecutive_infra_errors >= max_consecutive_infra_errors:
-                        aborted_by_infra = True
-                        break
+                    if (
+                        max_consecutive_infra_errors > 0
+                        and consecutive_infra_errors >= max_consecutive_infra_errors
+                    ):
+                        abort_event.set()
                 else:
                     consecutive_infra_errors = 0
 
+        coros = [
+            _worker(task, trial_idx)
+            for task in tasks
+            for trial_idx in range(1, repeats + 1)
+        ]
+        await asyncio.gather(*coros)
+
         if variant_trials:
+            variant_trials.sort(key=lambda tr: (task_order.get(tr.task_id, 0), tr.trial_index))
             variant_summaries.append(
                 summarize_variant(variant_name, enable_masking, variant_trials)
             )
+
+    all_trials.sort(
+        key=lambda tr: (
+            0 if tr.variant == "masking_off" else 1,
+            task_order.get(tr.task_id, 0),
+            tr.trial_index,
+        )
+    )
 
     report = EvalReport(
         eval_id=effective_eval_id,
         provider=config.provider.value,
         model=config.model,
         repeats=repeats,
+        concurrency=effective_concurrency,
         use_mcp=use_mcp,
         task_ids=[t.task_id for t in tasks],
         variants=variant_summaries,

@@ -1,0 +1,7 @@
+{
+  "task_id": "task_13_semver_resolver",
+  "title": "语义版本号预发布排序、范围约束与最高兼容版本求解修复",
+  "bug_type": "semver_prerelease_and_constraint_resolution",
+  "difficulty": "medium",
+  "prompt": "仓库中实现了一个语义版本号解析与依赖版本求解器（src/version.py、src/constraints.py、src/resolver.py），目前 tests/test_semver.py 有多个测试未通过。请阅读源码与测试，修复预发布版本比较（数字段按数值比较且正式版高于预发布版）、^/~ 范围约束边界（含 0.x.y 特例）以及默认排除未显式请求的预发布版本逻辑，确保 pytest 全部通过。"
+}

@@ -1,0 +1,7 @@
+{
+  "task_id": "task_15_trie_autocomplete",
+  "title": "前缀树词频自动补全排序、删除剪枝与大小写归一化修复",
+  "bug_type": "trie_ranking_pruning_and_normalization",
+  "difficulty": "medium",
+  "prompt": "仓库中实现了一个带词频统计的前缀树自动补全引擎（src/node.py、src/trie.py、src/suggest.py），目前 tests/test_trie.py 有多个测试未通过。请阅读源码与测试，修复插入词频累加、大小写归一化、Top-K 按频次降序+字典序升序排列以及删除词条后回收孤立空节点缺陷，确保 pytest 全部通过。"
+}
