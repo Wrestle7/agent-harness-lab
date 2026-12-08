@@ -24,16 +24,20 @@ BENCHMARKS_DIR = PROJECT_ROOT / "benchmarks"
 
 
 def test_all_five_benchmarks_load_and_fail_pytest_cleanly_before_fix() -> None:
-    """基准自检：全部 5 个任务仓库元数据合法，且未修复状态下跑 pytest 必为断言失败（exit_code=1，非导入报错 2）。"""
+    """基准自检：全部 12 个梯度任务仓库（含 v1 原始 5 条 + v2 扩容 7 条）元数据合法，且未修复态跑 pytest 必为断言失败（exit_code=1）。"""
     tasks = load_benchmark_tasks(BENCHMARKS_DIR)
-    assert len(tasks) == 5
-    assert [t.task_id for t in tasks] == [
+    assert len(tasks) >= 12
+    ids = [t.task_id for t in tasks]
+    for v1_id in (
         "task_01_rate_limiter",
         "task_02_ini_parser",
         "task_03_lru_cache",
         "task_04_cart_discount",
         "task_05_task_dag",
-    ]
+    ):
+        assert v1_id in ids
+    diffs = {t.difficulty for t in tasks}
+    assert diffs == {"easy", "medium", "hard"}
 
     async def _check_all() -> None:
         for task in tasks:
@@ -156,4 +160,6 @@ def test_eval_suite_ab_masking_and_trial_isolation(tmp_path: Path) -> None:
     md = (run_dir / "report.md").read_text(encoding="utf-8")
     assert "A/B 对照结论" in md
     assert "随机波动影响" in md
+    assert "分难度梯度拆解" in md
+    assert "INFRA_OR_RUNTIME_ERROR" in md
     assert render_markdown_report(report) == md

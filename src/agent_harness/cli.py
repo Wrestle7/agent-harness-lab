@@ -214,6 +214,30 @@ def build_parser() -> argparse.ArgumentParser:
         help="Serve read_file and grep via stdio MCP Server during evaluation",
     )
     eval_parser.add_argument(
+        "--difficulty",
+        choices=["easy", "medium", "hard"],
+        default=None,
+        help="Optional difficulty filter (easy / medium / hard)",
+    )
+    eval_parser.add_argument(
+        "--max-steps",
+        type=int,
+        default=None,
+        help="Optional max_steps override for longer multi-file benchmark tasks",
+    )
+    eval_parser.add_argument(
+        "--keep-recent-tools",
+        type=int,
+        default=None,
+        help="Override keep_recent_tool_messages for observation masking experiments",
+    )
+    eval_parser.add_argument(
+        "--working-set-files",
+        type=int,
+        default=None,
+        help="Protect latest fresh read_file outputs for up to N unique files (working-set-aware masking)",
+    )
+    eval_parser.add_argument(
         "-y",
         "--yes",
         action="store_true",
@@ -499,6 +523,22 @@ def main(argv: list[str] | None = None) -> int:
         except (FileNotFoundError, ValueError) as exc:
             print(f"加载评测基准失败：{exc}")
             return 1
+
+        if args.difficulty:
+            tasks = [t for t in tasks if t.difficulty == args.difficulty]
+            if not tasks:
+                print(f"错误：基准目录中未找到 difficulty={args.difficulty} 的任务。")
+                return 1
+
+        eval_overrides: dict[str, object] = {}
+        if args.max_steps is not None:
+            eval_overrides["max_steps"] = args.max_steps
+        if args.keep_recent_tools is not None:
+            eval_overrides["keep_recent_tool_messages"] = args.keep_recent_tools
+        if args.working_set_files is not None:
+            eval_overrides["protect_unique_read_files"] = args.working_set_files
+        if eval_overrides:
+            confirmed = confirmed.model_copy(update=eval_overrides)
 
         def _print_progress(trial: TrialResult) -> None:
             status = "PASS" if trial.passed else "FAIL"

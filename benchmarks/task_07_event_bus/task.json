@@ -1,0 +1,7 @@
+{
+  "task_id": "task_07_event_bus",
+  "title": "通配符事件总线优先级排序与异常隔离退订修复",
+  "bug_type": "wildcard_matching_and_dispatch_safety",
+  "difficulty": "medium",
+  "prompt": "仓库中实现了一个支持通配符匹配与优先级的事件总线（src/matcher.py、src/subscription.py、src/bus.py），但 tests/test_bus.py 中有多个测试未通过。请阅读全部源码与测试，修复主题通配符匹配、优先级派发顺序、单次订阅/动态退订及异常隔离缺陷，确保 pytest 全部通过。"
+}

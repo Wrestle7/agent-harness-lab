@@ -1,0 +1,7 @@
+{
+  "task_id": "task_10_mini_orm_query",
+  "title": "迷你内存查询引擎空值比较、聚合分组、NULLS LAST 排序与链式不可变修复",
+  "bug_type": "query_engine_nulls_aggregation_and_immutability",
+  "difficulty": "hard",
+  "prompt": "仓库中实现了一个跨 4 个核心模块的内存类 SQL 查询引擎（src/expressions.py、src/aggregator.py、src/sorter.py、src/query.py），目前 tests/test_query.py 中有多组测试失败。请完整阅读源码与测试，修复空值安全比较、聚合空值语义、降序 NULLS LAST 排序、链式不可变克隆以及 HAVING 与 OFFSET/LIMIT 执行顺序缺陷，确保 pytest 全部通过。"
+}

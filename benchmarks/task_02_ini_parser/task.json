@@ -2,5 +2,6 @@
   "task_id": "task_02_ini_parser",
   "title": "轻量 INI 配置解析器引号与等号切分修复",
   "bug_type": "parsing_and_quoting",
+  "difficulty": "easy",
   "prompt": "仓库中实现了一个轻量 INI 配置文件解析器（src/parser.py），目前 tests/test_parser.py 有用例失败。请阅读源码和测试，定位并修复解析逻辑问题，确保 pytest 全部通过。"
 }

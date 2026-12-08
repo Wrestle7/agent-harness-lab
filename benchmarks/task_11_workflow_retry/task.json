@@ -1,0 +1,7 @@
+{
+  "task_id": "task_11_workflow_retry",
+  "title": "异步 DAG 工作流引擎重试次数、传递跳过传播与容错分支修复",
+  "bug_type": "async_dag_retry_and_skip_propagation",
+  "difficulty": "hard",
+  "prompt": "仓库中实现了一个跨 4 个模块的异步 DAG 工作流执行引擎（src/models.py、src/retry.py、src/graph.py、src/executor.py），目前 tests/test_workflow.py 有多个测试未通过。请阅读全部源码与测试，修复重试次数边界与可重试异常过滤、下游传递可达跳过传播、allow_failure 容错分支放行以及上游结果快照隔离缺陷，确保 pytest 全部通过。"
+}

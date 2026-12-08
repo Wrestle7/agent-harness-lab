@@ -91,6 +91,7 @@ class AgentConfig(BaseModel):
     max_tool_output_chars: int = Field(default=8_000, ge=200, le=200_000)
     enable_observation_masking: bool = Field(default=True)
     keep_recent_tool_messages: int = Field(default=4, ge=0, le=20)
+    protect_unique_read_files: int = Field(default=0, ge=0, le=20)
 
     # v2 执行计划（Plan）、轻量记忆（Memory）与故障防护配置
     enable_plan_tool: bool = Field(default=True)
@@ -195,6 +196,7 @@ class AgentConfig(BaseModel):
             max_tool_output_chars=int(os.getenv("AGENT_MAX_TOOL_OUTPUT_CHARS", "8000")),
             enable_observation_masking=enable_masking,
             keep_recent_tool_messages=int(os.getenv("AGENT_KEEP_RECENT_TOOL_MESSAGES", "4")),
+            protect_unique_read_files=int(os.getenv("AGENT_PROTECT_UNIQUE_READ_FILES", "0")),
             enable_plan_tool=enable_plan_tool,
             enable_memory=enable_memory,
             memory_file=Path(os.getenv("AGENT_MEMORY_FILE", ".agent_harness/failure_memory.jsonl")),

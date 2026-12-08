@@ -1,0 +1,7 @@
+{
+  "task_id": "task_08_cron_matcher",
+  "title": "五段 Cron 表达式步长解析、闰年边界与下次触发时间修复",
+  "bug_type": "cron_parsing_calendar_and_weekday",
+  "difficulty": "medium",
+  "prompt": "仓库中实现了一个标准 5 段 Cron 表达式匹配与下次触发时间推算器（src/fields.py、src/calendar_utils.py、src/scheduler.py），但 tests/test_cron.py 中有多个测试失败。请阅读源码与测试，修复步长/区间解析、闰年判断、星期映射以及严格晚于起始时间的推进逻辑，确保 pytest 全部通过。"
+}

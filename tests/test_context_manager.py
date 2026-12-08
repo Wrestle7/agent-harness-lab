@@ -207,3 +207,60 @@ def test_verifier_huge_failure_output_is_also_head_tail_truncated(tmp_path: Path
     assert len(feedback_msg) < 1_500
     assert "PYTEST_HEAD" in feedback_msg
     assert "FINAL_ASSERT_FAIL" in feedback_msg
+
+
+def test_working_set_aware_masking_protects_fresh_files_and_masks_grep_and_edited_reads() -> None:
+    """工作集感知折叠：保护最近 6 个未改源码文件防 6 文件抖动，但立即折叠 grep 大输出与已编辑文件的旧源码。"""
+    cm = ContextManager(
+        ContextPolicy(
+            enable_observation_masking=True,
+            keep_recent_tool_messages=2,
+            protect_unique_read_files=6,
+            min_chars_to_mask=100,
+        )
+    )
+    grep_dump = "GREP_HUGE_DUMP_" + ("G" * 1_000)
+    file_a_v1 = "FILE_A_V1_" + ("A" * 500)
+    file_b = "FILE_B_" + ("B" * 500)
+    file_c = "FILE_C_" + ("C" * 500)
+    file_d = "FILE_D_" + ("D" * 500)
+    edit_a_ok = "已成功修改 src/a.py"
+    pytest_tail = "PYTEST_LATEST_" + ("P" * 400)
+
+    messages: list[dict[str, Any]] = [
+        {"role": Role.SYSTEM.value, "content": "sys"},
+        {"role": Role.USER.value, "content": "fix 6-file bug"},
+        {
+            "role": Role.ASSISTANT.value,
+            "content": None,
+            "tool_calls": [
+                {"id": "t_grep", "type": "function", "function": {"name": "grep", "arguments": '{"pattern":"."}'}},
+                {"id": "t_a", "type": "function", "function": {"name": "read_file", "arguments": '{"path":"src/a.py"}'}},
+                {"id": "t_b", "type": "function", "function": {"name": "read_file", "arguments": '{"path":"src/b.py"}'}},
+                {"id": "t_c", "type": "function", "function": {"name": "read_file", "arguments": '{"path":"src/c.py"}'}},
+                {"id": "t_d", "type": "function", "function": {"name": "read_file", "arguments": '{"path":"src/d.py"}'}},
+                {"id": "t_edit_a", "type": "function", "function": {"name": "edit_file", "arguments": '{"path":"src/a.py"}'}},
+                {"id": "t_pytest", "type": "function", "function": {"name": "run_pytest", "arguments": '{}'}},
+            ],
+        },
+        {"role": Role.TOOL.value, "tool_call_id": "t_grep", "content": grep_dump},
+        {"role": Role.TOOL.value, "tool_call_id": "t_a", "content": file_a_v1},
+        {"role": Role.TOOL.value, "tool_call_id": "t_b", "content": file_b},
+        {"role": Role.TOOL.value, "tool_call_id": "t_c", "content": file_c},
+        {"role": Role.TOOL.value, "tool_call_id": "t_d", "content": file_d},
+        {"role": Role.TOOL.value, "tool_call_id": "t_edit_a", "content": edit_a_ok},
+        {"role": Role.TOOL.value, "tool_call_id": "t_pytest", "content": pytest_tail},
+    ]
+
+    masked = cm.prepare_messages_for_llm(messages)
+    by_id = {m["tool_call_id"]: m["content"] for m in masked.messages if m["role"] == Role.TOOL.value}
+
+    # grep 大输出和已被 edit_file 改过的旧 src/a.py 均应立即折叠
+    assert "已折叠历史工具输出：grep" in by_id["t_grep"]
+    assert "已折叠历史工具输出：read_file" in by_id["t_a"]
+    # 其余尚未修改的活跃工作集文件（b/c/d）与末尾 2 条（edit_a/pytest）全部完整保留，零抖动！
+    assert by_id["t_b"] == file_b
+    assert by_id["t_c"] == file_c
+    assert by_id["t_d"] == file_d
+    assert by_id["t_pytest"] == pytest_tail
+    assert masked.masked_count == 2

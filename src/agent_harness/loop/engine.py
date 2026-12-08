@@ -181,6 +181,7 @@ class AgentLoop:
                 max_tool_output_chars=config.max_tool_output_chars,
                 enable_observation_masking=config.enable_observation_masking,
                 keep_recent_tool_messages=config.keep_recent_tool_messages,
+                protect_unique_read_files=config.protect_unique_read_files,
             )
         )
         self.plan_state = plan_state

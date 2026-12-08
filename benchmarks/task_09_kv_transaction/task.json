@@ -1,0 +1,7 @@
+{
+  "task_id": "task_09_kv_transaction",
+  "title": "嵌套事务内存 KV 墓碑删除与 Savepoint 回滚修复",
+  "bug_type": "transactional_state_and_tombstone",
+  "difficulty": "medium",
+  "prompt": "仓库中实现了一个支持嵌套事务与命名 Savepoint 的内存 KV 存储（src/errors.py、src/layer.py、src/store.py），目前 tests/test_store.py 中多个测试未通过。请阅读源码与测试，修复删除墓碑与 None 值冲突、Savepoint 多层回滚以及活动事务键集合视图问题，确保 pytest 全部通过。"
+}

@@ -18,6 +18,7 @@ from collections import Counter
 from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Literal
 from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -37,6 +38,10 @@ from agent_harness.schemas import StopReason
 from agent_harness.tools import AutoApprovePolicy, StdioMCPClient, create_builtin_registry
 
 
+DifficultyLevel = Literal["easy", "medium", "hard"]
+_DIFFICULTY_ORDER: tuple[str, ...] = ("easy", "medium", "hard")
+
+
 class BenchmarkTask(BaseModel):
     """单个自建任务仓库的强类型元数据契约。"""
 
@@ -45,6 +50,7 @@ class BenchmarkTask(BaseModel):
     task_id: str = Field(min_length=1)
     title: str = Field(min_length=1)
     bug_type: str = Field(min_length=1)
+    difficulty: DifficultyLevel = "easy"
     prompt: str = Field(min_length=1)
     repo_path: Path
 
@@ -58,6 +64,7 @@ class TrialResult(BaseModel):
     variant: str
     enable_observation_masking: bool
     task_id: str
+    difficulty: str = "easy"
     trial_index: int = Field(ge=1)
     run_id: str
     passed: bool
@@ -92,6 +99,7 @@ class VariantSummary(BaseModel):
     avg_latency_sec: float = Field(ge=0.0)
     stop_reason_counts: dict[str, int] = Field(default_factory=dict)
     per_task_pass_rate: dict[str, float] = Field(default_factory=dict)
+    per_difficulty_stats: dict[str, dict[str, float | int]] = Field(default_factory=dict)
 
 
 class EvalReport(BaseModel):
@@ -164,12 +172,30 @@ def summarize_variant(
     reason_counts = dict(Counter(t.stop_reason for t in trials))
 
     by_task: dict[str, list[TrialResult]] = {}
+    by_diff: dict[str, list[TrialResult]] = {}
     for t in trials:
         by_task.setdefault(t.task_id, []).append(t)
+        by_diff.setdefault(t.difficulty, []).append(t)
     per_task = {
         tid: round(sum(1 for x in group if x.passed) / len(group), 4)
         for tid, group in sorted(by_task.items())
     }
+    per_diff: dict[str, dict[str, float | int]] = {}
+    for diff in _DIFFICULTY_ORDER:
+        group = by_diff.get(diff)
+        if not group:
+            continue
+        gn = len(group)
+        gp = sum(1 for x in group if x.passed)
+        per_diff[diff] = {
+            "total_trials": gn,
+            "passed_trials": gp,
+            "pass_at_1": round(gp / gn, 4),
+            "avg_steps": round(sum(x.steps_used for x in group) / gn, 2),
+            "avg_prompt_tokens": round(sum(x.prompt_tokens for x in group) / gn, 1),
+            "avg_total_tokens": round(sum(x.total_tokens for x in group) / gn, 1),
+            "avg_cost_usd": round(sum(x.cost_usd for x in group) / gn, 6),
+        }
 
     return VariantSummary(
         variant=variant,
@@ -185,6 +211,7 @@ def summarize_variant(
         avg_latency_sec=round(sum(t.latency_sec for t in trials) / n, 2),
         stop_reason_counts=reason_counts,
         per_task_pass_rate=per_task,
+        per_difficulty_stats=per_diff,
     )
 
 
@@ -278,6 +305,7 @@ async def run_single_trial(
             variant=variant,
             enable_observation_masking=config.enable_observation_masking,
             task_id=task.task_id,
+            difficulty=task.difficulty,
             trial_index=trial_index,
             run_id=run_id,
             passed=passed,
@@ -300,6 +328,7 @@ async def run_single_trial(
             variant=variant,
             enable_observation_masking=config.enable_observation_masking,
             task_id=task.task_id,
+            difficulty=task.difficulty,
             trial_index=trial_index,
             run_id=run_id,
             passed=False,
@@ -308,6 +337,25 @@ async def run_single_trial(
             latency_sec=latency,
             error=f"{type(exc).__name__}: {exc}",
         )
+
+
+def _classify_bad_case(trial: TrialResult) -> str:
+    """将失败试次映射为标准 Bad Case 归因标签，便于复盘定位。"""
+    if trial.verifier_reason == "test_tampered":
+        return "VERIFIER_HACK"
+    if trial.stop_reason == StopReason.LOOP_DETECTED.value:
+        return "LOOP_THRASHING"
+    if trial.stop_reason == StopReason.MAX_STEPS.value:
+        return "MAX_STEPS_EXHAUSTED"
+    if trial.stop_reason == StopReason.MAX_COST.value:
+        return "MAX_COST_EXHAUSTED"
+    if trial.stop_reason == StopReason.VALIDATION_EXHAUSTED.value:
+        return "TOOL_SCHEMA_ERROR"
+    if trial.stop_reason == StopReason.VERIFIER_FAILED.value:
+        return "PREMATURE_STOP_OR_INCOMPLETE_FIX"
+    if trial.stop_reason == StopReason.ERROR.value:
+        return "INFRA_OR_RUNTIME_ERROR"
+    return "UNRESOLVED"
 
 
 def render_markdown_report(report: EvalReport) -> str:
@@ -351,11 +399,56 @@ def render_markdown_report(report: EvalReport) -> str:
                 f"`{-prompt_delta:+.1f}`（节省 **{prompt_pct:.1f}%**），平均总 Tokens 变化 "
                 f"`{-total_delta:+.1f}`（节省 **{total_pct:.1f}%**）。",
                 f"- **成功率变化**：`Pass@1` 差异 `{pass_diff_pp:+.1f} pp`（{on_v.passed_trials}/{on_v.total_trials} vs {off_v.passed_trials}/{off_v.total_trials}）。",
-                "- **统计边界说明**：当前为 v1 小样本基准（样本量较小），成功率差异可能受模型采样随机波动影响；本实验以 **Token 消耗** 作为主要对比指标，v2 将扩充至 10+ 任务后复测。",
+                "- **统计边界说明**：当前样本规模有限，单次采样成功率差异可能受模型随机波动影响；本实验以 **Token 消耗（尤其长程复杂任务）** 作为主要对比指标。",
             ]
         )
 
-    lines.extend(["", "## 3. 分任务 Pass@1 明细", ""])
+    # 分难度梯度对比表（Easy / Medium / Hard）
+    present_diffs = [
+        d for d in _DIFFICULTY_ORDER if any(d in v.per_difficulty_stats for v in report.variants)
+    ]
+    if present_diffs:
+        lines.extend(["", "## 3. 分难度梯度拆解（Easy / Medium / Hard）", ""])
+        if True in by_mask and False in by_mask:
+            lines.extend(
+                [
+                    "| 难度 | `masking_off` Pass@1 | `masking_on` Pass@1 | `off` 均步 | `on` 均步 | `off` 均 Prompt Tokens | `on` 均 Prompt Tokens | Prompt Token 节省 |",
+                    "|---|---:|---:|---:|---:|---:|---:|---:|",
+                ]
+            )
+            off_v, on_v = by_mask[False], by_mask[True]
+            for diff in present_diffs:
+                ds_off = off_v.per_difficulty_stats.get(diff)
+                ds_on = on_v.per_difficulty_stats.get(diff)
+                if not ds_off or not ds_on:
+                    continue
+                off_pt = float(ds_off["avg_prompt_tokens"])
+                on_pt = float(ds_on["avg_prompt_tokens"])
+                save_pct = ((off_pt - on_pt) / off_pt * 100.0) if off_pt > 0 else 0.0
+                lines.append(
+                    f"| `{diff}` | {float(ds_off['pass_at_1']) * 100:.1f}% ({ds_off['passed_trials']}/{ds_off['total_trials']}) | "
+                    f"{float(ds_on['pass_at_1']) * 100:.1f}% ({ds_on['passed_trials']}/{ds_on['total_trials']}) | "
+                    f"{float(ds_off['avg_steps']):.2f} | {float(ds_on['avg_steps']):.2f} | "
+                    f"{off_pt:,.1f} | {on_pt:,.1f} | **{save_pct:+.1f}%** |"
+                )
+        else:
+            lines.extend(
+                [
+                    "| 实验组 | 难度 | Pass@1 | 均步数 | 均 Prompt Tokens | 均总 Tokens |",
+                    "|---|---|---:|---:|---:|---:|",
+                ]
+            )
+            for v in report.variants:
+                for diff in present_diffs:
+                    ds = v.per_difficulty_stats.get(diff)
+                    if not ds:
+                        continue
+                    lines.append(
+                        f"| `{v.variant}` | `{diff}` | {float(ds['pass_at_1']) * 100:.1f}% ({ds['passed_trials']}/{ds['total_trials']}) | "
+                        f"{float(ds['avg_steps']):.2f} | {float(ds['avg_prompt_tokens']):,.1f} | {float(ds['avg_total_tokens']):,.1f} |"
+                    )
+
+    lines.extend(["", "## 4. 分任务 Pass@1 明细", ""])
     header = "| 任务 ID | " + " | ".join(f"`{v.variant}`" for v in report.variants) + " |"
     sep = "|---|" + "|".join("---:" for _ in report.variants) + "|"
     lines.extend([header, sep])
@@ -363,10 +456,29 @@ def render_markdown_report(report: EvalReport) -> str:
         cells = [f"{v.per_task_pass_rate.get(tid, 0.0) * 100:.0f}%" for v in report.variants]
         lines.append(f"| `{tid}` | " + " | ".join(cells) + " |")
 
-    lines.extend(["", "## 4. StopReason 分布", ""])
+    lines.extend(["", "## 5. StopReason 分布与失败 Bad Case 归因", ""])
     for v in report.variants:
         dist = ", ".join(f"`{k}`={cnt}" for k, cnt in sorted(v.stop_reason_counts.items()))
         lines.append(f"- **`{v.variant}`**：{dist or '无'}")
+
+    failed_trials = [t for t in report.trials if not t.passed]
+    if failed_trials:
+        lines.extend(
+            [
+                "",
+                "| 实验组 | 任务 ID | 难度 | 试次 | StopReason | 归因标签 | 步数 | 总 Tokens | Trace |",
+                "|---|---|---|---:|---|---|---:|---:|---|",
+            ]
+        )
+        for t in failed_trials:
+            tag = _classify_bad_case(t)
+            trace_name = Path(t.trace_path).name if t.trace_path else "-"
+            lines.append(
+                f"| `{t.variant}` | `{t.task_id}` | `{t.difficulty}` | #{t.trial_index} | "
+                f"`{t.stop_reason}` | `{tag}` | {t.steps_used} | {t.total_tokens:,} | `{trace_name}` |"
+            )
+    else:
+        lines.append("\n（本次评测无失败 Bad Case。）")
 
     return "\n".join(lines) + "\n"
 

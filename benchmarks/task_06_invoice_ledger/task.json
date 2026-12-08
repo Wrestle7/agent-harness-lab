@@ -1,0 +1,7 @@
+{
+  "task_id": "task_06_invoice_ledger",
+  "title": "多币种账单税费精度与退款冲正台账修复",
+  "bug_type": "decimal_precision_tax_and_refund",
+  "difficulty": "medium",
+  "prompt": "仓库中实现了一个多币种账单与退款台账模块（src/money.py、src/tax.py、src/ledger.py），同时根目录包含项目规则文件 AGENTS.md。目前 tests/test_ledger.py 有多个用例失败。请阅读规则文件、源码与测试，修复精度舍入、折后计税及退款汇率校验缺陷，确保 pytest 全部通过。"
+}

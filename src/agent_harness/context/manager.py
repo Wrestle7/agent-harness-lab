@@ -11,6 +11,8 @@
 
 from __future__ import annotations
 
+import json
+import posixpath
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -27,6 +29,12 @@ class ContextPolicy(BaseModel):
     head_ratio: float = Field(default=0.4, ge=0.1, le=0.9)
     enable_observation_masking: bool = Field(default=True)
     keep_recent_tool_messages: int = Field(default=4, ge=0, le=20)
+    protect_unique_read_files: int = Field(
+        default=0,
+        ge=0,
+        le=20,
+        description="工作集感知折叠：>0 时额外保护最近 N 个未编辑/未重读的唯一文件 read_file 原文，同时更早折叠 grep/旧 pytest/已编辑旧源码",
+    )
     min_chars_to_mask: int = Field(default=200, ge=50, le=10_000)
 
 
@@ -108,9 +116,16 @@ def truncate_head_tail(
     )
 
 
-def _extract_tool_name_map(messages: list[dict[str, Any]]) -> dict[str, str]:
-    """从历史 assistant.tool_calls 中提取 tool_call_id -> tool_name 映射，供折叠提示展示。"""
-    mapping: dict[str, str] = {}
+def _normalize_tool_path(raw: Any) -> str:
+    if not isinstance(raw, str) or not raw.strip():
+        return ""
+    norm = posixpath.normpath(raw.strip().replace("\\", "/"))
+    return norm[2:] if norm.startswith("./") else norm
+
+
+def _extract_tool_call_meta(messages: list[dict[str, Any]]) -> dict[str, tuple[str, str]]:
+    """从历史 assistant.tool_calls 提取 tool_call_id -> (tool_name, normalized_path)。"""
+    mapping: dict[str, tuple[str, str]] = {}
     for msg in messages:
         if msg.get("role") != Role.ASSISTANT.value:
             continue
@@ -118,9 +133,51 @@ def _extract_tool_name_map(messages: list[dict[str, Any]]) -> dict[str, str]:
             tc_id = tc.get("id")
             func = tc.get("function") or {}
             name = func.get("name")
-            if isinstance(tc_id, str) and isinstance(name, str):
-                mapping[tc_id] = name
+            if not (isinstance(tc_id, str) and isinstance(name, str)):
+                continue
+            norm_path = ""
+            raw_args = func.get("arguments")
+            if isinstance(raw_args, str) and name in {"read_file", "edit_file"}:
+                try:
+                    parsed = json.loads(raw_args)
+                    if isinstance(parsed, dict):
+                        norm_path = _normalize_tool_path(parsed.get("path"))
+                except json.JSONDecodeError:
+                    norm_path = ""
+            mapping[tc_id] = (name, norm_path)
     return mapping
+
+
+def _find_fresh_working_set_indices(
+    messages: list[dict[str, Any]],
+    tool_meta: dict[str, tuple[str, str]],
+    max_unique_files: int,
+) -> set[int]:
+    """找出当前仍处于“活跃工作集”的最新 read_file 消息索引：
+    - 同一文件只保留最新 1 次读取；
+    - 一旦该文件后续被 edit_file 修改，此前读取的旧版本自动失效（可立即折叠省 Token）。
+    """
+    if max_unique_files <= 0:
+        return set()
+
+    fresh_by_path: dict[str, int] = {}
+    for idx, msg in enumerate(messages):
+        if msg.get("role") != Role.TOOL.value:
+            continue
+        call_id = str(msg.get("tool_call_id", ""))
+        name, norm_path = tool_meta.get(call_id, ("", ""))
+        if not norm_path:
+            continue
+        if name == "read_file":
+            # 覆盖旧读取并更新最近使用顺序
+            fresh_by_path.pop(norm_path, None)
+            fresh_by_path[norm_path] = idx
+        elif name == "edit_file":
+            # 文件已被修改，修改前读到的旧源码立刻标记过期以便折叠
+            fresh_by_path.pop(norm_path, None)
+
+    recent_indices = list(fresh_by_path.values())[-max_unique_files:]
+    return set(recent_indices)
 
 
 class ContextManager:
@@ -152,11 +209,17 @@ class ContextManager:
         tool_indices = [
             idx for idx, msg in enumerate(messages) if msg.get("role") == Role.TOOL.value
         ]
-        tool_name_map = _extract_tool_name_map(messages)
+        tool_meta = _extract_tool_call_meta(messages)
 
         if self.policy.enable_observation_masking:
             keep_n = self.policy.keep_recent_tool_messages
             protected = set(tool_indices[-keep_n:]) if keep_n > 0 else set()
+            if self.policy.protect_unique_read_files > 0:
+                protected |= _find_fresh_working_set_indices(
+                    messages,
+                    tool_meta,
+                    self.policy.protect_unique_read_files,
+                )
         else:
             protected = set(tool_indices)
 
@@ -178,7 +241,7 @@ class ContextManager:
                 and len(content) > self.policy.min_chars_to_mask
             ):
                 call_id = str(copied.get("tool_call_id", ""))
-                tool_name = tool_name_map.get(call_id, "tool")
+                tool_name = tool_meta.get(call_id, ("tool", ""))[0]
                 placeholder = (
                     f"[已折叠历史工具输出：{tool_name}，原长 {len(content)} 字符；"
                     "请优先基于已有上下文推进修改，避免反复重读]"

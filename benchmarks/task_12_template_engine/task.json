@@ -1,0 +1,7 @@
+{
+  "task_id": "task_12_template_engine",
+  "title": "多阶段轻量模板引擎词法切分、嵌套块解析、过滤转义与循环作用域隔离修复",
+  "bug_type": "compiler_pipeline_lexer_parser_filters_scope",
+  "difficulty": "hard",
+  "prompt": "仓库中实现了一个跨 5 个模块的轻量模板引擎（src/lexer.py、src/ast_nodes.py、src/parser.py、src/filters.py、src/evaluator.py），目前 tests/test_template.py 有多个测试未通过。请阅读全部模块源码与测试，修复同行多标签切分与注释剥离、嵌套 if/for 与 elif/else 解析、过滤器默认值与 HTML 自动转义/safe 顺序、以及循环变量作用域隔离与嵌套属性查找缺陷，确保 pytest 全部通过。"
+}

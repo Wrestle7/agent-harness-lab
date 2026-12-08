@@ -215,3 +215,25 @@
     1. 只要 `edit_file` 成功修改该文件，立刻清空该文件的已读记录（改完重读零误杀）；
     2. 只要新读的行区间与已读区间**不重叠**（如大文件顺序分页 `1-200 → 201-400 → 401-600 → 601-800`），不计入重读（零误杀，见回归单测 `test_paginated_reading_large_file_not_misclassified_as_redundant_read`）；
     3. 一旦在未修改状态下反复重读**重叠行区间**，第 2 次先提醒自愈、第 3 次（`max_redundant_reads=3`）果断熔断。
+
+---
+
+## v2 阶段：12 任务梯度评测与长程 A/B 复测 Bad Case 归因
+
+### [2026-12-08] evals + context/manager：扩容至 12 条梯度任务后固定窗口 `keep=4` 在 Hard 组全面坍塌（0/6）→ 工作集感知折叠拉回 6/6 并净省 11.1%
+- **故障标签**：`CONTEXT_LOSS` / `PLANNING_ERROR`
+- **最初简单做法**：沿用 v1 在 5 条短任务上调优出的固定计数窗口 `keep_recent_tool_messages=4`（未区分工具类型与活跃文件工作集）。
+- **故意造坑 / 实测暴露的问题（现象 + Trace 定位）**：
+  - 现象：将基准扩容至 **12 条梯度任务**（5 Easy + 4 Medium + 3 Hard，`task_01` ~ `task_12`）并在 DeepSeek `deepseek-chat` 上跑 **12 × 2 A/B 对照（`eval-20261208-053232-ee3d03`，48 趟，`max_steps=25`）**：
+    - `masking_off`（基线）：**24/24（100.0% Pass@1）**，难度梯度清晰拉开——Easy 均 5.30 步（18,064 Prompt Tokens）→ Medium 均 6.88 步（41,910）→ Hard 均 **11.00 步（103,074 Prompt Tokens，`task_12` 单趟高达 166,976 Tokens）**；
+    - 固定窗口 `masking_on (keep=4)`：整体 `Pass@1` 骤降至 **66.7%（16/24）**，**Hard 组 0/6 全挂**，全部 8 条失败 Bad Case 均为 `LOOP_THRASHING`（`loop_detected`）。
+  - Trace 定位（`eval-20261208-053232-ee3d03-masking_on-task_10_mini_orm_query-t1.jsonl` & `task_12_template_engine-t1.jsonl`）：
+    - `task_10` / `task_12` 工作集高达 **5–6 个文件**，超过 `keep=4` 固定窗口；Step 1–3 刚读完第 5、6 个文件，Step 4 就把最先读的 `expressions.py` / `test_template.py` 折掉，直接触发 5–6 文件循环重读；好在模块 2 新增的重叠重读与周期振荡防线在 **Step 7–10** 果断刹停（未空烧满 25 步）。
+- **根因**：固定条数窗口无法区分“一次性噪音（如 8KB `grep` 列表、旧 `run_pytest`、已编辑旧源码）”与“正在同时参考的 5–6 个活跃源码文件”。
+- **改进后的做法与复测验证（`eval-20261208-054419-c7006f`）**：
+  - 在 `ContextManager` 新增**工作集感知折叠**（`keep_recent_tool_messages=2` + `protect_unique_read_files=6`）：`grep` / 旧 `run_pytest` / 已编辑文件旧版本立即折叠，同时保护最近 6 个尚未修改的唯一源码文件原文；
+  - 同 12 任务 × 2 复测结果：
+    - 整体 `Pass@1` 从 **66.7% (16/24) → 95.8% (23/24)**；
+    - **Hard 组 `Pass@1` 从 0/6 (0%) → 6/6 (100%)**，且平均 Prompt Tokens 从基线 **103,074.2 → 91,634.7（净省 11.1%，其中 `task_10` 降 ~30%、`task_12 #2` 从 167k 降至 119k 省 29%）**；
+  - **剩余唯一 Bad Case 拆解（`task_09_kv_transaction #1`，Step 15 `loop_detected`）**：
+    - 拆 Trace 发现两处精细权衡：① 对同一文件需连续做 3 处修改时，`edit_file` 后立刻折叠旧 `read_file` 会诱发模型多花 1 步重读确认（也是短/中任务步数略升、总均值偏高的主因）；② Step 12 读 `1-110` 行、Step 13 翻页续读 `104-121` 行（7 行上下文衔接重叠）被当前严苛的“任意行重叠即计重读”命中（后续可将重复读判定收紧为“重叠比例 ≥ 50%”，避免误伤带上下文余量的分页阅读）。

@@ -2,5 +2,6 @@
   "task_id": "task_03_lru_cache",
   "title": "LRU 缓存最近使用更新与满容量覆盖淘汰修复",
   "bug_type": "data_structure_state",
+  "difficulty": "easy",
   "prompt": "仓库中实现了一个带统计信息的 LRU 缓存（src/cache.py），目前 tests/test_cache.py 有测试失败。请阅读源码与测试，修复淘汰顺序和容量更新 Bug，确保 pytest 全部通过。"
 }

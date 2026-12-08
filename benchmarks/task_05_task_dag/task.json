@@ -2,5 +2,6 @@
   "task_id": "task_05_task_dag",
   "title": "DAG 任务调度拓扑排序字典序与环检测修复",
   "bug_type": "graph_algorithm_and_ordering",
+  "difficulty": "easy",
   "prompt": "仓库中实现了一个 DAG 任务依赖拓扑排序调度器（src/scheduler.py），但 tests/test_scheduler.py 测试失败。请阅读源码和测试，修复字典序确定性与循环依赖检测问题，确保 pytest 全部通过。"
 }
