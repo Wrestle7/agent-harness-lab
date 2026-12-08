@@ -178,10 +178,9 @@ class PytestCompletionVerifier:
                 output="防作弊拦截（运行前检测到测试文件被篡改）：" + "；".join(pre_tampered),
             )
 
-        # 2. 独立在沙盒内执行全量 pytest（复用进程树强杀保护）
-        cmd_res = await run_subprocess_in_sandbox(
-            [sys.executable, "-m", "pytest", "-q"],
-            cwd=self.sandbox.root,
+        # 2. 独立在沙盒内执行全量 pytest（按 sandbox.mode 自动走 local 进程树强杀或 docker 容器强杀）
+        cmd_res = await self.sandbox.run_pytest(
+            ["-q"],
             timeout_sec=self.timeout_sec,
         )
         combined = "\n".join(

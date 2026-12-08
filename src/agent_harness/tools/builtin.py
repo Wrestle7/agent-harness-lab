@@ -319,13 +319,12 @@ def create_builtin_registry(
         rel_target = sandbox.to_relative_posix(resolved_target)
         effective_timeout = args.timeout_sec if args.timeout_sec is not None else default_timeout_sec
 
-        cmd = [sys.executable, "-m", "pytest", "-q", rel_target]
+        pytest_args = ["-q", rel_target]
         if args.keyword:
-            cmd.extend(["-k", args.keyword.strip()])
+            pytest_args.extend(["-k", args.keyword.strip()])
 
-        cmd_result = await run_subprocess_in_sandbox(
-            cmd,
-            cwd=sandbox.root,
+        cmd_result = await sandbox.run_pytest(
+            pytest_args,
             timeout_sec=effective_timeout,
         )
 
@@ -334,12 +333,15 @@ def create_builtin_registry(
         )
 
         if cmd_result.timed_out:
+            kill_desc = (
+                "已强杀 Docker 容器" if sandbox.mode == "docker" else "已强杀整棵进程树"
+            )
             return ToolOutput(
                 ok=False,
                 error_type="timeout",
                 exit_code=None,
                 content=(
-                    f"pytest 执行超时（>{effective_timeout}s），已强杀整棵进程树"
+                    f"pytest 执行超时（>{effective_timeout}s），{kill_desc}"
                     f"（killed_process_tree={cmd_result.killed_process_tree}）。\n"
                     f"超时前捕获输出：\n{combined_output or '(无输出)'}"
                 ),

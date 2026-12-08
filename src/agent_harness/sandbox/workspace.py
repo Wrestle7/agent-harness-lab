@@ -11,10 +11,18 @@ from __future__ import annotations
 import os
 import shutil
 import stat
+import sys
 import tempfile
 import time
 from pathlib import Path
 from typing import Any
+
+from agent_harness.sandbox.docker import DEFAULT_DOCKER_IMAGE, run_command_in_docker
+from agent_harness.sandbox.process import (
+    DEFAULT_MAX_STREAM_BYTES,
+    CommandResult,
+    run_subprocess_in_sandbox,
+)
 
 
 DEFAULT_IGNORE_NAMES: frozenset[str] = frozenset(
@@ -57,22 +65,39 @@ class SandboxWorkspace:
         *,
         prefix: str = "agent-harness-",
         ignore_names: frozenset[str] = DEFAULT_IGNORE_NAMES,
+        mode: str = "local",
+        docker_image: str = DEFAULT_DOCKER_IMAGE,
         _existing_root: Path | None = None,
     ) -> None:
+        if mode not in {"local", "docker"}:
+            raise ValueError(f"不支持的沙盒模式: {mode!r}（仅支持 'local' 或 'docker'）")
         self.source_repo = Path(source_repo)
         self.prefix = prefix
         self.ignore_names = ignore_names
+        self.mode = mode
+        self.docker_image = docker_image
         self._temp_root: Path | None = None
         self._repo_root: Path | None = _existing_root.resolve() if _existing_root else None
         self._owns_dir = _existing_root is None
 
     @classmethod
-    def from_existing_dir(cls, root: str | Path) -> SandboxWorkspace:
+    def from_existing_dir(
+        cls,
+        root: str | Path,
+        *,
+        mode: str = "local",
+        docker_image: str = DEFAULT_DOCKER_IMAGE,
+    ) -> SandboxWorkspace:
         """基于已有隔离目录构造沙盒（cleanup 不会删除该目录，便于测试与外部托管）。"""
         root_path = Path(root)
         if not root_path.exists() or not root_path.is_dir():
             raise SandboxInitError(f"目标目录不存在或不是文件夹: {root_path}")
-        return cls(source_repo=root_path, _existing_root=root_path)
+        return cls(
+            source_repo=root_path,
+            mode=mode,
+            docker_image=docker_image,
+            _existing_root=root_path,
+        )
 
     @property
     def root(self) -> Path:
@@ -162,6 +187,29 @@ class SandboxWorkspace:
     def to_relative_posix(self, path: Path) -> str:
         """将沙盒内绝对路径转为统一的 POSIX 相对路径，方便展示给模型。"""
         return path.resolve(strict=False).relative_to(self.root).as_posix()
+
+    async def run_pytest(
+        self,
+        pytest_args: list[str],
+        *,
+        timeout_sec: float,
+        max_stream_bytes: int = DEFAULT_MAX_STREAM_BYTES,
+    ) -> CommandResult:
+        """按当前沙盒模式（local / docker）在隔离工作区内执行 pytest。"""
+        if self.mode == "docker":
+            return await run_command_in_docker(
+                ["python", "-m", "pytest", "-o", "cache_dir=/tmp/pytest_cache", *pytest_args],
+                cwd=self.root,
+                timeout_sec=timeout_sec,
+                image=self.docker_image,
+                max_stream_bytes=max_stream_bytes,
+            )
+        return await run_subprocess_in_sandbox(
+            [sys.executable, "-m", "pytest", *pytest_args],
+            cwd=self.root,
+            timeout_sec=timeout_sec,
+            max_stream_bytes=max_stream_bytes,
+        )
 
     def __enter__(self) -> SandboxWorkspace:
         self.setup()

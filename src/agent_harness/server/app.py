@@ -25,7 +25,7 @@ from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from agent_harness import __version__
-from agent_harness.config import AgentConfig, LLMProvider
+from agent_harness.config import AgentConfig, LLMProvider, SandboxMode
 from agent_harness.evals import load_benchmark_tasks
 from agent_harness.loop import (
     AgentLoop,
@@ -36,7 +36,11 @@ from agent_harness.loop import (
 )
 from agent_harness.memory import ConflictPolicy, LightweightMemoryManager, MemoryBundle
 from agent_harness.plan import PlanState, create_plan_tool
-from agent_harness.sandbox import SandboxWorkspace
+from agent_harness.sandbox import (
+    DockerAvailability,
+    SandboxWorkspace,
+    check_docker_available,
+)
 from agent_harness.schemas import StopReason, TraceEvent
 from agent_harness.server.storage import RunRecord, SQLiteRunStore, utc_now_iso
 from agent_harness.tools import AutoApprovePolicy, create_builtin_registry
@@ -44,6 +48,7 @@ from agent_harness.tools import AutoApprovePolicy, create_builtin_registry
 
 LLMFactory = Callable[[AgentConfig], LLMClient]
 SandboxHook = Callable[[Path], None]
+DockerChecker = Callable[[str], DockerAvailability]
 
 
 class RunStreamRequest(BaseModel):
@@ -54,6 +59,7 @@ class RunStreamRequest(BaseModel):
     repo_path: str = Field(min_length=1, max_length=500, description="目标仓库路径（须落在服务白名单目录内）")
     task: str = Field(min_length=1, max_length=4_000, description="任务指令")
     provider: LLMProvider | None = Field(default=None, description="可选覆盖 LLM provider（deepseek / qwen）")
+    sandbox_mode: SandboxMode | None = Field(default=None, description="可选沙盒模式（local / docker）")
     max_steps: int | None = Field(default=None, ge=1, le=50, description="可选最大步数上限")
     enable_masking: bool | None = Field(default=None, description="是否开启旧输出折叠")
     enable_plan: bool | None = Field(default=None, description="是否启用 update_plan 工具")
@@ -97,6 +103,7 @@ def create_app(
     heartbeat_interval_sec: float = 15.0,
     llm_factory: LLMFactory | None = None,
     on_sandbox_created: SandboxHook | None = None,
+    docker_checker: DockerChecker | None = None,
 ) -> FastAPI:
     """构造可测试、可注入依赖的 FastAPI + SSE 服务应用。"""
     resolved_roots = tuple(Path(r).resolve() for r in allowed_repo_roots)
@@ -104,6 +111,25 @@ def create_app(
     max_slots = max(1, max_concurrent_runs)
     active_tasks: dict[str, asyncio.Task[Any]] = {}
     slot_lock = asyncio.Lock()
+    effective_docker_checker: DockerChecker = docker_checker or (
+        lambda img: check_docker_available(img, timeout_sec=2.0)
+    )
+    docker_cache: dict[str, Any] = {"ts": 0.0, "result": None}
+
+    async def _get_docker_status(image: str, *, force_refresh: bool = False) -> DockerAvailability:
+        now = time.monotonic()
+        cached = docker_cache["result"]
+        if (
+            not force_refresh
+            and cached is not None
+            and cached.image == image
+            and (now - docker_cache["ts"]) < 5.0
+        ):
+            return cached
+        avail = await asyncio.to_thread(effective_docker_checker, image)
+        docker_cache["ts"] = now
+        docker_cache["result"] = avail
+        return avail
 
     @asynccontextmanager
     async def _lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -162,10 +188,14 @@ def create_app(
     @app.get("/health")
     async def health() -> dict[str, Any]:
         default_cfg = base_config or AgentConfig.from_env()
+        docker_status = await _get_docker_status(default_cfg.docker_image)
         return {
             "status": "ok",
             "version": __version__,
             "default_provider": default_cfg.provider.value,
+            "default_sandbox_mode": default_cfg.sandbox_mode.value,
+            "docker_available": docker_status.ready,
+            "docker_detail": docker_status.detail,
             "active_runs": len(active_tasks),
             "max_concurrent_runs": max_slots,
             "allowed_repo_roots": [str(r) for r in resolved_roots],
@@ -193,6 +223,8 @@ def create_app(
         if req.provider is not None:
             cfg = cfg.with_provider(req.provider)
         overrides: dict[str, Any] = {}
+        if req.sandbox_mode is not None:
+            overrides["sandbox_mode"] = req.sandbox_mode
         if req.max_steps is not None:
             overrides["max_steps"] = req.max_steps
         if req.enable_masking is not None:
@@ -203,6 +235,14 @@ def create_app(
             overrides["enable_memory"] = req.enable_memory
         if overrides:
             cfg = cfg.model_copy(update=overrides)
+
+        if cfg.sandbox_mode == SandboxMode.DOCKER:
+            docker_status = await _get_docker_status(cfg.docker_image, force_refresh=True)
+            if not docker_status.ready:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"Docker 沙盒不可用：{docker_status.detail}",
+                )
 
         if llm_factory is None and not cfg.has_api_key:
             raise HTTPException(
@@ -254,7 +294,11 @@ def create_app(
 
         async def _run_agent_job() -> None:
             try:
-                with SandboxWorkspace(repo_dir) as sandbox:
+                with SandboxWorkspace(
+                    repo_dir,
+                    mode=cfg.sandbox_mode.value,
+                    docker_image=cfg.docker_image,
+                ) as sandbox:
                     if on_sandbox_created is not None:
                         on_sandbox_created(sandbox.root)
 

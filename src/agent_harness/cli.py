@@ -16,7 +16,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from agent_harness import __version__
-from agent_harness.config import AgentConfig, LLMProvider
+from agent_harness.config import AgentConfig, LLMProvider, SandboxMode
 from agent_harness.evals import TrialResult, load_benchmark_tasks, render_markdown_report, run_eval_suite
 from agent_harness.loop import (
     AgentLoop,
@@ -26,7 +26,7 @@ from agent_harness.loop import (
 )
 from agent_harness.memory import ConflictPolicy, LightweightMemoryManager, MemoryBundle
 from agent_harness.plan import PlanState, create_plan_tool
-from agent_harness.sandbox import SandboxInitError, SandboxWorkspace
+from agent_harness.sandbox import SandboxInitError, SandboxWorkspace, check_docker_available
 from agent_harness.schemas import RunSummary, StopReason, TraceEvent
 from agent_harness.tools import (
     AutoApprovePolicy,
@@ -119,6 +119,8 @@ def cmd_doctor(env_file: str | None, provider: str | None) -> int:
         f"retries={config.max_validation_retries}, "
         f"loop_repeat={config.loop_repeat_threshold}"
     )
+    docker_status = check_docker_available(config.docker_image, timeout_sec=2.0)
+    print(f"Sandbox:       default={config.sandbox_mode.value} | docker={docker_status.detail}")
     print(f"Trace Dir:     {trace_dir.resolve()}")
     print("Status:        OK")
     return 0
@@ -182,6 +184,12 @@ def build_parser() -> argparse.ArgumentParser:
         "--memory-file",
         default=None,
         help="Optional path to historical failure memory JSONL file",
+    )
+    run_parser.add_argument(
+        "--sandbox",
+        choices=[m.value for m in SandboxMode],
+        default=None,
+        help="Sandbox execution backend: local (default) or docker",
     )
 
     eval_parser = subparsers.add_parser(
@@ -406,7 +414,11 @@ async def _execute_agent_run(
 ) -> RunSummary:
     """在隔离沙盒中运行完整 Agent Loop，自动装配防作弊护栏、Plan、轻量 Memory 与 pytest 验证器。"""
     source_repo_name = Path(repo_path).resolve().name
-    with SandboxWorkspace(repo_path) as sandbox:
+    with SandboxWorkspace(
+        repo_path,
+        mode=config.sandbox_mode.value,
+        docker_image=config.docker_image,
+    ) as sandbox:
         write_guard = make_no_test_edit_guard(sandbox)
         policy: PermissionPolicy = (
             AutoApprovePolicy(write_guard=write_guard)
@@ -502,8 +514,16 @@ def main(argv: list[str] | None = None) -> int:
             overrides["enable_memory"] = False
         if args.memory_file:
             overrides["memory_file"] = Path(args.memory_file)
+        if args.sandbox:
+            overrides["sandbox_mode"] = SandboxMode(args.sandbox)
         if overrides:
             confirmed = confirmed.model_copy(update=overrides)
+
+        if confirmed.sandbox_mode == SandboxMode.DOCKER:
+            docker_status = check_docker_available(confirmed.docker_image)
+            if not docker_status.ready:
+                print(f"错误：Docker 沙盒不可用：{docker_status.detail}")
+                return 1
 
         try:
             summary = asyncio.run(

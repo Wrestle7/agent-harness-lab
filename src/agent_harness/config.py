@@ -31,6 +31,13 @@ class LLMProvider(StrEnum):
     QWEN = "qwen"
 
 
+class SandboxMode(StrEnum):
+    """代码执行隔离沙盒模式：默认 local，可选 docker 容器断网隔离。"""
+
+    LOCAL = "local"
+    DOCKER = "docker"
+
+
 class LLMProfile(BaseModel):
     """单个 OpenAI 兼容模型端点的配置。"""
 
@@ -105,6 +112,10 @@ class AgentConfig(BaseModel):
     max_trace_tool_content_chars: int = Field(default=4_000, ge=200, le=50_000)
     max_redundant_reads: int = Field(default=3, ge=2, le=20)
 
+    # 沙盒隔离后端（local 默认零回归 / docker 容器断网与配额隔离）
+    sandbox_mode: SandboxMode = Field(default=SandboxMode.LOCAL)
+    docker_image: str = Field(default="agent-harness-sandbox:py311", min_length=1)
+
     # Trace 日志目录
     trace_dir: Path = Field(default=Path("traces"))
 
@@ -146,6 +157,7 @@ class AgentConfig(BaseModel):
         cls,
         env_file: str | Path | None = ".env",
         provider: LLMProvider | str | None = None,
+        sandbox_mode: SandboxMode | str | None = None,
     ) -> AgentConfig:
         """从环境变量与可选 .env 文件构造配置。"""
         if env_file is not None:
@@ -155,6 +167,9 @@ class AgentConfig(BaseModel):
 
         raw_provider = provider or os.getenv("AGENT_LLM_PROVIDER", LLMProvider.DEEPSEEK.value)
         selected_provider = LLMProvider(str(raw_provider).strip().lower())
+
+        raw_sandbox = sandbox_mode or os.getenv("AGENT_SANDBOX_MODE", SandboxMode.LOCAL.value)
+        selected_sandbox = SandboxMode(str(raw_sandbox).strip().lower())
 
         profiles = {
             LLMProvider.DEEPSEEK: LLMProfile(
@@ -207,5 +222,8 @@ class AgentConfig(BaseModel):
             max_tools_per_turn=int(os.getenv("AGENT_MAX_TOOLS_PER_TURN", "12")),
             max_trace_tool_content_chars=int(os.getenv("AGENT_MAX_TRACE_TOOL_CONTENT_CHARS", "4000")),
             max_redundant_reads=int(os.getenv("AGENT_MAX_REDUNDANT_READS", "3")),
+            sandbox_mode=selected_sandbox,
+            docker_image=os.getenv("AGENT_DOCKER_IMAGE", "agent-harness-sandbox:py311").strip()
+            or "agent-harness-sandbox:py311",
             trace_dir=Path(os.getenv("AGENT_TRACE_DIR", "traces")),
         )

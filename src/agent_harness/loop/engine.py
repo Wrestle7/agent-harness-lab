@@ -268,6 +268,7 @@ class AgentLoop:
                 "keep_recent_tool_messages": self.context_manager.policy.keep_recent_tool_messages,
                 "plan_enabled": self.registry.get("update_plan") is not None,
                 "memory_enabled": self.memory_bundle is not None,
+                "sandbox_mode": self.config.sandbox_mode.value,
             },
         )
         if tool_filter_stats["filtered_out"] > 0:
