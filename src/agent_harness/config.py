@@ -11,6 +11,7 @@ from __future__ import annotations
 import os
 from enum import StrEnum
 from pathlib import Path
+from typing import Literal
 
 from dotenv import load_dotenv
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
@@ -91,13 +92,17 @@ class AgentConfig(BaseModel):
     enable_observation_masking: bool = Field(default=True)
     keep_recent_tool_messages: int = Field(default=4, ge=0, le=20)
 
-    # v2 执行计划（Plan）与轻量记忆（Memory）配置
+    # v2 执行计划（Plan）、轻量记忆（Memory）与故障防护配置
     enable_plan_tool: bool = Field(default=True)
     enable_memory: bool = Field(default=True)
     memory_file: Path = Field(default=Path(".agent_harness/failure_memory.jsonl"))
     max_project_rules_chars: int = Field(default=3_000, ge=200, le=50_000)
     max_memory_lessons: int = Field(default=3, ge=0, le=20)
     max_memory_lessons_chars: int = Field(default=1_500, ge=200, le=20_000)
+    memory_conflict_policy: Literal["annotate", "suppress"] = Field(default="annotate")
+    max_tools_per_turn: int = Field(default=12, ge=1, le=100)
+    max_trace_tool_content_chars: int = Field(default=4_000, ge=200, le=50_000)
+    max_redundant_reads: int = Field(default=3, ge=2, le=20)
 
     # Trace 日志目录
     trace_dir: Path = Field(default=Path("traces"))
@@ -196,5 +201,9 @@ class AgentConfig(BaseModel):
             max_project_rules_chars=int(os.getenv("AGENT_MAX_PROJECT_RULES_CHARS", "3000")),
             max_memory_lessons=int(os.getenv("AGENT_MAX_MEMORY_LESSONS", "3")),
             max_memory_lessons_chars=int(os.getenv("AGENT_MAX_MEMORY_LESSONS_CHARS", "1500")),
+            memory_conflict_policy=os.getenv("AGENT_MEMORY_CONFLICT_POLICY", "annotate").strip().lower(),
+            max_tools_per_turn=int(os.getenv("AGENT_MAX_TOOLS_PER_TURN", "12")),
+            max_trace_tool_content_chars=int(os.getenv("AGENT_MAX_TRACE_TOOL_CONTENT_CHARS", "4000")),
+            max_redundant_reads=int(os.getenv("AGENT_MAX_REDUNDANT_READS", "3")),
             trace_dir=Path(os.getenv("AGENT_TRACE_DIR", "traces")),
         )

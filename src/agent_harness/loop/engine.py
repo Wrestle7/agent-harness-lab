@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import json
+import posixpath
 from datetime import datetime, timezone
 from typing import Any
 from uuid import uuid4
@@ -39,6 +40,29 @@ DEFAULT_SYSTEM_PROMPT = (
     "4. 若工具返回参数错误或路径错误，请根据报错提示修正参数后重试。\n"
     "5. 确认 pytest 全部通过（或无法继续推进）时，停止调用工具并给出简洁中文总结。"
 )
+
+
+def _normalize_rel_path(raw_path: str) -> str:
+    """将工具参数中的相对路径归一化为统一 POSIX 形式，便于对比是否重复读取同一未改文件。"""
+    cleaned = raw_path.strip().replace("\\", "/")
+    if not cleaned:
+        return ""
+    norm = posixpath.normpath(cleaned)
+    return norm[2:] if norm.startswith("./") else norm
+
+
+def _resolve_outer_tool_timeout(call: ToolCall, default_timeout_sec: float) -> float:
+    """为 ToolRegistry 兜底超时计算外层时限：对 run_pytest 预留 5s 余量，让其内部进程树强杀先触发。"""
+    if call.name != "run_pytest":
+        return default_timeout_sec
+    extra = default_timeout_sec
+    try:
+        parsed = json.loads(call.arguments_raw)
+        if isinstance(parsed, dict) and isinstance(parsed.get("timeout_sec"), (int, float)):
+            extra = max(extra, float(parsed["timeout_sec"]))
+    except json.JSONDecodeError:
+        pass
+    return extra + 5.0
 
 
 def _canonicalize_call(call: ToolCall) -> str:
@@ -178,7 +202,10 @@ class AgentLoop:
             on_event=self.on_event,
         )
         budget = BudgetState()
-        openai_tools = self.registry.to_openai_tools()
+        openai_tools, tool_filter_stats = self.registry.select_openai_tools(
+            task,
+            max_tools=self.config.max_tools_per_turn,
+        )
 
         effective_system_prompt = self.system_prompt
         if (
@@ -218,6 +245,12 @@ class AgentLoop:
                 "memory_enabled": self.memory_bundle is not None,
             },
         )
+        if tool_filter_stats["filtered_out"] > 0:
+            trace.write_event(
+                step=0,
+                event_type="tools_filtered",
+                payload=tool_filter_stats,
+            )
         if self.memory_bundle is not None:
             trace.write_event(
                 step=0,
@@ -229,6 +262,7 @@ class AgentLoop:
                     "lessons_scanned": self.memory_bundle.total_lessons_scanned,
                     "lesson_ids": [c.lesson.id for c in self.memory_bundle.selected_lessons],
                     "conflict_groups": self.memory_bundle.conflict_groups,
+                    "suppressed_conflict_ids": self.memory_bundle.suppressed_conflict_ids,
                     "skipped_corrupt_lines": self.memory_bundle.skipped_corrupt_lines,
                     "skipped_inactive": self.memory_bundle.skipped_inactive,
                     "total_chars": self.memory_bundle.total_chars,
@@ -246,6 +280,8 @@ class AgentLoop:
         turn_history: list[tuple[str, ...]] = []
         coarse_read_history: list[list[str] | None] = []
         consecutive_plan_only_turns = 0
+        read_ranges_since_edit: dict[str, list[tuple[int, int]]] = {}
+        redundant_read_hits_since_edit: dict[str, int] = {}
         verifier_rejections = 0
 
         for step in range(1, self.config.max_steps + 1):
@@ -474,6 +510,7 @@ class AgentLoop:
             # 7. 顺序执行本轮全部工具调用，逐条按 tool_call_id 回填 role="tool"
             turn_had_validation_error = False
             validation_exhausted = False
+            redundant_read_tripped = False
             turn_all_plan_ok = bool(response.tool_calls) and all(
                 tc.name == "update_plan" for tc in response.tool_calls
             )
@@ -488,6 +525,8 @@ class AgentLoop:
                     permission_policy=self.permission_policy,
                     trace=trace,
                     step=step,
+                    timeout_sec=_resolve_outer_tool_timeout(tc, self.config.tool_timeout_sec),
+                    max_trace_content_chars=self.config.max_trace_tool_content_chars,
                 )
                 if not result.ok:
                     turn_all_plan_ok = False
@@ -511,6 +550,7 @@ class AgentLoop:
                             "items": [item.model_dump() for item in self.plan_state.items],
                         },
                     )
+
                 trunc = self.context_manager.format_tool_output(result.content)
                 if trunc.truncated:
                     trace.write_event(
@@ -524,11 +564,79 @@ class AgentLoop:
                             "omitted_chars": trunc.omitted_chars,
                         },
                     )
+                tool_msg_content = trunc.text
+
+                # 追踪“未修改文件的重叠重复读取”：
+                # - 连续分页读大文件（如 1-200 -> 201-400 -> 401-600）区间不重叠，零误杀；
+                # - 哪怕中间穿插 run_pytest/update_plan，只要反复重读同一未改文件的重叠行区间，先提醒再熔断。
+                if tc.name == "edit_file" and result.ok:
+                    try:
+                        edited_args = json.loads(tc.arguments_raw)
+                        edited_path = _normalize_rel_path(str(edited_args.get("path", "")))
+                    except (json.JSONDecodeError, TypeError):
+                        edited_path = ""
+                    if edited_path:
+                        read_ranges_since_edit.pop(edited_path, None)
+                        redundant_read_hits_since_edit.pop(edited_path, None)
+                elif tc.name == "read_file" and result.ok:
+                    try:
+                        read_args = json.loads(tc.arguments_raw)
+                        read_path = _normalize_rel_path(str(read_args.get("path", "")))
+                        r_start = int(read_args.get("start_line", 1))
+                        raw_end = read_args.get("end_line")
+                        r_end = int(raw_end) if raw_end is not None else (r_start + 199)
+                    except (json.JSONDecodeError, TypeError, ValueError):
+                        read_path, r_start, r_end = "", 1, 200
+                    if read_path:
+                        prev_ranges = read_ranges_since_edit.setdefault(read_path, [])
+                        overlaps = any(
+                            not (r_end < p_start or r_start > p_end)
+                            for p_start, p_end in prev_ranges
+                        )
+                        prev_ranges.append((r_start, r_end))
+                        if overlaps:
+                            hit_cnt = redundant_read_hits_since_edit.get(read_path, 0) + 1
+                            redundant_read_hits_since_edit[read_path] = hit_cnt
+                            total_reads = hit_cnt + 1
+                            trace.write_event(
+                                step=step,
+                                event_type="redundant_read_detected",
+                                payload={
+                                    "path": read_path,
+                                    "start_line": r_start,
+                                    "end_line": r_end,
+                                    "chunk_read_count": total_reads,
+                                    "overlap_hits": hit_cnt,
+                                },
+                            )
+                            tool_msg_content += (
+                                f"\n\n[提示：文件 `{read_path}` 自上次读取后未被修改"
+                                f"（重叠行区间已重复读 {total_reads} 次），请勿反复重读，直接推进修改或排查其他文件。]"
+                            )
+                            if total_reads >= self.config.max_redundant_reads:
+                                stop_reason = StopReason.LOOP_DETECTED
+                                final_answer = (
+                                    f"检测到文件 `{read_path}` 在未做任何代码修改的情况下被反复重读重叠区间"
+                                    f"达 {total_reads} 次，触发重复读熔断。"
+                                )
+                                trace.write_event(
+                                    step=step,
+                                    event_type="guardrail_triggered",
+                                    payload={
+                                        "reason": StopReason.LOOP_DETECTED.value,
+                                        "detail": final_answer,
+                                        "path": read_path,
+                                        "chunk_read_count": total_reads,
+                                        "overlap_hits": hit_cnt,
+                                    },
+                                )
+                                redundant_read_tripped = True
+
                 messages.append(
                     {
                         "role": Role.TOOL.value,
                         "tool_call_id": tc.id,
-                        "content": trunc.text,
+                        "content": tool_msg_content,
                     }
                 )
 
@@ -553,7 +661,10 @@ class AgentLoop:
                         validation_exhausted = True
                         break
 
-            if validation_exhausted:
+                if redundant_read_tripped:
+                    break
+
+            if validation_exhausted or redundant_read_tripped:
                 break
 
             # 本轮全部工具调用均无参数校验错误 -> 自愈成功，清零连续错计数

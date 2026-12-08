@@ -24,7 +24,7 @@ from agent_harness.loop import (
     PytestCompletionVerifier,
     make_no_test_edit_guard,
 )
-from agent_harness.memory import LightweightMemoryManager, MemoryBundle
+from agent_harness.memory import ConflictPolicy, LightweightMemoryManager, MemoryBundle
 from agent_harness.plan import PlanState, create_plan_tool
 from agent_harness.sandbox import SandboxInitError, SandboxWorkspace
 from agent_harness.schemas import RunSummary, StopReason, TraceEvent
@@ -324,6 +324,20 @@ def make_cli_event_printer(
             tag = "replan" if etype == "plan_replanned" else "plan"
             reason = f" ({p.get('replan_reason')})" if p.get("replan_reason") else ""
             emit(f"[Step {step}] {tag}: v{ver} ({done}/{total} done){reason}")
+            return
+
+        if etype == "tools_filtered":
+            total_t = p.get("total_tools", 0)
+            sel_t = p.get("selected_tools", 0)
+            saved = int(p.get("schema_chars_saved", 0))
+            emit(f"[Step {step}] tools: filtered {total_t} -> {sel_t} (-{saved:,} schema chars)")
+            return
+
+        if etype == "redundant_read_detected":
+            emit(
+                f"[Step {step}] guard: redundant read on {p.get('path')} "
+                f"(x{p.get('chunk_read_count')})"
+            )
 
     return _on_event
 
@@ -366,6 +380,7 @@ async def _execute_agent_run(
                 max_rules_chars=config.max_project_rules_chars,
                 top_k=config.max_memory_lessons,
                 max_lessons_chars=config.max_memory_lessons_chars,
+                conflict_policy=ConflictPolicy(config.memory_conflict_policy),
             )
             memory_bundle = mem_mgr.load_for_task(
                 repo_root=sandbox.root,

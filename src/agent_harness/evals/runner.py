@@ -30,7 +30,7 @@ from agent_harness.loop import (
     PytestCompletionVerifier,
     make_no_test_edit_guard,
 )
-from agent_harness.memory import LightweightMemoryManager, MemoryBundle
+from agent_harness.memory import ConflictPolicy, LightweightMemoryManager, MemoryBundle
 from agent_harness.plan import PlanState, create_plan_tool
 from agent_harness.sandbox import SandboxWorkspace
 from agent_harness.schemas import StopReason
@@ -220,6 +220,7 @@ async def run_single_trial(
                     max_rules_chars=config.max_project_rules_chars,
                     top_k=config.max_memory_lessons,
                     max_lessons_chars=config.max_memory_lessons_chars,
+                    conflict_policy=ConflictPolicy(config.memory_conflict_policy),
                 )
                 memory_bundle = mem_mgr.load_for_task(
                     repo_root=sandbox.root,

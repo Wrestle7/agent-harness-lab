@@ -10,7 +10,9 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
+import re
 import time
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
@@ -22,6 +24,42 @@ from agent_harness.sandbox.workspace import PathViolationError
 from agent_harness.schemas import ToolCall, ToolResult
 from agent_harness.tools.permissions import PermissionLevel, PermissionPolicy
 from agent_harness.trace import JsonlTraceWriter
+
+
+DEFAULT_CORE_TOOLS: frozenset[str] = frozenset(
+    {"read_file", "grep", "edit_file", "run_pytest", "update_plan"}
+)
+
+
+def _tokenize_tool_text(text: str) -> set[str]:
+    """轻量分词：用于工具数量过多时的按任务相关性筛选（零外部依赖）。"""
+    tokens: set[str] = set()
+    for raw in re.findall(r"[a-z0-9_]+", text.lower()):
+        if len(raw) >= 2:
+            tokens.add(raw)
+        for part in raw.split("_"):
+            if len(part) >= 2:
+                tokens.add(part)
+    for chunk in re.findall(r"[\u4e00-\u9fff]+", text):
+        if len(chunk) == 1:
+            tokens.add(chunk)
+        else:
+            for i in range(len(chunk) - 1):
+                tokens.add(chunk[i : i + 2])
+    return tokens
+
+
+def _clip_trace_preview(text: str, max_chars: int) -> str:
+    """对落盘到 JSONL Trace 的超大工具输出做头尾预览截断，避免单份 Trace 膨胀至数 MB。"""
+    if len(text) <= max_chars:
+        return text
+    marker = f"\n... [Trace 预览已截断，原长 {len(text)} 字符] ...\n"
+    budget = max(0, max_chars - len(marker))
+    head = int(budget * 0.4)
+    tail = budget - head
+    if len(marker) >= max_chars:
+        return marker[:max_chars]
+    return f"{text[:head]}{marker}{text[-tail:] if tail > 0 else ''}"
 
 
 class ToolOutput(BaseModel):
@@ -48,6 +86,7 @@ class ToolSpec:
     permission_level: PermissionLevel
     handler: ToolHandler
     input_schema: dict[str, Any] | None = None
+    always_include: bool = False
 
     def to_openai_tool(self) -> dict[str, Any]:
         """导出为 OpenAI Chat Completions 兼容的 Function Tool Schema。"""
@@ -100,6 +139,62 @@ class ToolRegistry:
         """导出全部已注册工具的 OpenAI Function Calling 描述列表。"""
         return [spec.to_openai_tool() for spec in self._specs.values()]
 
+    def select_openai_tools(
+        self,
+        task: str,
+        *,
+        max_tools: int | None = None,
+        core_tool_names: frozenset[str] = DEFAULT_CORE_TOOLS,
+    ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+        """当注册工具过多（如 30+ MCP/扩展工具）时，按“核心常驻 + 任务相关性 Top-K”裁剪工具菜单。"""
+        all_specs = list(self._specs.values())
+        all_openai = [spec.to_openai_tool() for spec in all_specs]
+        chars_before = len(json.dumps(all_openai, ensure_ascii=False))
+
+        if max_tools is None or len(all_specs) <= max_tools:
+            return all_openai, {
+                "total_tools": len(all_specs),
+                "selected_tools": len(all_specs),
+                "filtered_out": 0,
+                "selected_names": [s.name for s in all_specs],
+                "schema_chars_before": chars_before,
+                "schema_chars_after": chars_before,
+                "schema_chars_saved": 0,
+            }
+
+        core_specs: list[ToolSpec] = []
+        ext_specs: list[ToolSpec] = []
+        for spec in all_specs:
+            if spec.always_include or spec.name in core_tool_names:
+                core_specs.append(spec)
+            else:
+                ext_specs.append(spec)
+
+        selected_specs = core_specs[:max_tools]
+        remaining_slots = max(0, max_tools - len(selected_specs))
+        if remaining_slots > 0 and ext_specs:
+            query_tokens = _tokenize_tool_text(task)
+            scored: list[tuple[float, int, ToolSpec]] = []
+            for idx, spec in enumerate(ext_specs):
+                name_tokens = _tokenize_tool_text(spec.name)
+                desc_tokens = _tokenize_tool_text(spec.description) - name_tokens
+                score = 2.0 * len(query_tokens & name_tokens) + 1.0 * len(query_tokens & desc_tokens)
+                scored.append((score, -idx, spec))
+            scored.sort(reverse=True)
+            selected_specs.extend(spec for _, _, spec in scored[:remaining_slots])
+
+        selected_openai = [spec.to_openai_tool() for spec in selected_specs]
+        chars_after = len(json.dumps(selected_openai, ensure_ascii=False))
+        return selected_openai, {
+            "total_tools": len(all_specs),
+            "selected_tools": len(selected_specs),
+            "filtered_out": len(all_specs) - len(selected_specs),
+            "selected_names": [s.name for s in selected_specs],
+            "schema_chars_before": chars_before,
+            "schema_chars_after": chars_after,
+            "schema_chars_saved": max(0, chars_before - chars_after),
+        }
+
     async def execute(
         self,
         call: ToolCall,
@@ -107,8 +202,10 @@ class ToolRegistry:
         permission_policy: PermissionPolicy,
         trace: JsonlTraceWriter | None = None,
         step: int = 0,
+        timeout_sec: float | None = None,
+        max_trace_content_chars: int = 4_000,
     ) -> ToolResult:
-        """执行一次模型发起的工具调用；任何业务/校验/权限错误均返回结构化 ToolResult。"""
+        """执行一次模型发起的工具调用；任何业务/校验/权限/超时错误均返回结构化 ToolResult。"""
         started = time.perf_counter()
 
         def _finish(
@@ -128,10 +225,18 @@ class ToolRegistry:
                 exit_code=exit_code,
             )
             if trace is not None:
+                payload = result.model_dump()
+                if len(result.content) > max_trace_content_chars:
+                    payload["content"] = _clip_trace_preview(
+                        result.content,
+                        max_trace_content_chars,
+                    )
+                    payload["original_chars"] = len(result.content)
+                    payload["trace_truncated"] = True
                 trace.write_event(
                     step=step,
                     event_type="tool_result",
-                    payload=result.model_dump(),
+                    payload=payload,
                 )
             return result
 
@@ -201,9 +306,24 @@ class ToolRegistry:
                 content=f"权限门控拦截（{spec.permission_level.value}）：{decision.reason}",
             )
 
-        # 5. 执行具体工具并兜底捕获沙盒越界与其他运行时异常
+        # 5. 执行具体工具（带可选统一超时兜底）并捕获沙盒越界与其他运行时异常
         try:
-            output = await spec.handler(validated_args)
+            if timeout_sec is not None:
+                output = await asyncio.wait_for(
+                    spec.handler(validated_args),
+                    timeout=timeout_sec,
+                )
+            else:
+                output = await spec.handler(validated_args)
+        except asyncio.TimeoutError:
+            return _finish(
+                ok=False,
+                error_type="timeout",
+                content=(
+                    f"工具 `{call.name}` 执行超时（>{timeout_sec}s），已由 ToolRegistry 兜底中止。"
+                    "请缩小查询范围、排查死循环或改用其他工具。"
+                ),
+            )
         except PathViolationError as exc:
             return _finish(
                 ok=False,

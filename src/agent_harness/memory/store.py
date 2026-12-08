@@ -92,6 +92,13 @@ class MemoryStatus(StrEnum):
     CONFLICTED = "conflicted"
 
 
+class ConflictPolicy(StrEnum):
+    """检测到冲突经验时的上下文注入策略。"""
+
+    ANNOTATE = "annotate"  # 保留条目但显式打冲突警示标签
+    SUPPRESS = "suppress"  # 直接屏蔽互相矛盾的条目，宁可不注、绝不投毒
+
+
 class FailureLesson(BaseModel):
     """单条结构化历史失败经验条目（JSONL 持久化契约）。"""
 
@@ -155,6 +162,7 @@ class MemoryBundle(BaseModel):
     skipped_corrupt_lines: int = Field(default=0, ge=0)
     skipped_inactive: int = Field(default=0, ge=0)
     conflict_groups: list[list[str]] = Field(default_factory=list)
+    suppressed_conflict_ids: list[str] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
     rendered_prompt: str = ""
     total_chars: int = Field(default=0, ge=0)
@@ -322,12 +330,14 @@ class LightweightMemoryManager:
         top_k: int = 3,
         max_lessons_chars: int = 1_500,
         min_score: float = 0.15,
+        conflict_policy: ConflictPolicy = ConflictPolicy.ANNOTATE,
     ) -> None:
         self.store = FailureMemoryStore(memory_file) if memory_file is not None else None
         self.max_rules_chars = max_rules_chars
         self.top_k = top_k
         self.max_lessons_chars = max_lessons_chars
         self.min_score = min_score
+        self.conflict_policy = conflict_policy
 
     def _score_lesson(
         self,
@@ -368,36 +378,74 @@ class LightweightMemoryManager:
         self,
         ranked: list[MemoryCandidate],
     ) -> tuple[list[MemoryCandidate], list[list[str]], list[str]]:
-        """检测同主题候选经验之间的立场或正反指令冲突，显式打标防模型盲信。"""
-        by_topic: dict[str, list[MemoryCandidate]] = {}
-        for cand in ranked:
-            topic_key = cand.lesson.topic.strip().lower()
-            by_topic.setdefault(topic_key, []).append(cand)
-
+        """检测同主题或跨主题高重叠候选经验之间的立场/正反指令冲突，显式打标防模型盲信。"""
         conflict_map: dict[str, set[str]] = {}
+        conflict_pairs: list[tuple[str, str, str]] = []
+
+        # 1. 单条已显式标记为 CONFLICTED
+        for cand in ranked:
+            if cand.lesson.status == MemoryStatus.CONFLICTED:
+                conflict_map.setdefault(cand.lesson.id, set())
+
+        # 2. 两两检查：同 topic OR (topic+tags 高词项重叠) 且存在立场/正反指令矛盾
+        cand_tokens = [
+            _tokenize(" ".join([c.lesson.topic, *c.lesson.tags])) for c in ranked
+        ]
+        n = len(ranked)
+        for i in range(n):
+            for j in range(i + 1, n):
+                a, b = ranked[i], ranked[j]
+                same_topic = a.lesson.topic.strip().lower() == b.lesson.topic.strip().lower()
+                shared = cand_tokens[i] & cand_tokens[j]
+                union = cand_tokens[i] | cand_tokens[j]
+                jaccard = (len(shared) / len(union)) if union else 0.0
+                same_domain = same_topic or len(shared) >= 2 or jaccard >= 0.35
+                if not same_domain:
+                    continue
+
+                polarity_conflict = (
+                    a.lesson.polarity is not None
+                    and b.lesson.polarity is not None
+                    and a.lesson.polarity != b.lesson.polarity
+                )
+                neg_conflict = _has_negative_cue(a.lesson.lesson) != _has_negative_cue(
+                    b.lesson.lesson
+                )
+                explicit_conflict = (
+                    a.lesson.status == MemoryStatus.CONFLICTED
+                    or b.lesson.status == MemoryStatus.CONFLICTED
+                )
+                if polarity_conflict or neg_conflict or explicit_conflict:
+                    conflict_map.setdefault(a.lesson.id, set()).add(b.lesson.id)
+                    conflict_map.setdefault(b.lesson.id, set()).add(a.lesson.id)
+                    label = a.lesson.topic if same_topic else f"{a.lesson.topic}/{b.lesson.topic}"
+                    conflict_pairs.append((a.lesson.id, b.lesson.id, label))
+
+        # 3. 连通分量归并为 conflict_groups
+        visited: set[str] = set()
         conflict_groups: list[list[str]] = []
         warnings: list[str] = []
+        id_to_topic = {c.lesson.id: c.lesson.topic for c in ranked}
 
-        for topic_key, group in by_topic.items():
-            # 1. 单条已显式标记为 CONFLICTED
-            for c in group:
-                if c.lesson.status == MemoryStatus.CONFLICTED:
-                    conflict_map.setdefault(c.lesson.id, set())
-
-            if len(group) < 2:
+        for cid in conflict_map:
+            if cid in visited:
                 continue
-
-            polarities = {c.lesson.polarity for c in group if c.lesson.polarity}
-            neg_flags = {_has_negative_cue(c.lesson.lesson) for c in group}
-            has_explicit = any(c.lesson.status == MemoryStatus.CONFLICTED for c in group)
-
-            if len(polarities) >= 2 or len(neg_flags) >= 2 or has_explicit:
-                ids = [c.lesson.id for c in group]
-                conflict_groups.append(ids)
-                for cid in ids:
-                    conflict_map.setdefault(cid, set()).update(other for other in ids if other != cid)
+            stack = [cid]
+            comp: list[str] = []
+            while stack:
+                cur = stack.pop()
+                if cur in visited:
+                    continue
+                visited.add(cur)
+                comp.append(cur)
+                stack.extend(conflict_map.get(cur, set()) - visited)
+            comp.sort()
+            if len(comp) >= 2:
+                conflict_groups.append(comp)
+                topics = sorted({id_to_topic[x] for x in comp if x in id_to_topic})
+                topic_desc = "/".join(topics)
                 warnings.append(
-                    f"检测到主题 `{topic_key}` 存在互相冲突的历史经验（{', '.join(ids)}），已打标提示以当前源码为准。"
+                    f"检测到主题 `{topic_desc}` 存在互相冲突的历史经验（{', '.join(comp)}），已打标提示以当前源码为准。"
                 )
 
         annotated: list[MemoryCandidate] = []
@@ -458,10 +506,24 @@ class LightweightMemoryManager:
         annotated, conflict_groups, conflict_warnings = self._detect_conflicts(scored)
         warnings.extend(conflict_warnings)
 
+        # 若启用 suppress 策略，则屏蔽全部冲突条目（宁可不注、绝不投毒）
+        suppressed_conflict_ids: list[str] = []
+        eligible: list[MemoryCandidate] = []
+        for cand in annotated:
+            if self.conflict_policy == ConflictPolicy.SUPPRESS and cand.has_conflict:
+                suppressed_conflict_ids.append(cand.lesson.id)
+                continue
+            eligible.append(cand)
+        if suppressed_conflict_ids:
+            warnings.append(
+                f"冲突屏蔽策略（suppress）已拦截 {len(suppressed_conflict_ids)} 条互相矛盾的高相似经验"
+                f"（{', '.join(suppressed_conflict_ids)}），拒绝注入上下文。"
+            )
+
         # 按 Top-K 与字符预算裁剪最终注入条目
         selected: list[MemoryCandidate] = []
         used_chars = 0
-        for cand in annotated:
+        for cand in eligible:
             if len(selected) >= self.top_k:
                 break
             entry_line = self._format_lesson_line(cand)
@@ -486,6 +548,7 @@ class LightweightMemoryManager:
             skipped_corrupt_lines=skipped_corrupt,
             skipped_inactive=skipped_inactive,
             conflict_groups=conflict_groups,
+            suppressed_conflict_ids=suppressed_conflict_ids,
             warnings=warnings,
             rendered_prompt=rendered,
             total_chars=len(rendered),

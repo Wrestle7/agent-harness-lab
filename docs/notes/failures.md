@@ -146,3 +146,72 @@
     - `Pass@1`：**53.3% (8/15) → 100.0% (15/15)**（`task_03_lru_cache` 与 `task_05_task_dag` 均从 0/3 恢复至 3/3）；
     - 平均 Prompt Tokens：**14,003.4 (`masking_off`) → 12,926.5 (`masking_on keep=4`)，净省 7.7%**（`task_01` 单任务省 29.7%）；
     - 平均端到端延迟：**7.17s → 6.62s（-7.7%）**；平均单趟费用：**$0.004648 → $0.004315（-7.2%）**。
+
+---
+
+## v2 阶段：5 类边界故障注入演进复盘（`scripts/fault_injection.py`）
+
+### [2026-12-08] 故障注入 1（tools/registry + sandbox）：通用慢工具挂起与 `run_pytest` 外层/内层超时竞态
+- **故障标签**：`SANDBOX_TIMEOUT`
+- **最初简单做法**：v1 只在 `run_pytest`、`edit_file` 与 MCP Client 内部各自写了超时逻辑，`ToolRegistry.execute()` 统一执行入口里直接 `await spec.handler(validated_args)`，没有外层统一超时兜底。
+- **故意造坑 / 实测暴露的问题（现象 + Trace 定位）**：
+  - 现象：在 `scripts/fault_injection.py::scenario_1_tool_timeout` 中同时注入两类超时——① 任意自定义只读工具 `slow_external_check` 挂起 `asyncio.sleep(10)`；② `run_pytest` 内部测试死循环并派生 `sleep(30)` 孙进程。初版下自定义慢工具会无限挂死整个 `AgentLoop`；而如果简单给外层 `ToolRegistry` 设与 `run_pytest` 完全相同的超时秒数，又会出现外层 `asyncio.wait_for` 抢先取消协程、导致 `run_pytest` 内部来不及执行 `taskkill /F /T /PID` 清理孙进程的竞态风险。
+  - Trace 定位（`runs/fault_injection/fault-01-tool-timeout.jsonl`）：
+    - `[step=1] tool_result`: `name="slow_external_check"`, `error_type="timeout"`, `duration_ms=803`（由 `ToolRegistry` 统一兜底中止并回传模型）；
+    - `[step=2] tool_result`: `name="run_pytest"`, `error_type="timeout"`, `duration_ms=1296`, `content` 含 `killed_process_tree=True`。
+- **根因**：仅依赖各工具自律写超时，一旦接入新工具或第三方扩展极易遗漏；同时外层超时与内层子进程强杀如果秒数重叠会产生取消竞态。
+- **改进后的做法与取舍（修复）**：
+  - 在 `ToolRegistry.execute()` 增加统一的 `timeout_sec` 兜底（捕获 `asyncio.TimeoutError` 封装为 `error_type="timeout"` 回传模型自愈）；
+  - 在 `AgentLoop` 的 `_resolve_outer_tool_timeout()` 中为 `run_pytest` 外层预留 `+5.0s` 余量，确保内层子进程超时与 Windows 进程树强杀永远先触发，外层只做最后保险丝。
+
+### [2026-12-08] 故障注入 2（tools/registry + context）：270KB 大输出在上下文已截断，但 JSONL Trace 日志发生隐形膨胀
+- **故障标签**：`CONTEXT_LOSS` / `INFRA`
+- **最初简单做法**：`ContextManager.format_tool_output()` 在消息入队前把超长工具输出按 40% 头 + 60% 尾截断到 8KB，但 `ToolRegistry.execute()` 写 Trace 时直接 `payload=result.model_dump()`，把未截断的原始 `result.content` 整块写入了 JSONL 文件。
+- **故意造坑 / 实测暴露的问题（现象 + Trace 定位）**：
+  - 现象：在 `scripts/fault_injection.py::scenario_2_huge_output_200kb` 注入 **270,086 字符（~270KB）** 带尾部 `AssertionError` 的失败日志。虽然发给 LLM 的上下文稳稳压在 2,000 字符内，但初版单条 `tool_result` 直接把 270KB 垃圾日志塞进 `.jsonl` 文件——长任务跑 10 步就能撑出 2~3MB 日志，后续接 `FastAPI + SSE` 推流时会拖慢序列化与前端渲染。
+  - Trace 定位（`runs/fault_injection/fault-02-huge-output-200kb.jsonl`）：
+    - `tool_result` 落盘 `trace_truncated=true`, `original_chars=270086`，整份 Trace 文件体积从 ~270KB 压降至 **4,465 字节（-98.3%）**；
+    - `context_truncated` 落盘 `original_chars=270086`, `final_chars=2000`，且第 2 步发给 LLM 的消息完整保留了头部标记与尾部 `CRITICAL_TAIL_CLUE` 断言。
+- **根因**：只对“发给模型的上下文”做了截断，遗漏了“可观测性存储/传输链路（Trace）”的容量护栏。
+- **改进后的做法与取舍（修复）**：
+  - 在 `ToolRegistry.execute()` 增加 `max_trace_content_chars`（默认 4,000 字符），超限时用 `_clip_trace_preview()` 保留头尾预览并记录 `original_chars` 与 `trace_truncated=True`，而返回给 `AgentLoop` 的 `result.content` 仍由 `ContextManager` 按上下文预算独立裁切，两层解耦互不干扰。
+
+### [2026-12-08] 故障注入 3（memory/store）：跨主题高相似但正反冲突的 Memory 漏检与“盲注投毒”
+- **故障标签**：`CONTEXT_LOSS` / `PLANNING_ERROR`
+- **最初简单做法**：模块 1 初版 `LightweightMemoryManager._detect_conflicts()` 只对**完全相同 `topic`** 下的经验做冲突分组，且命中冲突后默认仍将两条矛盾经验都注入上下文（仅加文字提醒）。
+- **故意造坑 / 实测暴露的问题（现象 + Trace 定位）**：
+  - 现象：在 `scripts/fault_injection.py::scenario_3_conflicting_memory` 中构造两条对任务 `修复 limiter.py 限流器时间窗口边界 Bug` 都有极高词项相似度的经验：`M_SEC`（`topic="rate_limiter"`，“必须按秒计算”）与 `M_MS`（`topic="rate_window"`，“不要用秒，按毫秒计算”，来自旧网关仓库），另附 1 条无冲突边界经验 `M_CLEAN`。因为两条矛盾经验的 `topic` 名字略有不同，初版冲突检测直接漏检，将“用秒”和“用毫秒”一并静默注入上下文诱导模型改错。
+  - Trace 定位（`runs/fault_injection/fault-03-conflicting-memory.jsonl`）：
+    - 升级后 `memory_loaded` 准确记录 `conflict_groups=[["M_MS", "M_SEC"]]`、`suppressed_conflict_ids=["M_SEC", "M_MS"]`、`lesson_ids=["M_CLEAN"]`；
+    - `memory_warning` 明确落盘跨主题冲突告警与 `suppress` 屏蔽记录，最终发给 LLM 的提示词中不含任何矛盾旧经验，仅保留干净条目 `M_CLEAN`。
+- **根因**：把 Memory 当成普通相似度检索（高分就注入），忽略了“高相似 ≠ 同语境有效”以及跨项目/跨命名导致的语义冲突。
+- **改进后的做法与取舍（修复）**：
+  - 升级 `_detect_conflicts()` 为“同 `topic` **或** `topic+tags` 高词项重叠（≥2 公共词或 Jaccard ≥ 0.35）”配合立场 `polarity` / 正反禁令线索与连通分量归并，精准抓出跨主题冲突；
+  - 新增可配置 `ConflictPolicy`（`annotate` 打标警示 vs `suppress` 直接熔断屏蔽），在宁缺毋滥的高严谨场景下直接拦截冲突记忆（详见 `docs/interview/hooks.md` 挖坑点 5）。
+
+### [2026-12-08] 故障注入 4（tools/registry + loop）：一次挂 30 个工具引发 Schema 膨胀与选错工具风险
+- **故障标签**：`TOOL_SCHEMA_HALLUCINATION` / `CONTEXT_LOSS`
+- **最初简单做法**：`AgentLoop` 启动时调用 `self.registry.to_openai_tools()`，把注册表里的全部工具 JSON Schema 每一轮原样传给 LLM。
+- **故意造坑 / 实测暴露的问题（现象 + Trace 定位）**：
+  - 现象：在 `scripts/fault_injection.py::scenario_4_thirty_tools` 中一次性挂载 **30 个工具**（5 个核心编码工具 + 1 个强相关扩展工具 `rate_limit_inspector` + 24 个 `k8s/jira/slack/sql/billing` 等外部噪音工具）。不裁剪时单轮工具菜单就高达 **10,930 字符**，10 步长任务光工具说明书就要重复消耗 ~11 万字符输入，且大量同名近似工具显著推高模型误选工具的概率。
+  - Trace 定位（`runs/fault_injection/fault-04-many-tools-30.jsonl`）：
+    - `[step=0] tools_filtered`: `total_tools=30`, `selected_tools=10`, `filtered_out=20`, `schema_chars_before=10930`, `schema_chars_after=5340`, `schema_chars_saved=5590`（单轮立省 **51.1%** 工具 Schema 字符），同时完整保留 5 个核心工具与任务强相关的 `rate_limit_inspector`。
+- **根因**：MCP / 插件生态很容易挂入数十上百个工具，全量平铺暴露给模型既烧钱又稀释注意力。
+- **改进后的做法与取舍（修复）**：
+  - 在 `ToolRegistry` 新增 `select_openai_tools(task, max_tools=12)`：将核心基础工具标记为常驻（`always_include` / `DEFAULT_CORE_TOOLS`），其余扩展工具按任务描述做轻量词项相关性打分取 Top-K；
+  - **刻意留档的工程边界**：当前筛选在 `step=0` 基于初始 `task` 静态完成；若任务执行到中途才意外发现需要某个初始被剪掉的冷门工具，v2 后续可进一步演进为暴露一个 `search_tools` 元工具按需动态加载（Tool Search 模式）。
+
+### [2026-12-08] 故障注入 5（loop/engine）：穿插 `run_pytest` 绕过旧版只读滑窗的“反复重读同一未改文件”
+- **故障标签**：`PLANNING_ERROR`
+- **最初简单做法**：v1 的无进展滑窗检测要求“最近 6 轮**全部**是 `read_file/grep`”，一旦中间夹杂任何其他工具就会打断统计；初版加未改文件计数时，又误按“全文件读取次数”计数，可能误杀 900 行大文件的正常分页读取。
+- **故意造坑 / 实测暴露的问题（现象 + Trace 定位）**：
+  - 现象：在 `scripts/fault_injection.py::scenario_5_repeated_file_read` 中，模型按 `read_file("src/app.py") → run_pytest → read_file("src/app.py") → run_pytest → read_file("src/app.py")` 交替空转，文件始终未改一字节，但因为夹杂了 `run_pytest` 每次都重置了旧版纯只读滑窗；同时在自检时发现，如果按整文件次数拦截，正常顺序分页读 900 行文件（`1-200 / 201-400 / 401-600 / 601-800`）会被误杀。
+  - Trace 定位（`runs/fault_injection/fault-05-repeated-file-read.jsonl`）：
+    - `[step=3] redundant_read_detected`: 第 2 次重读未修改重叠区间时先落盘事件并在工具输出末尾附温和提醒（`自上次读取后未被修改`）；
+    - `[step=5] guardrail_triggered`: 屡教不改第 3 次重读未改重叠区间，直接触发 `StopReason.LOOP_DETECTED` 熔断（比跑满 `max_steps=12` 少浪费 58% 步数）。
+- **根因**：仅盯“连续纯只读窗口”容易被穿插的只读/测试动作打断，而粗暴按“文件总读次数”又会误杀合法的分页顺序读取。
+- **改进后的做法与取舍（修复）**：
+  - 在 `AgentLoop` 维护 `read_ranges_since_edit`（每个文件自上次成功 `edit_file` 以来已读过的行区间列表）：
+    1. 只要 `edit_file` 成功修改该文件，立刻清空该文件的已读记录（改完重读零误杀）；
+    2. 只要新读的行区间与已读区间**不重叠**（如大文件顺序分页 `1-200 → 201-400 → 401-600 → 601-800`），不计入重读（零误杀，见回归单测 `test_paginated_reading_large_file_not_misclassified_as_redundant_read`）；
+    3. 一旦在未修改状态下反复重读**重叠行区间**，第 2 次先提醒自愈、第 3 次（`max_redundant_reads=3`）果断熔断。

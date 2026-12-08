@@ -2,6 +2,7 @@
 
 from agent_harness.memory.store import (
     DEFAULT_RULE_FILENAMES,
+    ConflictPolicy,
     FailureLesson,
     FailureMemoryStore,
     LightweightMemoryManager,
@@ -14,6 +15,7 @@ from agent_harness.memory.store import (
 
 __all__ = [
     "DEFAULT_RULE_FILENAMES",
+    "ConflictPolicy",
     "FailureLesson",
     "FailureMemoryStore",
     "LightweightMemoryManager",

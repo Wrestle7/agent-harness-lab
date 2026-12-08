@@ -98,5 +98,24 @@
 
 ---
 
-## 后续待补充挖坑点（v2 阶段）
-- **挖坑点 5（v2 完成轻量 Memory 后再写）**：相似度高的 Memory 不一定该注入上下文（冲突 Memory 故障注入）。
+## 挖坑点 5：相似度高的 Memory 不一定该注入上下文（冲突 Memory 故障注入与信任边界）
+
+- **绑定证据**：
+  - 代码：`src/agent_harness/memory/store.py`（`LightweightMemoryManager._detect_conflicts`、`ConflictPolicy.ANNOTATE / SUPPRESS`、`_render_memory_context` 三层优先级隔离包装）
+  - 故障注入脚本与实测 Trace：`scripts/fault_injection.py::scenario_3_conflicting_memory` → `runs/fault_injection/fault-03-conflicting-memory.jsonl`（跨主题冲突 `[['M_MS', 'M_SEC']]` 被精准检出，`suppress` 策略拦截 2 条高相似冲突经验、仅放行干净条目 `M_CLEAN`）
+  - 回归单测：`tests/test_fault_injection.py::test_all_five_fault_injection_scenarios_pass`、`tests/test_plan_and_memory.py::test_memory_detects_conflicts_and_system_guardrails_block_malicious_rules`（验证冲突检测 + `AGENTS.md` 恶意提示词注入被 `write_guard` 拦死）
+  - 对比笔记：`docs/notes/session_memory_rag.md`
+
+### 1. 常规题怎么答（如：“你的 Agent 怎么做 Memory？Memory 和 RAG 有什么区别？”）
+我把 Memory 和 Session、RAG 做了严格分层：Session 管单次任务的消息流和当前 `PlanState` 白板；Memory 管跨任务可复用的项目规则（仓库根目录 `AGENTS.md`）与结构化历史失败经验（JSONL），按字数预算裁剪、过滤已废弃（`deprecated`）条目后再注入；而中小代码仓库的实时代码查询优先靠 Agent 用 `grep` / `read_file` 工具直接查源码，不上重型向量库。
+
+### 2. 顺带抛的一句引子
+> “不过做完轻量 Memory 和故障注入后，我最大的体会是：**Memory 检索不能照搬普通 RAG 那套‘相似度高就全塞进 Top-K’——相似度极高的历史经验，反而可能是最容易把 Agent 带偏的毒记忆**，我们在冲突 Memory 故障注入里就专门验证了这点。”
+
+### 3. 面试官连追 3 层时的对应答法
+- **第 1 层追问：“为什么相似度高的 Memory 反而不能直接注入？你项目里具体测出了什么问题？”**
+  - 答：因为 RAG 查的是客观事实文档，而 Memory 是直接影响模型决策的“经验指令”，存在**跨项目错配、规则过期和互相矛盾**三类高危隐患。在我们的 `fault-03-conflicting-memory` 故障注入里，给“修复 `limiter.py` 时间窗口 Bug”注入了两条词项相似度都很高的历史经验：`M_SEC`（当前仓库，“窗口必须按秒计算”）和 `M_MS`（旧网关仓库，“不要用秒，按毫秒计算”），而且故意把它们归在不同 `topic`（`rate_limiter` vs `rate_window`）下。结果初版只按相同 `topic` 判冲突直接漏检，把两条矛盾指令当正常经验一起喂给了模型。
+- **第 2 层追问：“那你在工程上怎么改造和防住这类冲突记忆与脏规则的？”**
+  - 答：我做了三道防线：① **升级跨主题冲突检测**：`_detect_conflicts()` 不再只看同名 `topic`，而是把“同名 `topic` 或 `topic+tags` 高词项重叠（≥2 公共词或 Jaccard ≥ 0.35）”都纳入同一冲突域，结合显式 `polarity` 立场标签与正反禁令线索（`不要/禁止/must not`）归并冲突组；② **支持 `annotate` vs `suppress` 双策略**：常规模式打上 `[⚠️ 冲突经验：切勿盲信，以当前源码为准]` 警示，高严谨模式直接切 `ConflictPolicy.SUPPRESS` 屏蔽整组冲突条目（宁可不注、绝不投毒），Trace 里实测 `M_SEC`/`M_MS` 被拦下，只放行干净的边界经验 `M_CLEAN`；③ **三层信任隔离**：Memory 绝不拼进静态 `system_prompt`（既保 Prefix Cache 又守权限边界），而是包在 User 消息的 `<project_rules>` / `<historical_failure_lessons>` 不可信数据块里，明确铁律 `系统安全红线 > 项目规则 > 历史经验`，就算 `AGENTS.md` 里混进诱导改 `tests/` 的提示词注入，也会被底层 `write_guard` + SHA-256 验收硬拦死。
+- **第 3 层追问：“你们现在靠规则和词项匹配抓冲突，如果两条经验完全换了同义词、没有立场标签，怎么在生产上进一步解决记忆治理？”**
+  - 答：诚实说，纯词项+正反线索确实拦不住“零共享关键词、无标签的纯语义隐性冲突”。生产级 Memory 治理通常要把防线前移到**写入准入层（Write-Time Consolidation）**——而不是等读取时硬猜：每次准备写入新经验前，先检索库里最相近的旧条目，做一次离线/异步的“合并、覆盖或标 `deprecated`”（类似 Mem0 / Letta 的 Memory Update 流程），同时给每条记忆绑定 `repo_scope`、生效版本（commit hash）和 TTL 衰减；只有写入端干净、有生命周期管理，读取端才不会越攒越毒。
