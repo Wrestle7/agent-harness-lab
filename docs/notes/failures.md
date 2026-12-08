@@ -250,3 +250,14 @@
   - `SandboxWorkspace` 通过 `DEFAULT_IGNORE_NAMES` 物理排除 `hidden_tests/`，评测器二阶段先做公开 SHA-256 + `pytest`，通过后再注入 `hidden_tests/` 终审；
   - `engine.py` 将未改文件重读判定收紧为“行区间重叠占比 ≥ 50%”，既保留防死循环能力又放行正常翻页衔接；
   - `runner.py` 以 `asyncio.Semaphore(concurrency)` + `asyncio.Lock` + `abort_event` 实现可控并发与 0-token 基础设施早停熔断。
+
+### [2026-12-08] server/app + sandbox/process：FastAPI SSE 客户端断连触发 Starlette/anyio 二次取消导致并发槽位泄漏与子进程残留
+- **故障标签**：`INFRA`
+- **最初简单做法**：`StreamingResponse` 的 `finally:` 块先 `await asyncio.gather(agent_task)`，再 `async with slot_lock: active_tasks.pop(run_id)`；同时 `run_subprocess_in_sandbox()` 只捕获了 `asyncio.TimeoutError`，未捕获 `asyncio.CancelledError`。
+- **故意造坑 / 实测暴露的问题（现象 + Trace 定位）**：
+  - 现象：在 `tests/test_server_sse.py` 中起真实 Uvicorn TCP 服务，模拟客户端收到 `run_started` 后直接断开 TCP 连接。结果后台 LLM 确实被取消且沙盒也删了，但 `GET /health` 竟始终返回 **`active_runs == 1`**（并发槽位永久泄漏！连续断连 4 次后整台服务将永久返 429 拒绝服务）；同时如果在 `run_pytest` 执行期间取消协程，Windows 孙进程未被强杀会锁死临时目录句柄。
+  - 根因：① Starlette `StreamingResponse` 检测到客户端断连时通过 `anyio.CancelScope` 取消生成器，在 `finally:` 块内任何未屏蔽的 `await`（如 `await asyncio.gather`）都会再次立即抛出 `CancelledError`，直接跳过后面的 `active_tasks.pop(run_id)`；② `run_subprocess_in_sandbox` 漏处理 `CancelledError`，导致子进程未被 `kill_process_tree`。
+- **改进后的做法与取舍（修复）**：
+  - 在 `server/app.py` 中将 `active_tasks.pop(run_id, None)` 改为无 `await` 的同步释放，并双保险写入 `_run_agent_job()` 与 `_sse_generator()` 两层 `finally:`，同时用 `asyncio.shield` 保护断连后的 SQLite `status="cancelled"` 收尾落盘；
+  - 在 `sandbox/process.py` 增加 `except asyncio.CancelledError:` 分支立即强杀整棵子进程树并关闭输出读取协程，在 `loop/engine.py` 补写 `run_cancelled` Trace 事件；
+  - 回归单测 `test_client_disconnect_cancels_agent_cleans_sandbox_and_marks_sqlite_cancelled` 与 `test_cancelled_subprocess_kills_grandchild_and_unlocks_sandbox` 实测在真实 Uvicorn TCP 断连后 **<100ms** 完成全链路回收（槽位归零、沙盒删除、孙进程退出、SQLite 标 `cancelled`、Trace 落 `run_cancelled`）。

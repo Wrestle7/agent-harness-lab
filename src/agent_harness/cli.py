@@ -249,6 +249,29 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Skip interactive API selection/confirmation",
     )
+
+    serve_parser = subparsers.add_parser(
+        "serve", help="Start FastAPI + SSE service for streaming Agent runs"
+    )
+    serve_parser.add_argument("--host", default="127.0.0.1", help="Bind host (default: 127.0.0.1)")
+    serve_parser.add_argument("--port", type=int, default=8000, help="Bind port (default: 8000)")
+    serve_parser.add_argument(
+        "--allowed-root",
+        action="append",
+        default=None,
+        help="Allowed repository root directory (repeatable; default: benchmarks)",
+    )
+    serve_parser.add_argument(
+        "--db-path",
+        default="runs/server_runs.db",
+        help="SQLite database path for run history (default: runs/server_runs.db)",
+    )
+    serve_parser.add_argument(
+        "--max-concurrency",
+        type=int,
+        default=4,
+        help="Maximum concurrent Agent runs (default: 4)",
+    )
     return parser
 
 
@@ -573,6 +596,25 @@ def main(argv: list[str] | None = None) -> int:
         )
         print("\n" + render_markdown_report(report))
         print(f"报告已落盘至: {report.output_dir}")
+        return 0
+
+    if args.command == "serve":
+        import uvicorn
+        from agent_harness.server import create_app
+
+        config = AgentConfig.from_env(env_file=args.env_file, provider=args.provider)
+        allowed_roots = args.allowed_root or ["benchmarks"]
+        app = create_app(
+            base_config=config,
+            allowed_repo_roots=allowed_roots,
+            db_path=args.db_path,
+            max_concurrent_runs=max(1, args.max_concurrency),
+        )
+        print(
+            f"Starting agent-harness-lab FastAPI + SSE server on http://{args.host}:{args.port} "
+            f"(allowed_roots={allowed_roots}, max_concurrency={max(1, args.max_concurrency)})"
+        )
+        uvicorn.run(app, host=args.host, port=args.port)
         return 0
 
     parser.print_help()

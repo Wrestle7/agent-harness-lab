@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import posixpath
 from datetime import datetime, timezone
@@ -193,7 +194,7 @@ class AgentLoop:
         self.system_prompt = system_prompt
 
     async def run(self, task: str, *, run_id: str | None = None) -> RunSummary:
-        """执行单次任务直到进入显式终态 StopReason，并完整落盘 JSONL Trace。"""
+        """执行单次任务直到进入显式终态 StopReason，并完整落盘 JSONL Trace（支持外部取消落盘）。"""
         effective_run_id = run_id or (
             f"run-{datetime.now(timezone.utc):%Y%m%d-%H%M%S}-{uuid4().hex[:6]}"
         )
@@ -203,6 +204,29 @@ class AgentLoop:
             on_event=self.on_event,
         )
         budget = BudgetState()
+        try:
+            return await self._run_impl(
+                task=task,
+                effective_run_id=effective_run_id,
+                trace=trace,
+                budget=budget,
+            )
+        except asyncio.CancelledError:
+            trace.write_event(
+                step=budget.steps_used,
+                event_type="run_cancelled",
+                payload={"reason": "cancelled", "budget": budget.model_dump()},
+            )
+            raise
+
+    async def _run_impl(
+        self,
+        *,
+        task: str,
+        effective_run_id: str,
+        trace: JsonlTraceWriter,
+        budget: BudgetState,
+    ) -> RunSummary:
         openai_tools, tool_filter_stats = self.registry.select_openai_tools(
             task,
             max_tools=self.config.max_tools_per_turn,

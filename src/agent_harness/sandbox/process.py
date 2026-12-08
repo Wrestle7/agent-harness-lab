@@ -133,6 +133,22 @@ async def run_subprocess_in_sandbox(
     try:
         await asyncio.wait_for(proc.wait(), timeout=timeout_sec)
         await asyncio.gather(stdout_task, stderr_task)
+    except asyncio.CancelledError:
+        # 客户端断连或外层任务取消时，必须立即强杀整棵子进程树并释放管道，
+        # 否则 Windows 上残留的孙进程会锁死沙盒临时目录句柄导致目录无法删除。
+        kill_process_tree(proc.pid)
+        try:
+            proc.kill()
+        except ProcessLookupError:
+            pass
+        stdout_task.cancel()
+        stderr_task.cancel()
+        try:
+            await asyncio.wait_for(proc.wait(), timeout=3.0)
+        except (asyncio.TimeoutError, Exception):  # noqa: BLE001
+            pass
+        await asyncio.gather(stdout_task, stderr_task, return_exceptions=True)
+        raise
     except asyncio.TimeoutError:
         timed_out = True
         killed_tree = kill_process_tree(proc.pid)
