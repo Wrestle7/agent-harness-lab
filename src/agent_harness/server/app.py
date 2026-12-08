@@ -14,7 +14,7 @@ import asyncio
 import json
 import time
 from collections.abc import AsyncIterator, Callable, Sequence
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -43,7 +43,7 @@ from agent_harness.sandbox import (
 )
 from agent_harness.schemas import StopReason, TraceEvent
 from agent_harness.server.storage import RunRecord, SQLiteRunStore, utc_now_iso
-from agent_harness.tools import AutoApprovePolicy, create_builtin_registry
+from agent_harness.tools import AutoApprovePolicy, StdioMCPClient, create_builtin_registry
 
 
 LLMFactory = Callable[[AgentConfig], LLMClient]
@@ -64,6 +64,7 @@ class RunStreamRequest(BaseModel):
     enable_masking: bool | None = Field(default=None, description="是否开启旧输出折叠")
     enable_plan: bool | None = Field(default=None, description="是否启用 update_plan 工具")
     enable_memory: bool | None = Field(default=None, description="是否加载轻量 Memory")
+    use_mcp: bool = Field(default=False, description="是否通过 stdio MCP Server 提供只读工具")
 
 
 def _format_sse(event: str, data: dict[str, Any]) -> str:
@@ -329,17 +330,23 @@ def create_app(
 
                     llm = llm_factory(cfg) if llm_factory is not None else OpenAICompatibleLLMClient(cfg)
                     try:
-                        loop = AgentLoop(
-                            config=cfg,
-                            llm=llm,
-                            registry=registry,
-                            permission_policy=policy,
-                            verifier=verifier,
-                            plan_state=plan_state,
-                            memory_bundle=memory_bundle,
-                            on_event=_on_trace_event,
-                        )
-                        summary = await loop.run(task=req.task, run_id=run_id)
+                        async with AsyncExitStack() as stack:
+                            if req.use_mcp:
+                                client = await stack.enter_async_context(
+                                    StdioMCPClient.for_readonly_sandbox(sandbox.root, call_timeout_sec=cfg.tool_timeout_sec)
+                                )
+                                await client.register_into(registry, replace=True)
+                            loop = AgentLoop(
+                                config=cfg,
+                                llm=llm,
+                                registry=registry,
+                                permission_policy=policy,
+                                verifier=verifier,
+                                plan_state=plan_state,
+                                memory_bundle=memory_bundle,
+                                on_event=_on_trace_event,
+                            )
+                            summary = await loop.run(task=req.task, run_id=run_id)
                     finally:
                         aclose = getattr(llm, "aclose", None)
                         if callable(aclose):

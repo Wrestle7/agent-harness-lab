@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 import httpx
+import pytest
 import uvicorn
 
 from agent_harness.config import AgentConfig
@@ -89,7 +90,8 @@ def _is_pid_alive(pid: int) -> bool:
         return False
 
 
-def test_sse_stream_end_to_end_and_sqlite_persistence(tmp_path: Path) -> None:
+@pytest.mark.parametrize("use_mcp", [False, True], ids=["builtin", "stdio-mcp"])
+def test_sse_stream_end_to_end_and_sqlite_persistence(tmp_path: Path, use_mcp: bool) -> None:
     """端到端跑通 POST /api/v1/runs/stream SSE 推流、沙盒自动清理与 SQLite 历史查询。"""
     allowed = tmp_path / "allowed"
     repo = _make_mini_repo(allowed)
@@ -105,8 +107,11 @@ def test_sse_stream_end_to_end_and_sqlite_persistence(tmp_path: Path) -> None:
         async def chat(self, messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> LLMResponse:
             self.step += 1
             if self.step == 1:
+                read_schema = next(tool["function"] for tool in tools if tool["function"]["name"] == "read_file")
+                assert ("通过 MCP" in read_schema["description"]) == use_mcp
                 return LLMResponse(
                     tool_calls=[
+                        ToolCall(id="r1", name="read_file", arguments_raw='{"path":"src/calc.py"}'),
                         ToolCall(
                             id="e1",
                             name="edit_file",
@@ -142,7 +147,7 @@ def test_sse_stream_end_to_end_and_sqlite_persistence(tmp_path: Path) -> None:
         async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
             resp = await client.post(
                 "/api/v1/runs/stream",
-                json={"repo_path": str(repo), "task": "修复 calc.py Bug"},
+                json={"repo_path": str(repo), "task": "修复 calc.py Bug", "use_mcp": use_mcp},
             )
             assert resp.status_code == 200
             assert "text/event-stream" in resp.headers["content-type"]
@@ -153,6 +158,9 @@ def test_sse_stream_end_to_end_and_sqlite_persistence(tmp_path: Path) -> None:
             assert ev_names[0] == "stream_opened"
             assert "run_started" in ev_names
             assert "tool_result" in ev_names
+            read_result = next(data["payload"] for name, data in events
+                               if name == "tool_result" and data["payload"]["tool_call_id"] == "r1")
+            assert read_result["ok"] and "return a - b" in read_result["content"]
             assert "verifier_check" in ev_names
             assert ev_names[-1] == "run_summary"
 

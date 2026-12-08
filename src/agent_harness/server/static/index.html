@@ -7,210 +7,245 @@
   <title>运行控制台 · agent-harness-lab</title>
   <style>
     :root {
-      --bg: #101115; --panel: #15171c; --card: #1b1e24; --input: #111318;
-      --line: #30343e; --text: #eceef2; --muted: #a6adbb;
-      --blue: #9bbcff; --green: #80d9ad; --red: #ff9a9e; --amber: #efc179;
+      color-scheme: dark;
+      --bg: #101114; --side: #15161a; --panel: #191b21; --hover: #22242b;
+      --line: #2b2e36; --text: #eaecf0; --muted: #a1a8b5;
+      --blue: #a8c1ff; --green: #87d7a8; --red: #ff9c9c; --amber: #eac185;
       --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
       font: 14px/1.5 system-ui, "Microsoft YaHei UI", sans-serif;
     }
     *, *::before, *::after { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--text); }
-    h1, h2, h3, p { margin: 0; }
-    h2, h3 { font-size: 1rem; font-weight: 650; }
+    body, h1, h2, h3, p, pre, dl { margin: 0; }
+    body { color: var(--text); background: var(--bg); }
     [hidden] { display: none !important; }
-    button, input, select, textarea { font: inherit; color: inherit; }
-    button, select, summary, input[type="checkbox"] { cursor: pointer; }
-    button, input:not([type="checkbox"]), select, textarea {
-      border: 1px solid var(--line); border-radius: 6px; background: var(--input);
-    }
-    button { padding: .42rem .72rem; background: var(--card); }
-    button:hover:enabled { border-color: var(--blue); }
-    button:disabled { opacity: .48; cursor: default; }
+    button, input, select, textarea { color: inherit; font: inherit; }
+    button, summary, select, input[type="checkbox"] { cursor: pointer; }
+    button { padding: .35rem .62rem; background: transparent; border: 1px solid transparent; border-radius: 6px; }
+    button:hover:enabled, .menu-item:focus-visible { background: var(--hover); }
+    button:disabled { opacity: .5; cursor: default; }
     :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-    input[type="checkbox"] { accent-color: var(--blue); margin: 0; }
-    input:not([type="checkbox"]), select, textarea { width: 100%; padding: .5rem .6rem; }
-    textarea { min-height: 90px; resize: vertical; }
-    label { display: grid; gap: .3rem; }
-    pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-    pre, code, .mono, output, time { font-family: var(--mono); }
-    code, .break { overflow-wrap: anywhere; }
-    .muted { color: var(--muted); } .good { color: var(--green); }
-    .bad { color: var(--red); } .warn { color: var(--amber); } .info { color: var(--blue); }
-    .badge { display: inline-flex; align-items: center; border: 1px solid var(--line);
-      border-radius: 4px; padding: .04rem .4rem; font: .79rem/1.55 var(--mono); }
-    .row { display: flex; align-items: center; gap: .6rem; min-width: 0; }
-    .between { justify-content: space-between; } .wrap { flex-wrap: wrap; }
-    .stack { display: grid; align-content: start; gap: .75rem; min-width: 0; }
-    .dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: currentColor; }
-    .pulse { animation: pulse 1.6s ease-out infinite; }
-    @keyframes pulse { 0% { box-shadow: 0 0 0 0 #efc17988; } 90%, 100% { box-shadow: 0 0 0 7px transparent; } }
+    code, pre, .mono, output, time { font-family: var(--mono); }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+    h2, h3 { font-size: .95rem; font-weight: 650; }
+    .break { overflow-wrap: anywhere; }
+    .clip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    .muted { color: var(--muted); } .good { color: var(--green); } .bad, .error { color: var(--red); }
+    .warn { color: var(--amber); } .info { color: var(--blue); }
+    .row { display: flex; align-items: center; min-width: 0; gap: .55rem; }
+    .wrap { flex-wrap: wrap; } .between { justify-content: space-between; }
+    .stack { display: grid; align-content: start; min-width: 0; gap: .55rem; }
+    .badge, .chip {
+      display: inline-flex; align-items: center; min-width: 0; gap: .35rem;
+      padding: .12rem .45rem; border: 1px solid var(--line); border-radius: 5px;
+      font-size: .79rem; line-height: 1.55; white-space: nowrap; flex-shrink: 0;
+    }
+    .dot { background: currentColor; border-radius: 50%; width: 7px; height: 7px; flex: 0 0 7px; }
+    .pulse { animation: pulse 1.65s ease-out infinite; }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 #eac18588; } 100% { box-shadow: 0 0 0 7px transparent; } }
     @media (prefers-reduced-motion: reduce) { .pulse { animation: none; } }
-    .top {
-      grid-area: top; display: flex; align-items: center; justify-content: space-between;
-      gap: .75rem; flex-wrap: wrap; padding: .85rem 1.1rem; border-bottom: 1px solid var(--line);
-      background: var(--panel);
+    .layout { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+    .statusbar {
+      padding: .55rem clamp(.75rem, 2.2vw, 1.55rem); border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .4rem 1rem;
+      background: var(--side); position: relative; z-index: 3;
     }
-    .top h1 { font-size: 1rem; font-weight: 650; }
-    .mark { color: var(--blue); font: 1rem var(--mono); }
-    .layout {
-      min-height: 100dvh; height: 100dvh; display: grid;
-      grid-template: "top top top" auto "left main right" minmax(0, 1fr)
-        / minmax(255px, 295px) minmax(0, 1fr) minmax(250px, 295px);
+    .statusbar h1 { font: 600 .87rem var(--mono); }
+    .sidebar-toggle { border-color: var(--line); padding: .19rem .48rem; }
+    .status-items, .stats { gap: .32rem .8rem; font-size: .78rem; }
+    .stats { color: var(--muted); }
+    .stats output { color: var(--text); }
+    .workspace { display: grid; grid-template-columns: auto minmax(0, 1fr); min-height: 0; position: relative; }
+    .sidebar {
+      width: min(256px, 85vw); min-height: 0; overflow: auto; background: var(--side);
+      border-right: 1px solid var(--line); padding: .85rem .7rem;
     }
-    .left { grid-area: left; border-right: 1px solid var(--line); }
-    .right { grid-area: right; border-left: 1px solid var(--line); }
-    .side { overflow: auto; min-width: 0; background: var(--panel); }
-    .section { padding: 1rem; border-bottom: 1px solid var(--line); }
-    .mobile-nav { display: none; }
-    .check { display: inline-flex; align-items: center; font-size: .86rem; }
-    .config-options { display: grid; grid-template-columns: minmax(0, 1fr) 78px; gap: .6rem; }
-    .choice-meta { font-size: .84rem; }
-    .history-item { text-align: left; width: 100%; display: grid; gap: .3rem; }
-    .history-item[aria-current="true"] { border-color: var(--blue); }
-    .history-item code { font-size: .77rem; }
-    .clip { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-    .main { grid-area: main; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
-    .controls { padding: .8rem 1rem; border-bottom: 1px solid var(--line); background: var(--panel); }
-    .primary { color: #101728; background: #a6c2ff; border-color: #a6c2ff; font-weight: 650; }
-    .stop { color: var(--red); }
-    .feed { overflow: auto; flex: 1; min-height: 0; padding: 1rem; }
-    .feed-header { margin-bottom: .7rem; }
-    .empty { padding: 1.1rem; border: 1px dashed var(--line); border-radius: 8px; color: var(--muted); }
-    .card, .strip { background: var(--card); border: 1px solid var(--line); border-radius: 7px; }
-    .card:not(details), .strip { padding: .7rem .8rem; }
-    .strip { border-left: 2px solid currentColor; font-size: .87rem; }
-    details.card > summary { padding: .65rem .75rem; min-width: 0; }
-    details.card > summary::marker { color: var(--muted); }
-    .summary-row { display: inline-flex; vertical-align: middle; width: calc(100% - 1.4rem); }
-    .tool-preview { flex: 1; min-width: 0; font-size: .82rem; }
-    .summary-row > :last-child { flex-shrink: 0; }
-    .card-body { padding: .75rem; border-top: 1px solid var(--line); }
-    .block { padding: .55rem .6rem; background: var(--input); border: 1px solid var(--line); border-radius: 5px; }
+    .sidebar > section { padding: 0 .3rem; }
+    .history-item { text-align: left; width: 100%; display: grid; gap: .23rem; min-width: 0; }
+    .history-item[aria-current="true"] { background: var(--panel); border-color: var(--line); }
+    .history-item code { font-size: .73rem; }
+    .new { margin-bottom: .9rem; text-align: left; border-color: var(--line); }
+    .main { grid-column: 2; min-width: 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+    .feed { overflow: auto; min-height: 0; padding: 0 1rem; }
+    .column { width: 100%; max-width: 920px; margin-inline: auto; }
+    .feed .column { padding: clamp(.85rem, 3vh, 1.8rem) 0 .8rem; }
+    .feed-header { margin-bottom: .85rem; }
+    .feed-header h2 { font-weight: 600; }
+    .check { display: inline-flex; align-items: center; gap: .38rem; font-size: .85rem; }
+    input[type="checkbox"] { margin: 0; accent-color: var(--blue); }
+    .empty { color: var(--muted); padding: 1.6rem .1rem; }
+    .card, .strip { border-radius: 6px; }
+    .card:not(details) { padding: .65rem .72rem; background: var(--side); border: 1px solid var(--line); }
+    .card.user-message { justify-self: end; width: min(100%, 75ch); background: var(--panel); }
+    .user-message h3 { color: var(--blue); }
+    .strip { padding: .26rem 0 .26rem .55rem; border-left: 1px solid currentColor; font-size: .82rem; }
+    .tool-card { border: 1px solid transparent; min-width: 0; }
+    .tool-card[open] { border-color: var(--line); background: var(--side); }
+    .tool-card > summary { padding: .32rem .5rem; list-style: none; border-radius: 5px; }
+    .tool-card > summary:hover { background: var(--hover); }
+    .tool-card > summary::-webkit-details-marker { display: none; }
+    .summary-row > :not(.tool-preview) { flex-shrink: 0; }
+    .tool-preview { color: var(--blue); }
+    .card-body { padding: .65rem; border-top: 1px solid var(--line); }
+    .block { padding: .5rem .6rem; background: var(--bg); border: 1px solid var(--line); border-radius: 5px; max-height: 24rem; overflow: auto; }
+    .diff-line { display: block; padding: 0 .2rem; }
+    .diff-line.good { background: #193026; } .diff-line.bad { background: #392327; }
     .verified.good { border-color: #46745c; } .verified.bad { border-color: #8c5257; }
-    .answer { border-left: 2px solid var(--green); }
-    .plan { list-style: none; margin: 0; padding: 0; }
-    .plan li { display: flex; gap: .55rem; align-items: baseline; padding: .38rem .45rem; border-radius: 4px; }
-    .plan li.warn { background: #2e261a; } .plan .done { text-decoration: line-through; }
-    .metrics { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .55rem; }
-    .metrics dt { color: var(--muted); } .metrics dd { margin: 0; text-align: right; min-width: 0; }
-    progress { display: block; width: 100%; height: 7px; accent-color: var(--blue); }
-    .raw { max-height: 22rem; overflow: auto; font-size: .75rem; margin-top: .6rem; }
-    .historical { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
-    .error { color: var(--red); overflow-wrap: anywhere; }
-    @media (max-width: 1010px) {
-      .layout { height: auto; grid-template: "top top" auto "left main" auto "right right" auto / 250px minmax(0, 1fr); }
-      .right { border: 0; border-top: 1px solid var(--line); }
-      .main { height: calc(100dvh - 55px); min-height: 460px; }
+    .answer { border-left: 2px solid var(--green) !important; }
+    .raw-drawer { margin-top: 1.1rem; color: var(--muted); font-size: .78rem; }
+    .raw { max-height: 16rem; margin-top: .45rem; }
+    .metrics { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: .4rem; }
+    .metrics dt { color: var(--muted); } .metrics dd { margin: 0; text-align: right; }
+    .composer {
+      padding: 0 1rem .75rem; min-width: 0;
+      background: linear-gradient(0deg, var(--bg) 86%, transparent);
     }
-    @media (max-width: 700px) {
-      .layout { display: flex; flex-direction: column; }
-      .mobile-nav { display: flex; }
-      .side { display: none; border: 0; }
-      .side.expanded { display: block; }
-      .main { height: max(460px, calc(100dvh - 98px)); }
-      .summary-row { flex-wrap: wrap; }
-      .tool-preview { flex-basis: 100%; order: 1; }
+    .composer .column { position: relative; }
+    .composer-box { background: var(--panel); border: 1px solid #383d47; border-radius: 11px; padding: .6rem; }
+    .composer-box:focus-within { border-color: #687ca5; }
+    .composer textarea {
+      width: 100%; background: transparent; border: none; padding: .38rem .45rem;
+      field-sizing: content; min-height: 3rem; max-height: min(22vh, 11rem); resize: none; outline: none;
+    }
+    .composer-actions { padding: .15rem .12rem 0; }
+    .chips { gap: .3rem; }
+    .chip { max-width: 100%; color: var(--muted); }
+    .short-repo { max-width: min(28vw, 220px); }
+    .primary { background: var(--blue); color: #151b2a; font-weight: 650; }
+    .primary:hover:enabled { background: #c0d2ff; }
+    .hint { font-size: .75rem; padding: .25rem .2rem 0; }
+    .popover {
+      position: absolute; bottom: 100%; left: 0; width: min(100%, 470px); z-index: 2;
+      background: var(--panel); border: 1px solid #3a3e49; border-radius: 8px; padding: .55rem;
+      margin-bottom: .45rem; box-shadow: 0 .9rem 2.25rem #0008;
+    }
+    .menu-list { max-height: min(34vh, 310px); overflow: auto; gap: .12rem; }
+    .menu-item { width: 100%; text-align: left; }
+    .menu-item.active { background: var(--hover); border-color: var(--line); }
+    .popover label:not(.check) { display: grid; gap: .25rem; }
+    .popover input:not([type="checkbox"]) {
+      background: var(--bg); border: 1px solid var(--line); padding: .38rem .5rem; border-radius: 5px; width: 100%;
+    }
+    #steps { width: 6rem; }
+    .todo { margin-bottom: .32rem; padding: .35rem .58rem; background: var(--side); border: 1px solid var(--line); border-radius: 7px; }
+    .todo-list { max-height: min(16vh, 8rem); overflow: auto; }
+    .plan { list-style: none; margin: .3rem 0 0; padding: 0; }
+    .plan li { display: flex; align-items: baseline; gap: .5rem; padding: .14rem .1rem; }
+    .plan .done { text-decoration: line-through; }
+    @media (max-width: 735px) {
+      .sidebar { position: absolute; z-index: 2; inset: 0 auto 0 0; box-shadow: 1rem 0 2rem #0007; }
+      .workspace { grid-template-columns: minmax(0, 1fr); }
+      .main { grid-column: 1; }
+      .statusbar h1, .elapsed-label { display: none; }
+      .status-items, .stats { font-size: .73rem; gap: .2rem .55rem; }
+      .composer-actions { align-items: flex-end; }
     }
   </style>
 </head>
 <body>
   <div class="layout">
-    <header class="top">
-      <div class="row"><span class="mark" aria-hidden="true">&gt;_</span><h1>运行控制台</h1><code class="muted">agent-harness-lab</code></div>
-      <nav class="row mobile-nav" aria-label="侧栏">
-        <button type="button" data-panel="left-panel" aria-controls="left-panel" aria-expanded="false">配置与历史</button>
-        <button type="button" data-panel="right-panel" aria-controls="right-panel" aria-expanded="false">运行指标</button>
-      </nav>
+    <header class="statusbar">
+      <div class="row wrap status-items">
+        <button type="button" id="sidebar-toggle" class="sidebar-toggle" aria-controls="left-panel" aria-expanded="true">会话</button>
+        <h1>agent-harness-lab</h1>
+        <span id="health" class="row muted" role="status"><span class="dot" aria-hidden="true"></span><span id="health-label">正在连接服务</span></span>
+        <output id="slots" aria-label="使用中槽位 / 总槽位">– / –</output>
+        <code id="current-model" class="info" aria-label="当前模型">—</code>
+        <span id="current-sandbox" class="badge mono" tabindex="0" aria-label="当前沙盒">local</span>
+      </div>
+      <div class="row wrap stats" aria-label="实时运行指标">
+        <span>Steps <output id="step-count">0 / –</output></span>
+        <span>Prompt / Total <output id="prompt-tokens">0</output> / <output id="total-tokens">0</output></span>
+        <span>Cost <output id="cost">$0.000000</output></span>
+        <span>Saved Chars <output id="saved">0</output></span>
+      </div>
     </header>
 
-    <aside class="side left" id="left-panel" aria-label="任务配置与历史">
-      <section class="section stack">
-        <div class="row between wrap">
-          <span class="row muted" id="health" role="status"><span class="dot" aria-hidden="true"></span><span id="health-label">正在检查服务</span></span>
-          <output id="slots" aria-label="使用中槽位 / 总槽位">– / –</output>
-        </div>
-        <details class="muted" id="roots" hidden><summary>允许的仓库目录</summary><pre id="roots-list"></pre></details>
-      </section>
-      <section class="section stack">
-        <h2>任务配置</h2>
-        <form id="config" class="stack">
-          <label>基准任务<select id="benchmarks"><option value="">手动配置</option></select></label>
-          <div class="row wrap choice-meta" id="benchmark-meta" hidden><span class="badge" id="difficulty"></span><span class="muted break" id="bug-type"></span></div>
-          <p class="error" id="benchmark-error" role="status" hidden></p>
-          <label>仓库路径<input id="repo" class="mono" required maxlength="500" autocomplete="off" spellcheck="false" placeholder="benchmarks/task_01_rate_limiter"></label>
-          <label>任务说明<textarea id="task" required maxlength="4000" placeholder="描述要修复的问题与验收条件"></textarea></label>
-          <div class="config-options">
-            <label>模型<select id="provider"><option value="deepseek">DeepSeek</option><option value="qwen">Qwen</option></select></label>
-            <label>最大步数<input id="steps" class="mono" type="number" min="1" max="50" step="1" value="20" required></label>
-          </div>
-          <div class="row wrap">
-            <label class="check"><input type="checkbox" id="enable-plan" checked>计划</label>
-            <label class="check"><input type="checkbox" id="enable-memory" checked>记忆</label>
-            <label class="check"><input type="checkbox" id="enable-masking" checked>旧输出折叠</label>
-          </div>
-        </form>
-      </section>
-      <section class="section stack">
-        <div class="row between"><h2>历史运行</h2><button id="refresh" type="button">刷新</button></div>
-        <p id="history-note" class="muted" role="status">正在读取记录</p>
-        <div class="stack" id="history"></div>
-      </section>
-    </aside>
+    <div class="workspace">
+      <aside class="sidebar stack" id="left-panel" aria-label="会话历史">
+        <button id="new" class="new" type="button">＋ 新会话</button>
+        <section class="stack">
+          <div class="row between"><h2>历史运行</h2><button id="refresh" type="button">刷新</button></div>
+          <p id="history-note" class="muted" role="status">正在读取记录</p>
+          <div class="stack" id="history"></div>
+          <details class="muted" id="roots" hidden><summary>允许的仓库目录</summary><pre id="roots-list"></pre></details>
+        </section>
+      </aside>
 
-    <main class="main">
-      <div class="controls stack">
-        <div class="row between wrap">
-          <div class="row wrap">
-            <span id="run-state" class="row muted" role="status"><span class="dot" id="run-dot" aria-hidden="true"></span><span id="run-label">待运行</span></span>
-            <code id="run-id" class="break muted">—</code>
-            <time id="elapsed" aria-label="运行耗时">00:00</time>
-          </div>
-          <div class="row wrap">
-            <button id="start" class="primary" form="config" type="submit">▶ 开始运行</button>
-            <button id="stop" class="stop" type="button" disabled>■ 中断停止</button>
+      <main class="main">
+        <div class="feed" id="feed">
+          <div class="column">
+            <section id="live">
+              <div class="row between wrap feed-header">
+                <div class="row wrap">
+                  <span id="run-state" class="row muted" role="status"><span class="dot" id="run-dot" aria-hidden="true"></span><span id="run-label">待运行</span></span>
+                  <code id="run-id" class="muted break"></code>
+                  <time id="elapsed" class="muted elapsed-label" aria-label="运行耗时">00:00</time>
+                  <output id="stop-reason" class="badge muted break" hidden></output>
+                </div>
+                <label class="check muted"><input type="checkbox" id="autoscroll" checked>自动滚底</label>
+              </div>
+              <p id="feed-empty" class="empty">选择基准任务，或设置仓库路径后输入任务。</p>
+              <div id="events" class="stack"></div>
+              <details class="raw-drawer" id="raw-drawer">
+                <summary>原始 SSE 日志 <output id="raw-count">0</output></summary>
+                <pre id="raw" class="block raw" tabindex="0"></pre>
+              </details>
+            </section>
+            <section id="history-view" hidden>
+              <div class="row between wrap feed-header"><h2>运行详情</h2><button id="back" type="button">返回执行流</button></div>
+              <div id="history-detail" class="stack"></div>
+            </section>
           </div>
         </div>
-        <p id="run-error" class="error" role="alert" hidden></p>
-      </div>
-      <div class="feed" id="feed">
-        <section id="live">
-          <div class="row between wrap feed-header">
-            <h2>执行流</h2><label class="check"><input type="checkbox" id="autoscroll" checked>自动滚底</label>
-          </div>
-          <p id="feed-empty" class="empty">选择基准任务或填写仓库路径与任务说明，再开始运行。</p>
-          <div id="events" class="stack"></div>
-        </section>
-        <section id="history-view" hidden>
-          <div class="row between wrap feed-header"><h2>运行详情</h2><button id="back" type="button">返回执行流</button></div>
-          <div id="history-detail" class="stack"></div>
-        </section>
-      </div>
-    </main>
 
-    <aside class="side right" id="right-panel" aria-label="计划与运行指标">
-      <section class="section stack">
-        <h2>执行计划</h2>
-        <p id="plan-empty" class="muted">等待计划更新</p>
-        <ol id="plan" class="plan"></ol>
-        <div id="replan" class="strip warn" hidden></div>
-      </section>
-      <section class="section stack">
-        <h2>预算与指标</h2>
-        <div class="row between"><span class="muted">步数</span><output id="step-count">0 / –</output></div>
-        <progress id="progress" value="0" aria-label="步数进度"></progress>
-        <dl class="metrics">
-          <dt>输入 Token</dt><dd><output id="prompt-tokens">0</output></dd>
-          <dt>总 Token</dt><dd><output id="total-tokens">0</output></dd>
-          <dt>费用（USD）</dt><dd><output id="cost">$0.000000</output></dd>
-          <dt>折叠节省字符</dt><dd><output id="saved">0</output></dd>
-          <dt>停止原因</dt><dd><output id="stop-reason" class="badge muted break">—</output></dd>
-        </dl>
-      </section>
-      <details class="section" id="raw-drawer">
-        <summary>原始 SSE 日志 <output id="raw-count" class="muted">0</output></summary>
-        <pre id="raw" class="block raw" tabindex="0"></pre>
-      </details>
-    </aside>
+        <div class="composer">
+          <div class="column">
+            <section id="command-menu" class="popover stack" aria-label="命令面板" hidden>
+              <h2 id="menu-title">命令</h2>
+              <p id="menu-note" class="muted"></p>
+              <div id="menu-list" class="menu-list stack"></div>
+            </section>
+            <section id="options" class="popover stack" aria-label="运行选项" hidden>
+              <h2>运行选项</h2>
+              <label>仓库路径<input id="repo" class="mono" maxlength="500" autocomplete="off" spellcheck="false" placeholder="benchmarks/task_01_rate_limiter"></label>
+              <label>最大步数<input id="steps" class="mono" type="number" min="1" max="50" step="1" value="20" required></label>
+              <div class="row wrap">
+                <label class="check"><input type="checkbox" id="enable-plan" checked>计划</label>
+                <label class="check"><input type="checkbox" id="enable-memory" checked>记忆</label>
+                <label class="check"><input type="checkbox" id="enable-masking" checked>旧输出折叠</label>
+              </div>
+            </section>
+            <details id="todo" class="todo" open hidden>
+              <summary>执行计划 <output id="plan-count" class="muted"></output></summary>
+              <div class="todo-list">
+                <ol id="plan" class="plan"></ol>
+                <p id="replan" class="strip warn" hidden></p>
+              </div>
+            </details>
+            <form id="config" class="composer-box" novalidate>
+              <textarea id="task" aria-label="任务说明或斜杠命令" rows="2" maxlength="4000" spellcheck="false" placeholder="输入任务，或用 / 查看命令"></textarea>
+              <div class="row wrap between composer-actions">
+                <div class="chips row wrap">
+                  <button type="button" class="chip" data-command="bench" aria-controls="command-menu">基准任务</button>
+                  <button type="button" class="chip mono" data-command="options" aria-controls="options">
+                    <span id="repo-chip" class="clip short-repo">repo: 未设置</span><span id="difficulty" class="badge" hidden></span>
+                  </button>
+                  <button type="button" class="chip mono" id="model-chip" data-command="model" aria-controls="command-menu">deepseek</button>
+                  <button type="button" class="chip mono" id="sandbox-chip" data-command="sandbox" aria-controls="command-menu">sandbox: local</button>
+                  <button type="button" class="chip mono" id="mcp-chip" data-command="mcp" aria-pressed="false">MCP: off</button>
+                </div>
+                <div class="row">
+                  <button type="button" id="stop" class="bad" hidden>■ 停止</button>
+                  <button id="start" class="primary" type="submit">发送 ↑</button>
+                </div>
+              </div>
+            </form>
+            <p id="run-error" class="error break" role="alert" hidden></p>
+            <p class="hint muted">Enter 发送 · Shift+Enter 换行 · Esc 停止</p>
+          </div>
+        </div>
+      </main>
+    </div>
   </div>
   <script type="module">
     const $ = (id) => document.getElementById(id);
@@ -237,13 +272,23 @@
     let healthRequest = 0;
     let detailRequest = 0;
     let scrollPending = false;
+    let provider = 'deepseek';
+    let sandboxMode = 'local';
     let providerInitialized = false;
+    let sandboxInitialized = false;
+    let dockerAvailable = null;
+    let dockerDetail = '';
+    let useMcp = false;
+    let benchmarkError = '';
+    let selectedBenchmark = null;
+    let menuMode = null;
+    let menuIndex = -1;
 
     function newRun(maxSteps = null) {
       return {
         id: '', state: 'idle', started: null, ended: null, maxSteps, steps: 0,
         promptTokens: 0, totalTokens: 0, cost: 0, saved: 0, reason: null,
-        answer: null, trace: null, terminal: false,
+        answer: null, trace: null, terminal: false, provider: null, model: null, sandbox: null,
       };
     }
 
@@ -277,22 +322,28 @@
       $('run-label').textContent = label;
       $('run-state').className = `row ${tone}`;
       $('run-dot').classList.toggle('pulse', run.state === 'running' || run.state === 'connecting');
-      $('run-id').textContent = run.id || '—';
+      $('run-id').textContent = run.id;
+      $('stop').hidden = !controller;
       $('stop').disabled = !controller || controller.signal.aborted;
       $('start').disabled = Boolean(controller);
+      $('current-model').textContent = run.model ?? run.provider ?? provider;
+      const mode = run.sandbox ?? sandboxMode;
+      const sandbox = $('current-sandbox');
+      sandbox.textContent = mode;
+      sandbox.className = `badge mono ${mode === 'docker' ? (dockerAvailable === false ? 'warn' : 'info') : 'muted'}`;
+      sandbox.title = dockerDetail;
       showElapsed();
     }
 
     function showMetrics() {
       $('step-count').textContent = `${number.format(run.steps)} / ${run.maxSteps ?? '–'}`;
-      $('progress').max = run.maxSteps ?? 1;
-      $('progress').value = run.steps;
       $('prompt-tokens').textContent = number.format(run.promptTokens);
       $('total-tokens').textContent = number.format(run.totalTokens);
       $('cost').textContent = `$${run.cost.toFixed(6)}`;
       $('saved').textContent = number.format(run.saved);
       $('stop-reason').textContent = run.reason ?? '—';
       $('stop-reason').className = `badge break ${reasons[run.reason] ?? 'muted'}`;
+      $('stop-reason').hidden = !run.reason;
     }
 
     function reportHttpError(response, detail) {
@@ -322,11 +373,19 @@
         $('slots').textContent = `${health.active_runs} / ${health.max_concurrent_runs}`;
         $('roots-list').textContent = (health.allowed_repo_roots ?? []).join('\n');
         $('roots').hidden = !$('roots-list').textContent;
-        if (!providerInitialized && health.default_provider) {
-          const opt = Array.from($('provider').options).find((o) => o.value === health.default_provider);
-          if (opt) $('provider').value = health.default_provider;
+        if (!providerInitialized && ['deepseek', 'qwen'].includes(health.default_provider)) {
+          provider = health.default_provider;
           providerInitialized = true;
         }
+        if (!sandboxInitialized && ['local', 'docker'].includes(health.default_sandbox_mode)) {
+          sandboxMode = health.default_sandbox_mode;
+          sandboxInitialized = true;
+        }
+        const dockerChanged = dockerAvailable !== (health.docker_available ?? null) || dockerDetail !== (health.docker_detail ?? '');
+        dockerAvailable = health.docker_available ?? null;
+        dockerDetail = health.docker_detail ?? '';
+        showConfig();
+        if (menuMode === 'sandbox' && dockerChanged) showMenu('sandbox');
       } catch (error) {
         if (sequence !== healthRequest) return;
         $('health').className = 'row bad';
@@ -341,12 +400,11 @@
         const response = await request('/api/v1/benchmarks');
         for (const task of await response.json()) {
           benchmarks.set(task.task_id, task);
-          const option = new Option(`${task.title} [${task.difficulty}]`, task.task_id);
-          option.className = levels[task.difficulty] ?? 'muted';
-          $('benchmarks').add(option);
         }
       } catch (error) {
-        showMessage($('benchmark-error'), `读取基准任务失败（${error.message}）`);
+        benchmarkError = `读取基准任务失败（${error.message}）`;
+      } finally {
+        if (menuMode === 'bench') showMenu('bench');
       }
     }
 
@@ -501,28 +559,87 @@
         return row;
       });
       $('plan').replaceChildren(...rows);
-      showMessage($('plan-empty'), rows.length ? '' : '计划暂无待办');
+      $('todo').hidden = false;
+      $('plan-count').textContent = `${plan.completed_items ?? 0}/${plan.total_items ?? rows.length}`;
       showMessage($('replan'), plan?.replan_reason ? `重规划 · ${plan.replan_reason}` : '');
+    }
+
+    function renderDiff(block, oldText, newText) {
+      const lines = (text) => text ? text.replace(/\r\n/g, '\n').split('\n') : [];
+      const before = lines(oldText);
+      const after = lines(newText);
+      const left = before.length;
+      const right = after.length;
+      let prefix = 0;
+      let suffix = 0;
+      while (prefix < left && prefix < right && before[prefix] === after[prefix]) prefix++;
+      while (suffix < left - prefix && suffix < right - prefix && before[left - suffix - 1] === after[right - suffix - 1]) suffix++;
+      const removedLines = before.slice(prefix, left - suffix);
+      const addedLines = after.slice(prefix, right - suffix);
+      const fragment = document.createDocumentFragment();
+      let added = 0;
+      let removed = 0;
+      const line = (marker, value, tone = 'muted') => fragment.append(element('span', `${marker} ${value}`, `diff-line ${tone}`));
+      const insert = (value) => { added++; line('+', value, 'good'); };
+      const remove = (value) => { removed++; line('-', value, 'bad'); };
+      before.slice(0, prefix).forEach((value) => line(' ', value));
+      if (removedLines.length && addedLines.length && removedLines.length * addedLines.length <= 250000) {
+        const width = addedLines.length + 1;
+        const table = new Uint32Array((removedLines.length + 1) * width);
+        for (let i = removedLines.length - 1; i >= 0; i--) {
+          for (let j = addedLines.length - 1; j >= 0; j--) {
+            const idx = i * width + j;
+            table[idx] = removedLines[i] === addedLines[j] ? 1 + table[idx + width + 1] : Math.max(table[idx + 1], table[idx + width]);
+          }
+        }
+        let i = 0;
+        let j = 0;
+        while (i < removedLines.length || j < addedLines.length) {
+          if (i < removedLines.length && j < addedLines.length && removedLines[i] === addedLines[j]) {
+            line(' ', removedLines[i]);
+            i++;
+            j++;
+          } else if (i < removedLines.length && (j === addedLines.length || table[(i + 1) * width + j] >= table[i * width + j + 1])) {
+            remove(removedLines[i++]);
+          } else {
+            insert(addedLines[j++]);
+          }
+        }
+      } else {
+        removedLines.forEach(remove);
+        addedLines.forEach(insert);
+      }
+      if (suffix) before.slice(-suffix).forEach((value) => line(' ', value));
+      block.replaceChildren(fragment);
+      return { added, removed };
     }
 
     function toolCard(id, name, step) {
       if (tools.has(id)) return tools.get(id);
-      const card = element('details', null, 'card');
+      const card = element('details', null, 'tool-card');
       const summary = element('summary');
-      const line = element('span', null, 'row summary-row');
-      const label = element('code', name, 'info break');
-      const preview = element('code', '等待入参', 'tool-preview clip muted');
+      const row = element('span', null, 'row summary-row');
+      const dot = element('span', '●', 'warn');
+      dot.setAttribute('aria-hidden', 'true');
+      const preview = element('code', name, 'tool-preview clip');
+      const result = element('code', '', 'muted');
+      const increase = element('code', '', 'good');
+      const decrease = element('code', '', 'bad');
       const duration = element('code', '', 'muted');
-      const status = badge('等待结果', 'warn');
-      line.append(label, preview, duration, status);
-      summary.append(line);
+      const status = element('span', '…', 'warn');
+      status.setAttribute('aria-label', '等待结果');
+      row.append(dot, preview, result, increase, decrease, duration, status);
+      summary.append(row);
       const body = element('div', null, 'card-body stack');
       const args = element('pre', '—', 'block');
       const output = element('pre', '等待工具返回', 'block');
       const resultMeta = element('p', '', 'muted mono break');
-      body.append(element('code', `第 ${step} 步 · ${id}`, 'muted break'), element('h3', '入参'), args, element('h3', '输出'), output, resultMeta);
+      const diff = element('pre', '', 'block');
+      diff.setAttribute('aria-label', '代码改动');
+      diff.hidden = true;
+      body.append(element('code', `第 ${step} 步 · ${id}`, 'muted break'), diff, element('h3', '入参'), args, element('h3', '输出'), output, resultMeta);
       card.append(summary, body);
-      const entry = { preview, duration, status, args, output, resultMeta };
+      const entry = { dot, preview, result, increase, decrease, duration, status, args, diff, output, resultMeta };
       tools.set(id, entry);
       appendEvent(card);
       return entry;
@@ -532,16 +649,39 @@
       const entry = toolCard(payload.id, payload.name, step);
       const raw = String(payload.arguments_raw ?? '');
       entry.args.textContent = raw;
-      entry.preview.textContent = raw.replace(/\s+/g, ' ').trim() || '无参数';
+      let args;
+      try { args = JSON.parse(raw); } catch { return; }
+      const labels = { read_file: 'Read', list_files: 'List', grep: 'Grep', edit_file: 'Edit', run_pytest: 'Pytest', update_plan: 'Plan' };
+      let argument;
+      if (payload.name === 'grep') {
+        argument = JSON.stringify(args?.pattern ?? '');
+      } else if (payload.name === 'update_plan') {
+        const count = Array.isArray(args?.items) ? args.items.length : 0;
+        argument = args?.replan_reason ? `replan · ${count} items` : `${count} items`;
+      } else {
+        argument = args?.path ?? args?.target ?? '.';
+      }
+      entry.preview.textContent = `${labels[payload.name] ?? payload.name}(${argument})`;
       entry.preview.title = entry.preview.textContent;
+      if (payload.name === 'edit_file' && typeof args?.old_text === 'string' && typeof args?.new_text === 'string') {
+        entry.diff.hidden = false;
+        const { added, removed } = renderDiff(entry.diff, args.old_text, args.new_text);
+        entry.increase.textContent = `+${added}`;
+        entry.decrease.textContent = `-${removed}`;
+      }
     }
 
     function toolResult(payload, step) {
       const entry = toolCard(payload.tool_call_id, payload.name, step);
       entry.output.textContent = typeof payload.content === 'string' ? payload.content : JSON.stringify(payload.content, null, 2) ?? '—';
-      entry.duration.textContent = payload.duration_ms == null ? '' : `${number.format(payload.duration_ms)} ms`;
-      entry.status.textContent = payload.ok ? '成功' : '失败';
-      entry.status.className = `badge ${payload.ok ? 'good' : 'bad'}`;
+      entry.duration.textContent = payload.duration_ms == null ? '' : `${number.format(Math.round(payload.duration_ms))}ms`;
+      entry.status.textContent = payload.ok ? '✓' : '×';
+      entry.status.setAttribute('aria-label', payload.ok ? '成功' : '失败');
+      entry.dot.className = entry.status.className = payload.ok ? 'good' : 'bad';
+      if (payload.name === 'run_pytest') {
+        entry.result.textContent = payload.ok ? '→ PASS' : '→ FAIL';
+        entry.result.className = payload.ok ? 'good' : 'bad';
+      }
       entry.resultMeta.textContent = [
         payload.error_type,
         payload.exit_code == null ? '' : `退出码 ${payload.exit_code}`,
@@ -586,7 +726,9 @@
       switch (name) {
         case 'run_started':
           run.maxSteps = payload.max_steps;
-          appendStrip(`${payload.provider} / ${payload.model} · 最大 ${payload.max_steps} 步`, 'info');
+          run.model = payload.model;
+          if (payload.sandbox_mode) run.sandbox = payload.sandbox_mode;
+          showToolbar();
           break;
         case 'tools_filtered':
           appendStrip(`工具路由裁剪 · 保留 ${payload.selected_tools} / ${payload.total_tools} 个工具（节省 ${number.format(payload.schema_chars_saved ?? 0)} 字符）`);
@@ -600,12 +742,6 @@
         case 'plan_updated':
         case 'plan_replanned':
           updatePlan(payload);
-          appendStrip(
-            name === 'plan_replanned'
-              ? `动态重规划 v${payload.version} · 已完成 ${payload.completed_items}/${payload.total_items}${payload.replan_reason ? ` · ${payload.replan_reason}` : ''}`
-              : `执行计划更新 v${payload.version} · 已完成 ${payload.completed_items}/${payload.total_items}`,
-            name === 'plan_replanned' ? 'warn' : 'info',
-          );
           break;
         case 'context_masked':
           run.saved += payload.chars_saved;
@@ -616,9 +752,6 @@
           break;
         case 'redundant_read_detected':
           appendStrip(`重复读取提醒 · ${payload.path}（${payload.start_line}-${payload.end_line}，第 ${payload.chunk_read_count} 次）`, 'warn');
-          break;
-        case 'llm_request':
-          appendStrip(`第 ${step} 步 · 模型请求 · ${payload.message_count} 条消息 · ${payload.tool_count} 个工具 · 上下文 ${number.format(payload.context_chars)} 字符`);
           break;
         case 'llm_retry':
           appendStrip(`模型请求重试 ${payload.attempt}/${payload.max_retries} · 等待 ${payload.delay_sec} 秒 · ${payload.error_type} · ${payload.message}`, 'warn');
@@ -633,12 +766,11 @@
             run.cost = payload.total_cost_usd ?? run.cost + payload.usage.cost_usd;
           }
           if (payload.content_preview) appendEvent(textCard(`第 ${step} 步 · 模型回复`, payload.content_preview));
-          if (payload.tool_call_count) appendStrip(`模型请求调用 ${payload.tool_call_count} 个工具 · ${payload.tool_names.join('、')}`, 'info');
           break;
         case 'tool_call': toolCall(payload, step); break;
         case 'tool_result': toolResult(payload, step); break;
         case 'permission_check':
-          appendStrip(`权限检查 · ${payload.name} · ${payload.level} · ${payload.allowed ? '允许' : '拒绝'}${payload.requires_confirmation ? ' · 需确认' : ''}${payload.reason ? ` · ${payload.reason}` : ''}`, payload.allowed ? 'good' : 'bad');
+          if (!payload.allowed) appendStrip(`工具授权被拒绝 · ${payload.name} · ${payload.reason ?? payload.level}`, 'bad');
           break;
         case 'verifier_check': verifier(payload); break;
         case 'guardrail_triggered': appendStrip(`已触发熔断 · ${payload.reason}`, 'bad'); break;
@@ -650,7 +782,7 @@
           applyBudget(payload.budget);
           finishAnswer(payload.final_answer_preview, true);
           break;
-        default: appendStrip(`第 ${step} 步 · ${name}`);
+        default: break;
       }
     }
 
@@ -769,32 +901,44 @@
     async function startRun(event) {
       event.preventDefault();
       if (controller) return;
+      const task = $('task').value.trim();
+      if (/^\/\w*$/.test(task)) {
+        const command = commandList.find(([name]) => `/${name}` === task);
+        if (command) activateCommand(command[0]);
+        else showMenu('commands', task.slice(1));
+        return;
+      }
       const payload = {
-        repo_path: $('repo').value.trim(), task: $('task').value.trim(), provider: $('provider').value,
+        repo_path: $('repo').value.trim(), task, provider, sandbox_mode: sandboxMode, use_mcp: useMcp,
         max_steps: $('steps').valueAsNumber, enable_masking: $('enable-masking').checked,
         enable_plan: $('enable-plan').checked, enable_memory: $('enable-memory').checked,
       };
-      if (!payload.repo_path || !payload.task || !Number.isSafeInteger(payload.max_steps) || payload.max_steps < 1) {
-        showMessage($('run-error'), '请填写仓库路径、任务说明和有效的最大步数。');
+      if (!payload.task) {
+        $('task').focus();
+        return;
+      }
+      if (!payload.repo_path || !$('steps').validity.valid) {
+        showMessage($('run-error'), '请设置仓库路径，最大步数须为 1 到 50 的整数。');
+        activateCommand('options');
+        return;
+      }
+      if (sandboxMode === 'docker' && dockerAvailable === false) {
+        showMessage($('run-error'), dockerDetail || 'Docker 沙盒不可用，请选择 local。');
         return;
       }
       const current = new AbortController();
       controller = current;
+      clearRunView();
       run = newRun(payload.max_steps);
+      run.provider = provider;
+      run.sandbox = sandboxMode;
       run.started = Date.now();
       run.state = 'connecting';
-      tools.clear();
-      rawFrames.length = 0;
-      $('raw').replaceChildren();
-      $('raw-count').textContent = '0';
-      $('plan').replaceChildren();
-      showMessage($('plan-empty'), payload.enable_plan ? '等待计划更新' : '本次运行已关闭计划');
-      showMessage($('replan'), '');
-      $('events').replaceChildren();
-      showMessage($('feed-empty'), '正在建立 SSE 连接…');
-      showMessage($('run-error'), '');
+      $('task').value = '';
+      closeMenu();
       showLive();
       showMetrics();
+      appendEvent(textCard('任务', task, 'user-message'));
       try {
         const response = await request('/api/v1/runs/stream', {
           method: 'POST', signal: current.signal, body: JSON.stringify(payload),
@@ -821,49 +965,243 @@
       }
     }
 
-    $('benchmarks').addEventListener('change', () => {
-      const task = benchmarks.get($('benchmarks').value);
-      $('benchmark-meta').hidden = !task;
-      if (!task) return;
-      $('repo').value = task.repo_path;
-      $('task').value = task.prompt;
-      $('difficulty').textContent = task.difficulty;
-      $('difficulty').className = `badge ${levels[task.difficulty] ?? 'muted'}`;
-      $('bug-type').textContent = task.bug_type;
-    });
-    $('provider').addEventListener('change', () => { providerInitialized = true; });
-    $('config').addEventListener('submit', startRun);
-    function refreshAfterAbort(id, attempts = 5) {
+    function clearRunView() {
+      tools.clear();
+      rawFrames.length = 0;
+      $('raw').replaceChildren();
+      $('raw-drawer').open = false;
+      $('raw-count').textContent = '0';
+      $('plan').replaceChildren();
+      $('todo').open = true;
+      $('todo').hidden = true;
+      showMessage($('replan'), '');
+      $('events').replaceChildren();
+      $('feed-empty').hidden = false;
+      showMessage($('run-error'), '');
+    }
+
+    function showConfig() {
+      const path = $('repo').value.trim().replace(/\\/g, '/');
+      $('repo-chip').textContent = `repo: ${path.split('/').filter(Boolean).at(-1) ?? '未设置'}`;
+      $('repo-chip').title = path;
+      $('difficulty').hidden = !selectedBenchmark;
+      if (selectedBenchmark) {
+        const difficulty = selectedBenchmark.difficulty;
+        $('difficulty').textContent = difficulty;
+        $('difficulty').className = `badge ${levels[difficulty] ?? 'muted'}`;
+      }
+      $('model-chip').textContent = provider;
+      $('sandbox-chip').textContent = `sandbox: ${sandboxMode}`;
+      $('sandbox-chip').title = dockerDetail;
+      $('mcp-chip').textContent = `MCP: ${useMcp ? 'on' : 'off'}`;
+      $('mcp-chip').setAttribute('aria-pressed', String(useMcp));
+      showToolbar();
+    }
+
+    const commandList = [
+      ['bench', '选择基准任务'], ['model', '切换模型'], ['sandbox', '切换沙盒'],
+      ['mcp', '切换 stdio MCP'], ['options', '配置仓库、步数和开关'],
+      ['stop', '中断当前运行'], ['new', '新建会话'],
+    ];
+
+    function closeMenu() {
+      menuMode = null;
+      menuIndex = -1;
+      $('command-menu').hidden = true;
+      $('options').hidden = true;
+      for (const control of document.querySelectorAll('[data-command][aria-controls]')) {
+        control.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    function focusMenuItem(increment) {
+      const buttons = [...$('menu-list').querySelectorAll('button:enabled')];
+      if (!buttons.length) return;
+      menuIndex = menuIndex < 0 ? (increment > 0 ? 0 : buttons.length - 1) : (menuIndex + increment + buttons.length) % buttons.length;
+      for (const [index, button] of buttons.entries()) button.classList.toggle('active', index === menuIndex);
+      buttons[menuIndex].focus();
+    }
+
+    function showMenu(mode, filter = '') {
+      closeMenu();
+      menuMode = mode;
+      $('command-menu').hidden = false;
+      $('menu-title').textContent = { commands: '斜杠命令', bench: '基准任务', model: '模型', sandbox: '沙盒' }[mode];
+      $('menu-list').replaceChildren();
+      showMessage($('menu-note'), mode === 'bench' ? benchmarkError || (benchmarks.size ? '' : '正在读取基准任务') : '');
+      document.querySelector(`[data-command="${mode}"]`)?.setAttribute('aria-expanded', 'true');
+
+      function addItem(title, description, action, { tone = 'muted', disabled = false } = {}) {
+        const button = element('button', null, 'menu-item row between');
+        button.type = 'button';
+        button.disabled = disabled;
+        button.append(element('span', title, 'break'));
+        if (description) button.append(element('span', description, `${tone} break`));
+        button.addEventListener('click', action);
+        $('menu-list').append(button);
+      }
+
+      if (mode === 'commands') {
+        for (const [name, description] of commandList.filter(([name]) => name.startsWith(filter.toLowerCase()))) {
+          addItem(`/${name}`, description, () => activateCommand(name));
+        }
+      } else if (mode === 'bench') {
+        for (const task of benchmarks.values()) {
+          addItem(task.title, task.difficulty, () => {
+            selectedBenchmark = task;
+            $('repo').value = task.repo_path;
+            $('task').value = task.prompt;
+            closeMenu();
+            showConfig();
+            showMessage($('run-error'), '');
+            $('task').focus();
+          }, { tone: levels[task.difficulty] });
+        }
+      } else if (mode === 'model') {
+        for (const model of ['deepseek', 'qwen']) {
+          addItem(model, model === provider ? '当前选项' : '', () => {
+            provider = model;
+            providerInitialized = true;
+            closeMenu();
+            showConfig();
+            $('task').focus();
+          });
+        }
+      } else if (mode === 'sandbox') {
+        for (const value of ['local', 'docker']) {
+          const unavailable = value === 'docker' && dockerAvailable !== true;
+          const description = unavailable ? dockerDetail || '等待服务确认 Docker 状态' : value === sandboxMode ? '当前选项' : '';
+          addItem(value, description, () => {
+            sandboxMode = value;
+            sandboxInitialized = true;
+            closeMenu();
+            showConfig();
+            $('task').focus();
+          }, { disabled: unavailable });
+        }
+      }
+    }
+
+    function activateCommand(name) {
+      if (/^\/\w*$/.test($('task').value.trim())) $('task').value = '';
+      if (menuMode === name || (name === 'options' && !$('options').hidden)) {
+        closeMenu();
+        $('task').focus();
+        return;
+      }
+      closeMenu();
+      if (name === 'options') {
+        $('options').hidden = false;
+        document.querySelector('[data-command="options"]').setAttribute('aria-expanded', 'true');
+        $('repo').focus();
+      } else if (name === 'stop') {
+        stopRun();
+      } else if (name === 'new') {
+        newSession();
+      } else if (name === 'mcp') {
+        useMcp = !useMcp;
+        showConfig();
+        $('task').focus();
+      } else {
+        showMenu(name);
+        focusMenuItem(1);
+      }
+    }
+
+    function newSession() {
+      closeMenu();
+      if (!controller) {
+        run = newRun();
+        $('task').value = '';
+        clearRunView();
+        showMetrics();
+      }
+      showLive();
+      $('task').focus();
+    }
+
+    function refreshAfterAbort(id, delay = 800, attempts = 8) {
       setTimeout(async () => {
         const [records] = await Promise.all([loadHistory(), loadHealth()]);
         const status = records?.find((record) => record.run_id === id)?.status;
-        if (id && attempts > 1 && (!status || status === 'running')) refreshAfterAbort(id, attempts - 1);
-      }, 800);
+        if (id && attempts > 1 && (!status || status === 'running')) {
+          refreshAfterAbort(id, Math.min(delay + 400, 5000), attempts - 1);
+        }
+      }, delay);
     }
 
-    $('stop').addEventListener('click', () => {
+    function stopRun() {
       if (!controller || controller.signal.aborted) return;
       if (!run.terminal) run.state = 'stopping';
       controller.abort();
       showToolbar();
       refreshAfterAbort(run.id);
+    }
+
+    function setSidebar(open) {
+      $('left-panel').hidden = !open;
+      $('sidebar-toggle').setAttribute('aria-expanded', String(open));
+    }
+
+    const narrow = matchMedia('(max-width: 735px)');
+    setSidebar(!narrow.matches);
+    narrow.addEventListener('change', ({ matches }) => setSidebar(!matches));
+    $('sidebar-toggle').addEventListener('click', () => setSidebar($('left-panel').hidden));
+    $('new').addEventListener('click', () => {
+      if (narrow.matches) setSidebar(false);
+      newSession();
     });
+    $('repo').addEventListener('input', () => {
+      if (selectedBenchmark?.repo_path !== $('repo').value.trim()) selectedBenchmark = null;
+      showConfig();
+    });
+    $('task').addEventListener('input', () => {
+      const value = $('task').value.trim();
+      if (/^\/\w*$/.test(value)) showMenu('commands', value.slice(1));
+      else if (menuMode) closeMenu();
+    });
+    $('task').addEventListener('keydown', (event) => {
+      if (event.isComposing || event.key !== 'Enter' || event.shiftKey) return;
+      event.preventDefault();
+      const first = $('menu-list').querySelector('button:enabled');
+      if (menuMode === 'commands' && first) first.click();
+      else $('config').requestSubmit();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.isComposing) return;
+      if (event.key === 'Escape') {
+        if (controller || menuMode || !$('options').hidden) event.preventDefault();
+        closeMenu();
+        stopRun();
+        return;
+      }
+      if (menuMode && (event.target === $('task') || $('command-menu').contains(event.target))
+          && ['ArrowDown', 'ArrowUp'].includes(event.key)) {
+        event.preventDefault();
+        focusMenuItem(event.key === 'ArrowDown' ? 1 : -1);
+      }
+    });
+    document.addEventListener('click', (event) => {
+      const command = event.target.closest('[data-command]');
+      if (command) activateCommand(command.dataset.command);
+      else if (!event.composedPath().includes($('config').closest('.composer'))) closeMenu();
+    });
+    $('config').addEventListener('submit', startRun);
+    $('stop').addEventListener('click', stopRun);
     $('refresh').addEventListener('click', () => void Promise.all([loadHistory(), loadHealth()]));
     $('history').addEventListener('click', (event) => {
       const button = event.target.closest('button[data-run-id]');
-      if (button) void openHistory(button.dataset.runId);
+      if (button) {
+        if (narrow.matches) setSidebar(false);
+        void openHistory(button.dataset.runId);
+      }
     });
     $('back').addEventListener('click', showLive);
     $('autoscroll').addEventListener('change', scrollToLatest);
     $('raw-drawer').addEventListener('toggle', () => {
       if ($('raw-drawer').open) $('raw').textContent = rawFrames.join('');
     });
-    for (const button of document.querySelectorAll('[data-panel]')) {
-      button.addEventListener('click', () => {
-        const expanded = $(button.dataset.panel).classList.toggle('expanded');
-        button.setAttribute('aria-expanded', String(expanded));
-      });
-    }
+    showConfig();
     setInterval(showElapsed, 250);
     setInterval(() => void loadHealth(), 15000);
     void Promise.all([loadHealth(), loadBenchmarks(), loadHistory()]);
