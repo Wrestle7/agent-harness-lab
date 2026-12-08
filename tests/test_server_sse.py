@@ -394,3 +394,63 @@ def test_server_enforces_max_concurrent_runs_with_429(tmp_path: Path) -> None:
                 assert health["active_runs"] == 0
 
     asyncio.run(_run())
+
+
+def test_web_console_index_and_benchmarks_endpoints(tmp_path: Path) -> None:
+    """校验 Web 控制台首页 GET / 与白名单基准列表 GET /api/v1/benchmarks。"""
+    app = create_app(
+        base_config=AgentConfig(trace_dir=tmp_path / "traces"),
+        allowed_repo_roots=[Path("benchmarks")],
+        db_path=tmp_path / "server.db",
+    )
+
+    async def _run() -> None:
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+            home = await client.get("/")
+            assert home.status_code == 200
+            assert "text/html" in home.headers["content-type"]
+            assert "运行控制台" in home.text
+            assert "/api/v1/runs/stream" in home.text
+            assert "/api/v1/benchmarks" in home.text
+
+            bench_resp = await client.get("/api/v1/benchmarks")
+            assert bench_resp.status_code == 200
+            tasks = bench_resp.json()
+            assert len(tasks) == 20
+            required_keys = {"task_id", "title", "bug_type", "difficulty", "prompt", "repo_path"}
+            for item in tasks:
+                assert required_keys.issubset(item.keys())
+                assert item["difficulty"] in {"easy", "medium", "hard"}
+                assert item["repo_path"].startswith("benchmarks/task_")
+                assert "\\" not in item["repo_path"]
+
+            task_ids = [t["task_id"] for t in tasks]
+            assert "task_01_rate_limiter" in task_ids
+            assert "task_20_mini_spreadsheet" in task_ids
+
+            health = (await client.get("/health")).json()
+            assert health["status"] == "ok"
+            assert health["default_provider"] in {"deepseek", "qwen"}
+
+    asyncio.run(_run())
+
+
+def test_benchmarks_endpoint_respects_allowed_repo_roots_whitelist(tmp_path: Path) -> None:
+    """当白名单目录不含基准任务时，GET /api/v1/benchmarks 返回空列表，不越权暴露仓库 benchmarks/。"""
+    empty_allowed = tmp_path / "empty_allowed"
+    empty_allowed.mkdir()
+    app = create_app(
+        base_config=AgentConfig(trace_dir=tmp_path / "traces"),
+        allowed_repo_roots=[empty_allowed],
+        db_path=tmp_path / "server.db",
+    )
+
+    async def _run() -> None:
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+            resp = await client.get("/api/v1/benchmarks")
+            assert resp.status_code == 200
+            assert resp.json() == []
+
+    asyncio.run(_run())

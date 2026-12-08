@@ -21,11 +21,12 @@ from typing import Any
 from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException, Query, Request
-from fastapi.responses import StreamingResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from agent_harness import __version__
 from agent_harness.config import AgentConfig, LLMProvider
+from agent_harness.evals import load_benchmark_tasks
 from agent_harness.loop import (
     AgentLoop,
     LLMClient,
@@ -126,11 +127,45 @@ def create_app(
     app.state.run_store = store
     app.state.active_tasks = active_tasks
 
+    @app.get("/", include_in_schema=False)
+    def console() -> FileResponse:
+        index = Path(__file__).with_name("static") / "index.html"
+        return FileResponse(index, media_type="text/html; charset=utf-8")
+
+    @app.get("/api/v1/benchmarks")
+    def list_benchmarks() -> list[dict[str, Any]]:
+        project_root = Path.cwd().resolve()
+        items: list[dict[str, Any]] = []
+        seen_ids: set[str] = set()
+        for root in resolved_roots:
+            if not root.exists() or not root.is_dir():
+                continue
+            if not any(root.glob("task_*/task.json")):
+                continue
+            for task in load_benchmark_tasks(root):
+                if task.task_id in seen_ids:
+                    continue
+                seen_ids.add(task.task_id)
+                resolved_repo = task.repo_path.resolve()
+                try:
+                    repo_rel = resolved_repo.relative_to(project_root).as_posix()
+                except ValueError:
+                    repo_rel = resolved_repo.as_posix()
+                items.append(
+                    {
+                        **task.model_dump(mode="json", exclude={"repo_path"}),
+                        "repo_path": repo_rel,
+                    }
+                )
+        return items
+
     @app.get("/health")
     async def health() -> dict[str, Any]:
+        default_cfg = base_config or AgentConfig.from_env()
         return {
             "status": "ok",
             "version": __version__,
+            "default_provider": default_cfg.provider.value,
             "active_runs": len(active_tasks),
             "max_concurrent_runs": max_slots,
             "allowed_repo_roots": [str(r) for r in resolved_roots],
