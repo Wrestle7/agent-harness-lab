@@ -54,3 +54,75 @@
 ### 3. 一句话面试收口总结
 
 > “我走读过 `mini-swe-agent` 源码：它的核心哲学是靠 Docker 强隔离 + 单一 `bash` 工具 + 异常驱动把主循环压到极简；而我的 `agent-harness-lab` 面向本地可控工程落地，做了 4 处有意识的差异设计——收窄为 4 个强类型 Pydantic 工具配沙盒路径白名单、补齐 Windows 进程树 `taskkill /T` 强杀、在闭环内前置独立 `pytest` + SHA-256 防篡改验收，以及用可开关的 Observation Masking 和追加式 JSONL Trace 提升成本可控性与可观测性。”
+
+---
+
+## 二、`Gemini CLI`（`google-gemini/gemini-cli`）真实上游源码对照
+
+> 走读版本：GitHub `google-gemini/gemini-cli` `main` 分支（TypeScript，核心模块位于 `packages/core/src/`，聚焦 **权限引擎 / 上下文压缩 / 会话持久化** 三大工业级机制）。
+
+### 1. 主链路位置地图（对照 `agent-harness-lab` v2）
+
+| 核心机制 | `Gemini CLI` 真实源码路径 | `agent-harness-lab` v2 对应路径 |
+|---|---|---|
+| 权限策略引擎 | `packages/core/src/policy/policy-engine.ts`（`PolicyEngine.checkInternal`） | `src/agent_harness/tools/permissions.py` + `loop/verifier.py` |
+| 上下文瘦身/压缩 | `packages/core/src/context/chatCompressionService.ts`（`ChatCompressionService.compress`） | `src/agent_harness/context/manager.py`（头尾截断 + 工作集感知折叠） |
+| 会话持久化/日志 | `packages/core/src/services/chatRecordingService.ts`（`ChatRecordingService`） | `src/agent_harness/trace.py`（JSONL）+ `server/storage.py`（SQLite） |
+| 工具路由与校验 | `packages/core/src/tools/` + `policy/stable-stringify.ts` | `src/agent_harness/tools/registry.py`（Pydantic + 30→12 工具裁剪） |
+| 生命周期钩子 | `PreCompress` / `SafetyCheckerRule` / `HookCheckerRule` | `write_guard`、`on_event` 回调、`PytestCompletionVerifier` |
+
+### 2. 三大核心机制深度对照（它怎么做 / 我怎么做 / 为什么不同）
+
+#### 对照 1：权限控制——“声明式优先级规则引擎 + 参数正则/Shell 拆分” vs “三级权限门控 + 沙盒硬隔离”
+- **它怎么做**（`packages/core/src/policy/policy-engine.ts:864-955`）：
+  - `PolicyEngine` 不把权限写死在代码枚举里，而是支持从 TOML/JSON 加载按优先级排序的 `PolicyRule`（`ALLOW` / `DENY` / `ASK_USER`）、`SafetyCheckerRule` 和 `HookCheckerRule`；
+  - 匹配前先用 `stableStringify(toolCall.args)` 做确定性 JSON 序列化（与我们 `_canonicalize_call` 思路一致），同时识别 MCP 工具的 `_serverName` 来源（防止外部 MCP Server 越权），并对 `SHELL_TOOL_NAMES` 拆解复合命令再逐条核验。
+- **我怎么做**（`tools/permissions.py` + `sandbox/workspace.py`）：
+  - 工具面收窄为受控集合（无开放式万能 shell），按 `READ_ONLY / WORKSPACE_WRITE / HIGH_RISK` 三级门控，配合 Fail-Closed（回车/EOF/超时默认拒绝）、临时副本沙盒与 `write_guard` 归一化禁改测试。
+- **为什么不同**：`Gemini CLI` 面向开发者的真实本机工作目录，必须开放万能 Shell 和第三方 MCP 生态，因此需要极精细的声明式策略与命令级解析；而 `agent-harness-lab` 聚焦“自主修 Bug + 自动化评测”，靠**临时副本沙盒 + 最小工具集 + HTTP 白名单目录**从结构上大幅压缩攻击面，代码轻量得多。
+
+#### 对照 2：上下文压缩——“双阶段（工具免折白名单 + 50% 阈值触发 LLM 摘要）” vs “工作集感知 Observation Masking”
+- **它怎么做**（`packages/core/src/context/chatCompressionService.ts:45-66, 367-388, 621-665`）：
+  - **惊人的工程共识**：它在文件开头专门定义了 `RETRIEVAL_TOOL_NAMES_EXEMPT_FROM_COLLAPSE`（含 `read_file`、`grep`、`glob`、`search_file_content` 等）与 `RECENT_TURNS_PROTECTED = 3`——明确注释**检索类工具输出对多步推理至关重要，不得盲目折叠成碎片**！这和我们在 12 题 A/B 中撞出 0/6 坍塌后独立演进出的“工作集感知折叠（保护活跃 `read_file`）”完全殊途同归！
+  - 在更高层级，当 Token 超过模型上限的 **`DEFAULT_COMPRESSION_TOKEN_THRESHOLD = 0.5`**（50%）时，通过 `findCompressSplitPoint()` 保留最近 **`COMPRESSION_PRESERVE_THRESHOLD = 0.3`**（30%）原文，把更早的对话发给模型生成结构化摘要，且压缩前触发 `PreCompress` Hook、失败时带 `hasFailedCompressionAttempt` 防死循环回退。
+- **我怎么做**（`context/manager.py`）：
+  - 单条 40%/60% 头尾截断 + 零额外 LLM 调用的 Observation Masking（`keep_recent_tool_messages` + `protect_unique_read_files=6` 工作集保护）+ 尾部临时钉住最新 `PlanState` 白板。
+- **为什么不同**：`Gemini CLI` 面向动辄几十万 Token、持续数小时的人机交互大长会话，单靠折叠不够，必须靠 50% 阈值触发 LLM 摘要换取近无限续航；而 Coding Bug-Fix 任务通常在 5–25 步内收敛，LLM 摘要既增加延迟又可能把行号/精确缩进吃掉，因此零延迟的**工作集感知折叠**更贴合我们的短中程高确定性场景（同时我们在 20 题评测里也已发现：后续可借鉴它的 `0.5` 阈值思想，升级为“上下文超 20K 字符才触发折叠”以消除短任务额外重读）。
+
+#### 对照 3：会话保存——“从整份 `.json` 演进为追加式 `.jsonl` + `$set` 增量补丁 + `WeakRef` 缓存” vs “JSONL Trace + SQLite 运行元数据”
+- **它怎么做**（`packages/core/src/services/chatRecordingService.ts:685-770`）：
+  - 早期曾保存为整份 `.json`，在长会话里每次重写磁盘 I/O 极重；新版主动迁移为**追加式 `.jsonl`**（`session-xxx.jsonl`），把每条消息、思考过程、Token 统计按行追加，并用 `{ $set: { memoryScratchpad: ... } }` 做增量字段补丁，同时在内存里用 `WeakRef` 缓存完整会话、超长时淘汰旧消息防 OOM。
+- **我怎么做**（`trace.py` + `server/storage.py`）：
+  - 运行轨迹用 `JsonlTraceWriter` 按事件单行追加 + 立即 `flush`（防中途崩溃损坏轨迹），同时在 FastAPI 服务层配一层轻量 `aiosqlite`（WAL 模式）只存 `runs` 索引表，支撑 `/api/v1/runs` 秒级检索与断连 `cancelled` 状态追踪。
+- **为什么不同**：`Gemini CLI` 是本地重客户端，核心诉求是“关闭终端后随时恢复完整多轮对话和界面回放”，所以会话文件本身既是日志又是状态源；我们的服务端把**细粒度审计流（JSONL Trace）**和**结构化查询索引（SQLite）**职责分离，更利于批量评测归因与 Web API 分页查询。
+
+---
+
+## 三、`Claude Code`（`@anthropic-ai/claude-code`）官方公开架构对照
+
+> 说明：与开源的 `mini-swe-agent`、`Gemini CLI` 不同，`Claude Code` 以闭源打包 CLI 发布；本节严格依据 Anthropic 官方文档（`docs.anthropic.com` Claude Code 权限/Hooks/压缩/会话规范）整理，不臆测未公开源码细节。
+
+### 1. 三大机制对照（它怎么做 / 我怎么做 / 为什么不同）
+
+| 机制维度 | `Claude Code`（官方公开设计） | `agent-harness-lab` v2 | 核心差异与启示 |
+|---|---|---|---|
+| **权限与确定性护栏** | 4 层配置优先级（Managed → CLI → Local → Shared → User）；规则严格按 **`deny → ask → allow`** 顺序命中（`deny` 不可被更窄的 `allow` 穿透）；并提供脱离 Prompt 的确定性生命周期 **Hooks**（`PreToolUse` / `PostToolUse` / `Stop`） | `PermissionLevel` 三级门控 + Fail-Closed + `write_guard` 事前禁改测试 + `PytestCompletionVerifier` 事后 SHA-256 验收 + HTTP 仓库白名单 403 | 两者核心思想高度一致：**绝不把安全底线寄托在模型听话（Prompt）上，必须靠确定性代码层（Hook / Guard）强制拦截**。`Claude Code` 的 `deny > ask > allow` 不可穿透原则值得后续引入更复杂规则引擎时直接复用。 |
+| **上下文压缩与记忆** | 支持可配置的 **`autoCompactThreshold`**（如 80%）与手动 `/compact` 触发摘要压缩；配合分层 **`CLAUDE.md`** 规则文件与隔离上下文的 **Subagent** 探索代码 | `AGENTS.md` / `.agent_rules.md` 限额规则 + JSONL 历史失败经验（跨主题冲突检测 + `suppress` 屏蔽）+ 工作集感知折叠 + 尾部钉住 `PlanState` | 我们的 `AGENTS.md` 对标其项目级 `CLAUDE.md`；不同在于我们在记忆层显式补上了**跨项目冲突记忆拦截与不可信数据隔离**（防脏记忆与提示词注入），而 Subagent 上下文隔离已列入待办池下一步。 |
+| **会话保存与恢复** | 自动将完整对话轨迹持续追加落盘至 `~/.claude/projects/<project>/<session>.jsonl`，支持 `claude --continue` / `--resume` 随时无缝恢复上下文 | `traces/<run_id>.jsonl` 追加落盘 + `SQLite`（`runs` 表）存服务运行索引，支持 REST 查询历史、成本与断连状态 | 工业级 CLI 统一收敛到 **JSONL 追加写** 这一事实标准（抗崩溃 + 低写放大）；我们目前聚焦单次任务闭环与服务化可观测，暂未做跨进程恢复中途 `messages`。 |
+
+---
+
+## 四、四方全景对照表（面试系统设计速查）
+
+| 对比维度 | `mini-swe-agent` | `Gemini CLI` | `Claude Code` | `agent-harness-lab` (v2) |
+|---|---|---|---|---|
+| **定位** | 科研评测极简脚本 | 开源生产级本地 CLI | 商业生产级本地 CLI | 零框架自研可控 Harness + 服务化 + 评测闭环 |
+| **工具面** | 单一 `bash` | 全功能工具 + Shell + MCP | 全功能工具 + Shell + MCP | 5 核心 Pydantic 工具 + `stdio` MCP + 30→12 按需路由 |
+| **权限与安全** | `confirm/yolo` + Docker | `PolicyEngine` 优先级规则 + `SafetyChecker` | `deny→ask→allow` + 确定性 Hooks | 三级门控 Fail-Closed + 副本沙盒 + 进程树强杀 + HTTP 白名单 |
+| **上下文管理** | 10K 单条头尾截断 | 检索类工具免折 + 50% 阈值 LLM 摘要 | `autoCompactThreshold` + `/compact` + Subagent | 40%/60% 截断 + 工作集感知折叠 + 尾钉 `Plan` 白板 |
+| **完成与评测** | 暗号退出 + 外部容器评测 | 交互式用户验收 | 交互式验收 + `Stop` Hook | 闭环内 SHA-256/`pytest` + 20 题 SWE-bench `hidden_tests/` + 4 路并发 |
+| **持久化格式** | 每步整份重写 `.traj.json` | 演进为追加 `.jsonl` + `$set` 增量 | 追加 `.jsonl`（支持 `--resume`） | 追加 `.jsonl` Trace + 异步 `SQLite` 运行索引 + SSE 断连清理 |
+
+### 一句话面试收口总结（串联三家开源/业界方案）
+
+> “我对照过 `mini-swe-agent`、`Gemini CLI` 源码和 `Claude Code` 官方架构，发现工业界在三个关键点上高度收敛：**① 轨迹持久化全部从整份 JSON 演进为追加式 JSONL；② 安全底线绝不靠 Prompt 劝说，必须靠确定性拦截（Hooks / PolicyEngine / 我们的 `write_guard`+SHA-256）；③ 检索类工具（如 `read_file`）不能盲目按条数折叠——`Gemini CLI` 的 `RETRIEVAL_TOOL_NAMES_EXEMPT_FROM_COLLAPSE` 正好印证了我们在 12 题 A/B 实测里踩出 0/6 抖动后独立总结出的工作集感知折叠方案。**”

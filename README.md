@@ -1,67 +1,92 @@
 # agent-harness-lab
 
-> 基于原生 Python 3.11 + `Pydantic v2` + `asyncio` 自研的可控 Coding Agent Harness（**无编排框架依赖**），完整打通隔离沙盒、三级权限门控、客观防作弊验收、上下文折叠、跨进程 `stdio` MCP 工具发现、JSONL Trace 可观测性与自动化 A/B 评测闭环。
+> 基于原生 **Python 3.11 + `Pydantic v2` + `asyncio`** 自研的可控 Coding Agent Harness（**核心零编排框架依赖**），完整打通 **Plan 动态规划、分层轻量 Memory（含跨主题冲突拦截）、5 类确定性故障注入、20 题梯度基准 + SWE-bench 公开/隐藏测试分离、4 路并发 A/B 评测、跨进程 `stdio` MCP、以及 `FastAPI + SSE + SQLite` 服务化与断连资源清理**，全量 **52 条单测零回归**。
 
 ---
 
-## 1. 系统主链路架构（11 步闭环）
+## 1. 系统全链路架构（CLI / Eval / FastAPI+SSE 三入口闭环）
 
 ```mermaid
 flowchart LR
-    U["1. CLI / Eval 入口<br/>(cli.py / evals)"] --> S["2. 临时沙盒克隆<br/>+ SHA-256 快照"]
-    S --> C["3. 上下文视图<br/>(Observation Masking)"]
-    C --> L["4. LLMClient 调用<br/>(分类指数退避重试)"]
-    L -->|"有 tool_calls"| G1["5. 周期振荡 / 费用<br/>熔断检查"]
-    G1 --> R["6. ToolRegistry<br/>(Pydantic 校验自愈)"]
-    R --> P["7. 三级权限门控<br/>(只读 / 写保护 / 高危确认)"]
-    P --> E["8. 沙盒执行 / MCP<br/>(路径白名单 + 进程树强杀)"]
-    E --> T["9. 头尾截断回填<br/>(40%头 + 60%尾)"]
-    T --> C
-    L -->|"无 tool_calls"| V["10. 客观完成判定<br/>(前后双次 SHA-256 + pytest)"]
-    V -->|"未通过: 打回重修"| C
-    V -->|"全绿零篡改"| F["11. StopReason.COMPLETED<br/>+ JSONL Trace 落盘"]
+    subgraph Entry["1. 多入口接入"]
+        CLI["CLI run / eval"]
+        API["FastAPI + SSE<br/>(白名单403 / 并发429 / SQLite)"]
+    end
+
+    Entry --> SB["2. 隔离沙盒克隆<br/>(物理排除 hidden_tests/)"]
+    SB --> MEM["3. 轻量 Memory + 工具路由<br/>(AGENTS.md / 冲突屏蔽 / 30→12裁剪)"]
+    MEM --> CTX["4. 上下文视图<br/>(工作集感知折叠 + 尾钉最新 Plan)"]
+    CTX --> LLM["5. LLMClient 调用<br/>(DeepSeek/Qwen 分类退避重试)"]
+    LLM -->|"有 tool_calls"| GUARD["6. 熔断防线<br/>(费用/周期/计划空转/重叠重读)"]
+    GUARD --> REG["7. ToolRegistry<br/>(Pydantic自愈 / 三级权限 / 兜底超时)"]
+    REG --> EXEC["8. 沙盒执行 / stdio MCP<br/>(路径白名单 + Windows 进程树强杀)"]
+    EXEC --> TRUNC["9. 双层截断<br/>(上下文40/60截断 + Trace预览上限)"]
+    TRUNC --> CTX
+    LLM -->|"无 tool_calls"| VER["10. 二阶段客观验收<br/>(公开SHA-256+pytest → 注入 hidden_tests)"]
+    VER -->|"未通过"| CTX
+    VER -->|"双通过零篡改"| DONE["11. StopReason.COMPLETED<br/>+ JSONL Trace / SSE 推流 / 断连清理"]
 ```
 
 ---
 
-## 2. 核心设计亮点（v1 冻结范围）
+## 2. 核心工程亮点（v1 + v2 完整范围）
 
-- **核心组件 100% 自研（不依赖编排框架）**：`AgentLoop`、工具注册与校验自愈、上下文管理、防作弊验证器与评测器全部基于原生 `Python 3.11` + `Pydantic v2` + `asyncio` 实现；外部仅引入官方 `openai` SDK（兼容 DeepSeek / 本地 Qwen 双端点）、官方 `mcp` SDK、`python-dotenv` 与 `pytest`。
-- **可控有限状态机 & 多层熔断**：显式终态枚举 `StopReason`（`completed` / `verifier_failed` / `max_steps` / `max_cost` / `loop_detected` / `validation_exhausted` / `error`）；除步数/费用上限外，支持 JSON 键序归一化重复检测、2–3 步周期振荡检测与滑动窗口无写入重读检测。
-- **最小安全防护 & 三级权限门控**：
-  - 每次运行克隆任务仓库到独立临时目录，所有文件操作经 `resolve(strict=False)` + `is_relative_to(root)` 拦截 `../` 与符号链接越界；
-  - `run_pytest` 超时后按平台强杀整棵进程树（Windows `taskkill /F /T /PID` / POSIX `killpg`），并注入 `PYTHONDONTWRITEBYTECODE=1`；
-  - 工具按 `READ_ONLY`（直通）/ `WORKSPACE_WRITE`（沙盒受控 + 禁改测试钩子）/ `HIGH_RISK`（`[y/N]` + `EOF`/超时 Fail-Closed 确认，评测模式支持白名单放行）三级管控。
-- **客观验收 & 防作弊双保险**：事前路径归一化拦截修改测试文件（防 `./tests/`、`src/../tests/` 绕过），事后在独立运行全量 `pytest` 前后双次核验测试文件 SHA-256 指纹快照。
-- **报错分类（Error Taxonomy）**：参数错封装 `ToolResult(ok=False)` 回传模型自愈；网络超时 / 429 / 5xx 走指数退避重试（关闭 `AsyncOpenAI` 隐藏重试防放大）；400 / 401 零重试立刻停止；`edit_file` 写超时先做磁盘字节状态探针防重复副作用。
-- **上下文瘦身 & 跨进程 MCP**：单条大输出按 40% 头 + 60% 尾截断保住 `pytest` 尾部 `AssertionError`；多轮历史支持可开关的 **Observation Masking**（保留最近工作集窗口，绝不删 `tool_call_id`）；内置官方 `FastMCP` 只读 `stdio` Server（封装 `read_file` / `grep`）与动态 Pydantic 校验 Client 适配器（`--use-mcp` 一键切换）。
+- **核心组件 100% 自研（不依赖编排框架）**：`AgentLoop`、工具注册/路由/容错、`PlanState`、`LightweightMemoryManager`、`ContextManager`、二阶段防作弊验证器与并发评测引擎全部基于原生 `Python 3.11 + Pydantic v2 + asyncio` 实现；外部仅使用官方 `openai` SDK（兼容 DeepSeek / 本地 Qwen）、官方 `mcp` SDK、`FastAPI`/`uvicorn`/`aiosqlite` 与 `pytest`。
+- **Plan 动态规划与尾部钉白板**：结构化 `update_plan` 工具强制单时刻最多 1 条 `in_progress`、自动区分正常推进（`plan_updated`）与新线索重排（`plan_replanned`）；最新白板由 `ContextManager` 临时附在末尾消息视图中——**免疫旧输出折叠、防长程中间迷失，且不改早期消息前缀（Prefix Cache 友好）**；连续空转改计划受 `LOOP_DETECTED` 拦截（且不误杀参数校验自愈）。
+- **分层轻量 Memory 与冲突防投毒**：自动加载仓库规则（`AGENTS.md` / `.agent_rules.md`，带预算截断与二进制/越界软链降级）+ JSONL 结构化历史失败经验（坏行跳过、过期过滤、原生中英文词项 Top-K 匹配）；支持**跨主题高重叠冲突检测**与 `annotate` / `suppress` 双策略，并强制包裹在 User 不可信数据区，严格执行 **`系统安全红线 > 项目规则 > 历史经验`** 优先级铁律。
+- **最小安全防护、三级权限与全链路取消清理**：
+  - 每次运行克隆任务仓库到独立临时目录（物理排除 `hidden_tests/`），文件读写强过 `resolve(strict=False)` + `is_relative_to(root)` 拦截 `../` 与软链越界；
+  - `run_pytest` 超时**及外部协程取消（`CancelledError`）**均按平台强杀整棵进程树（Windows `taskkill /F /T /PID` / POSIX `os.killpg`），注入 `PYTHONDONTWRITEBYTECODE=1` 根治 1 秒内等长修改撞 `.pyc` 旧缓存坑；
+  - `ToolRegistry` 提供统一外层超时兜底（对 `run_pytest` 预留 `+5s` 防取消竞态）、Trace 大输出预览上限（防 270KB 日志撑爆 JSONL）与 30+ 工具按任务相关性 Top-K 菜单裁剪。
+- **SWE-bench 风格二阶段验收 + 4 路并发评测**：
+  - 事前 `write_guard` 路径归一化拦截改测试，事后运行前后双次核验公开测试 SHA-256 指纹 + 全量 `pytest`；
+  - 公开全绿后外部注入 `hidden_tests/` 独立终审，精准揪出硬编码/欠泛化修复（归因标签 `OVERFIT_PUBLIC_TESTS`）；
+  - `run_eval_suite` 基于 `asyncio.Semaphore(4)` + `asyncio.Lock` 原子写 `trials.jsonl` + 连续 3 次 0-token 基础设施早停熔断，自动产出分难度（Easy/Medium/Hard）对比表与失败 Bad Case 归因表。
+- **`FastAPI + SSE + SQLite` 服务化**：提供 `GET /health`、`POST /api/v1/runs/stream`、`GET /api/v1/runs`、`GET /api/v1/runs/{run_id}`，含仓库白名单校验（HTTP 403）、并发上限限流（HTTP 429）、15s SSE 心跳保活、**客户端断连 <100ms 取消后台任务/杀孙进程/删沙盒/同步释放槽位防 Starlette/anyio 二次取消泄漏**，以及 `aiosqlite`（WAL 模式）运行历史持久化。
 
 ---
 
-## 3. 首次量化评测与 A/B 调优实验（DeepSeek `deepseek-chat`，5 任务 × 3 次）
+## 3. 真实量化评测与跨模型 A/B 调优数据
 
-在自建 5 任务基准（`benchmarks/task_01` ~ `task_05`，涵盖限流器边界、INI 引号解析、LRU 缓存状态、购物车可变默认参数与折扣、DAG 拓扑排序与环检测）上运行了 **开/关旧输出折叠 A/B 对照与窗口调优复测**（每组 15 趟）：
+### 3.1 DeepSeek `deepseek-chat`：12 题梯度基准 × 2 次（工作集感知折叠三组对照）
 
-| 实验组 | 折叠配置 | Pass@1 | 通过/总计 | 平均步数 | 平均 Prompt Tokens | 平均总 Tokens | 平均延迟 | 平均费用 (USD) |
+基准涵盖 5 Easy（`task_01~05`）+ 4 Medium（`task_06~09`）+ 3 Hard（`task_10~12`，5–6 文件多跳耦合），每组 24 趟（批次 `eval-20261208-053232-ee3d03` & `eval-20261208-054419-c7006f`）：
+
+| 实验组 | 折叠配置 | 整体 Pass@1 | Easy (10) | Medium (8) | **Hard (6)** | **Hard 均 Prompt Tokens** | **Hard Token 节省** | 整体均 Prompt Tokens |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| **Baseline** (`masking_off`) | 关闭折叠 | **100.0%** | **15/15** | 4.80 | 14,003.4 | 14,791.5 | 7.17s | \$0.004648 |
-| **初版折叠** (`keep=2`) | 窗口小于 3 文件工作集 → Context Thrashing | 53.3% | 8/15 | 11.67 | 34,505.7 (+146.4%) | 35,552.3 (+140.4%) | 11.05s | \$0.010468 |
-| **调优折叠** (`keep=4` + 周期检测) | 覆盖 3–4 文件工作集 + 非诱导占位符 | **100.0%** | **15/15** | 4.87 | **12,926.5 (-7.7%)** | **13,676.3 (-7.5%)** | **6.62s (-7.7%)** | **\$0.004315 (-7.2%)** |
+| **Baseline** (`masking_off`) | 关闭折叠 | **100.0% (24/24)** | 100% | 100% | **100.0% (6/6)** | **103,074.2** | Baseline | 47,265.2 |
+| **初版固定窗口** (`keep=4`) | 固定计数窗口 | 66.7% (16/24) | 100% | 75.0% | **0.0% (0/6)** ❌ | 44,652.3 *(8 条早停)* | 无效 *(全 `LOOP_THRASHING`)* | 35,523.6 |
+| **工作集感知折叠** (`keep=2, files=6`) | 保护 6 活跃源码 + 折 `grep`/已改旧码 | **95.8% (23/24)** | 100% | 87.5% | **100.0% (6/6)** ✅ | **91,634.7** | **-11.1% (-11,440/趟)** ✅ | 49,291.2 (+4.3%) |
 
-> **关键发现与统计边界说明**：
-> - **主要对比指标为 Token 成本与延迟**：初版 `keep=2` 在 2 文件任务 `task_01` 上立省 **43.5% Token**，但在 3 文件任务（`task_03_lru_cache`、`task_05_task_dag`）上因工作集大于保护窗口触发 3 文件循环重读；调优为 `keep=4` 并升级周期振荡检测后，复测全绿（`task_01` 单任务仍净省 **29.7%**），平均 Prompt Tokens 与延迟均下降 **7.7%**。
-> - **样本量局限声明**：v1 评测集规模较小（5 条短步数任务 × 3 次），成功率差异易受采样随机波动影响；在更长步数（10–30 步）的多文件仓库中，Observation Masking 的 Token 压缩收益将进一步放大（留待 v2 扩容至 10+ 任务复测）。
+> **关键发现**：固定计数窗口 `keep=4` 在 v1 的 3 文件小题上有效（15/15，省 7.7%），但扩到 5–6 文件 Hard 题后立刻因工作集大于窗口坍塌至 **0/6**；升级为**工作集感知折叠**后 Hard 组满血恢复 **6/6 (100%)** 且净省 **11.1%** Prompt Tokens（`task_10` 降 ~30%、`task_12 #2` 从 167k 降至 119k 省 **29%**）——这一设计也与后来走读 `Gemini CLI` 源码看到的 `RETRIEVAL_TOOL_NAMES_EXEMPT_FROM_COLLAPSE` 高度一致。
+
+### 3.2 Qwen `Qwen3.5-122B-A10B`：20 题全量基准 + `hidden_tests/` 隐藏终审 + 4 路并发
+
+基准扩充至 **20 题**（5 Easy + 8 Medium + 7 Hard，`task_01` ~ `task_20`，全量配齐 `hidden_tests/`），4 路并发跑 40 趟（批次 `eval-20261208-060124-989dd1`）：
+
+| 实验组 | 整体 Pass@1（公开+隐藏双过） | Easy (5) | Medium (8) | Hard (7) | 均步数 | 均 Prompt Tokens | 均单趟耗时 | 4 路并发墙钟提速 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **`masking_off`** | **95.0% (19/20)** | 80% | **100%** | **100%** | 11.35 | 85,792.9 | 39.63s | 累计 1,792s → 实际 ~8.7m (**3.43×**) |
+| **`masking_on` (`keep=2, files=6`)** | **85.0% (17/20)** | 80% | 87.5% | 85.7% | 13.60 | 90,141.2 | 49.97s | 单任务最高省 **53.0%** (`task_13`) / **33.3%** (`task_12`) |
+
+> **隐藏终审实战战果**：20 题实测中，SWE-bench 风格 `hidden_tests/` 真实活捉 **3 趟“公开测试全绿、隐藏测试失败（`OVERFIT_PUBLIC_TESTS`）”**（如 `task_02_ini_parser` 仅修 `#` 注释漏了 `;` 注释），验证了仅靠锁死公开测试无法防止修复欠泛化/硬编码。
 
 ---
 
-## 4. 真实工程踩坑与源码对照沉淀
+## 4. 5 类故障注入演练与核心知识沉淀
 
-本仓库坚持“每次故障用 Trace 定位并写回归测试”，详细排障记录见 [docs/notes/failures.md](docs/notes/failures.md)，`mini-swe-agent` 源码对照见 [docs/notes/harness_reading.md](docs/notes/harness_reading.md)：
+仓库提供一键确定性故障注入脚本（`scripts/fault_injection.py`），5/5 全部稳定复现并落盘真实 JSONL Trace：
+1. **工具超时**：自定义慢工具 `803ms` 统一兜底中止 + `run_pytest` `1238ms` 强杀 Windows 孙进程树；
+2. **270KB 超大输出**：上下文头尾截断至 2,000 字符（保住尾部 `AssertionError`），JSONL Trace 预览压至 **4,465 字节（-98.3%）**；
+3. **跨主题冲突 Memory**：精准捕获不同 `topic` 下的正反矛盾经验，`suppress` 策略拦截冲突条目仅放行干净经验；
+4. **一次挂 30 个工具**：核心常驻 + 相关性 Top-K 裁剪为 10 个，每轮直省 **51.1%** Schema 字符并精准保留任务相关工具；
+5. **穿插重读未改文件**：绕过旧纯只读滑窗的重叠重读在第 3 步先发提醒、第 5 步果断 `LOOP_DETECTED` 熔断（且 ≥50% 重叠阈值放行正常翻页衔接）。
 
-1. **多文件上下文抖动（Context Thrashing）**：`keep_recent_tool_messages=2` 小于 3 文件工作集，诱发 `cache.py → test_cache.py → stats.py` 无限循环重读并绕过 1 步判重 → 窗口调至 `4`、优化占位符措辞并升级 2–3 步周期与滑窗无写入重读检测后，`Pass@1` 从 53.3% 恢复至 100%。
-2. **真实 502 触发双层重试放大（Retry Amplification）**：`AsyncOpenAI` 默认隐藏 `max_retries=2` 与外层 `call_llm_with_retry(max_retries=3)` 乘法叠加出 $(1+2)\times(1+3)=12$ 次请求，单趟 502 空等 70s → 显式设 `AsyncOpenAI(max_retries=0)` 统一收口重试观测，并增加评测批次连续 3 次 0-token 故障早停熔断。
-3. **1 秒内等长修复撞 CPython `.pyc` 旧缓存**：Agent 在同一整数秒内将 `a - b` 改为等长 5 字节的 `a + b`，因 `.pyc` 头仅校验整数秒 `mtime` 与字节大小导致二次 `pytest` 误读旧字节码报假失败 → 沙盒子进程统一注入 `PYTHONDONTWRITEBYTECODE=1` 一行根治。
-4. **Windows 下 `run_pytest` 超时孙进程残留**：`proc.kill()` 在 Windows 仅杀父进程，派生孙进程滞留锁死沙盒临时目录 → 超时后在 Windows 调 `taskkill /F /T /PID`（POSIX 用 `os.killpg`），单测实测验证孙进程 PID 彻底退出。
+**深度技术与面试文档直达**：
+- 排障演进实录（含 13 条真实踩坑与 Trace 定位）：[docs/notes/failures.md](docs/notes/failures.md)
+- 开源/业界架构对照（`mini-swe-agent` + `Gemini CLI` 真实源码 + `Claude Code` 官方架构）：[docs/notes/harness_reading.md](docs/notes/harness_reading.md)
+- Session / Memory / RAG 边界与选型笔记：[docs/notes/session_memory_rag.md](docs/notes/session_memory_rag.md)
+- 面试 5 大挖坑点与三层防反杀手册（100% 绑定本仓库真实代码与 Trace）：[docs/interview/hooks.md](docs/interview/hooks.md)
 
 ---
 
@@ -69,42 +94,54 @@ flowchart LR
 
 ```text
 src/agent_harness/
-  config.py          # 双 API（DeepSeek / Qwen）强类型配置与 SecretStr 脱敏
+  config.py          # 双 API（DeepSeek / Qwen）强类型配置、SecretStr 脱敏与全部护栏开关
   schemas.py         # 核心协议契约（Role / StopReason / ToolCall / ToolResult / TraceEvent）
   trace.py           # 单行追加 + 立即 flush 的 JSONL Trace 写入器（支持实时回调）
-  cli.py             # doctor / run（带实时步骤回显）/ eval 命令行入口
-  sandbox/           # 临时目录克隆隔离、路径白名单、Windows/POSIX 进程树强杀
-  tools/             # 4 个 Pydantic 工具、三级权限门控、stdio MCP Server & Client 桥接
-  context/           # 40%/60% 头尾截断与可开关 Observation Masking
+  cli.py             # doctor / run / eval（支持并发与分层）/ serve 命令行入口
+  sandbox/           # 临时副本隔离（物理排除 hidden_tests）、路径白名单、超时/取消进程树强杀
+  tools/             # 4 个内置 Pydantic 工具、三级权限门控、30→12 工具筛选、stdio MCP 桥接
+  plan/              # PlanState 结构化白板、update_plan 动态重规划工具
+  memory/            # AGENTS.md 项目规则加载、JSONL 失败经验检索、跨主题冲突检测与 suppress 策略
+  context/           # 40%/60% 头尾截断、工作集感知 Observation Masking、尾部钉 Plan 白板
   loop/              # 异步 AgentLoop、LLMClient 协议、分类退避重试、SHA-256+pytest 验证器
-  evals/             # 基准加载、串行故障隔离跑批、trials.jsonl 实时落盘与 A/B 报告器
-benchmarks/          # 5 个自建迷你 Bug 任务仓库（task_01 ~ task_05）
-tests/               # 34 条离线单测与跨进程集成测试（覆盖沙盒/权限/Loop/防作弊/折叠/MCP/评测）
-docs/                # failures.md 排障日志、harness_reading.md 源码对照、hooks.md / reviews.md
+  evals/             # 20 题基准加载、SWE-bench hidden_tests 终审、Semaphore 并发与归因报告器
+  server/            # FastAPI + SSE 服务化（断连全清理/白名单403/限流429）与 aiosqlite 历史存储
+benchmarks/          # 20 个梯度多文件任务仓（task_01 ~ task_20，全配 tests/ + hidden_tests/）
+scripts/             # fault_injection.py（一键运行 5 类确定性故障注入演练）
+tests/               # 52 条离线与跨进程/真实 Uvicorn TCP 集成单测（零回归）
+docs/                # failures.md、harness_reading.md、session_memory_rag.md、hooks.md、reviews.md
 ```
 
 ---
 
 ## 6. 本地环境与一键复现命令
 
-核心依赖：`Python >= 3.11`、`pydantic>=2.0`、`openai>=1.50`、`python-dotenv`、`mcp>=1.0`、`pytest>=8.0`（默认在本地 conda 环境 `agentforge` 下验证通过）。
+核心依赖：`Python >= 3.11`、`pydantic>=2.0`、`openai>=1.50`、`python-dotenv`、`mcp>=1.0`、`fastapi`、`uvicorn`、`aiosqlite`、`httpx`、`pytest>=8.0`（默认在本地 conda 环境 `agentforge` 下验证通过）。
 
 ```bash
 # 1. 复制环境变量模板并填入 DEEPSEEK_API_KEY 或课题组 QWEN_API_KEY（.env 已加入 .gitignore）
 cp .env.example .env
 
-# 2. 运行全量 34 条自动化单测（含 Windows 进程树强杀、跨进程 stdio MCP、5 基准自检）
-pytest -v
+# 2. 运行全量 52 条自动化单测（含 20 题沙盒隔离自检、Windows 进程树强杀、MCP、真实 Uvicorn TCP SSE 断连清理）
+PYTHONPATH=src pytest -v
 
 # 3. 环境与双 API 配置自检（API Key 自动脱敏）
 PYTHONPATH=src python -m agent_harness.cli doctor
 
-# 4. 在单个仓库上运行 Coding Agent（带终端实时步骤回显；可选 --use-mcp 走 stdio MCP Server）
+# 4. 一键运行 5 类确定性故障注入演练（落盘 5 份 Trace 与汇总 JSON）
+PYTHONPATH=src python scripts/fault_injection.py --output-dir runs/fault_injection
+
+# 5. 在单个仓库上运行 Coding Agent（支持 --use-mcp / --no-plan / --no-memory / --no-masking）
 PYTHONPATH=src python -m agent_harness.cli --provider deepseek run \
-  --repo benchmarks/task_01_rate_limiter \
-  --task "定位并修复限流器 Bug，确保 pytest 全部通过" \
+  --repo benchmarks/task_06_invoice_ledger \
+  --task "阅读 AGENTS.md、源码与测试，修复账单精度、折后计税与锁定汇率退款 Bug，确保 pytest 通过" \
   --auto-approve-pytest
 
-# 5. 一键复现 5 任务 × 3 次开/关折叠 A/B 评测（结果落盘至 runs/<eval_id>/report.md）
-PYTHONPATH=src python -m agent_harness.cli --provider deepseek eval --repeats 3 --ab -y
+# 6. 一键复现 20 题 × 4 路并发 A/B 评测（含 SWE-bench hidden_tests 终审与工作集感知折叠）
+PYTHONPATH=src python -m agent_harness.cli --provider qwen eval \
+  --repeats 1 --ab --concurrency 4 --max-steps 25 \
+  --keep-recent-tools 2 --working-set-files 6 -y
+
+# 7. 启动 FastAPI + SSE 服务（含 SQLite 运行历史查询与客户端断连清理）
+PYTHONPATH=src python -m agent_harness.cli serve --host 127.0.0.1 --port 8000 --max-concurrency 4
 ```
