@@ -42,7 +42,7 @@
 - **根因**：CPython 的线程没有强制取消机制，阻塞式 `sys.stdin.readline()` 不会响应协程取消。
 - **改进后的做法与取舍（修复）**：
   - v1 阶段保留该轻量实现（CLI 交互场景极少连续无人值守超时，且批量评测走 `AutoApprovePolicy` 不触碰 `stdin`）；
-  - 待 v2 接入 `FastAPI + SSE` 后，将高危审批改为基于 `asyncio.Future` / 审批队列的纯异步事件等待，彻底摆脱阻塞式 `stdin` 线程。
+  - 当前 Web 服务在临时副本中执行工具，可选 Docker 运行 pytest。服务使用白名单 `AutoApprovePolicy`，高风险操作仅放行 `run_pytest`，修改仍经过测试文件保护。面向生产环境的人工审批可再接入异步审批队列。
   - 同步留档一条防作弊提醒：11/28 实现“禁止修改测试文件”的 `write_guard` 时，必须先经 `sandbox.resolve_path()` + `to_relative_posix()` 规范化路径，绝不能直接对原始参数做 `startswith("tests/")`，否则会被 `./tests/...` 或 `src/../tests/...` 绕过。
 
 ### [2026-11-26] loop/engine：重复工具调用鬼打墙（含 JSON 键序变化）与 A-B-A-B 振荡边界
@@ -261,3 +261,10 @@
   - 在 `server/app.py` 中将 `active_tasks.pop(run_id, None)` 改为无 `await` 的同步释放，并双保险写入 `_run_agent_job()` 与 `_sse_generator()` 两层 `finally:`，同时用 `asyncio.shield` 保护断连后的 SQLite `status="cancelled"` 收尾落盘；
   - 在 `sandbox/process.py` 增加 `except asyncio.CancelledError:` 分支立即强杀整棵子进程树并关闭输出读取协程，在 `loop/engine.py` 补写 `run_cancelled` Trace 事件；
   - 回归单测 `test_client_disconnect_cancels_agent_cleans_sandbox_and_marks_sqlite_cancelled` 与 `test_cancelled_subprocess_kills_grandchild_and_unlocks_sandbox` 实测在真实 Uvicorn TCP 断连后 **<100ms** 完成全链路回收（槽位归零、沙盒删除、孙进程退出、SQLite 标 `cancelled`、Trace 落 `run_cancelled`）。
+
+### [2026-12-08] sandbox/docker：公开验收与隐藏终审共用双模式沙盒
+
+local 模式由宿主进程树执行 pytest。Docker 模式将仓库临时副本挂载到 `/workspace`，容器使用 `--network none`、`--read-only` 以及 CPU、内存和 PID 限额。公开验收通过后才注入 `hidden_tests/`，终审继续使用当前沙盒模式。
+
+- 在只读根文件系统中，用 `-o cache_dir=/tmp/pytest_cache` 把 pytest 缓存放到容器 tmpfs，避免污染工作区。
+- 命令超时或协程取消时，执行 `docker rm -f` 清理容器。集成测试检查网络不可达、配额生效、根目录只读、工作区没有 pytest 缓存，以及超时后没有沙盒容器残留。
