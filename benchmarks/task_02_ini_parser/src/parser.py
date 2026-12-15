@@ -3,7 +3,7 @@
 Rules:
 - Sections are declared as `[section_name]`; keys before any section go to `"DEFAULT"`.
 - Blank lines and comment lines starting with `#` or `;` are ignored.
-- Inline comments starting with `#` outside double quotes are stripped.
+- Inline comments starting with `#` or `;` outside double quotes are stripped.
 - Values may be wrapped in double quotes (which are stripped) and may contain `#` or `=`.
 - Unquoted values may also contain `=` (only the first `=` separates key and value).
 """

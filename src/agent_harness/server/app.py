@@ -319,6 +319,7 @@ def create_app(
                             memory_file=cfg.memory_file,
                             max_rules_chars=cfg.max_project_rules_chars,
                             top_k=cfg.max_memory_lessons,
+                            tag_pairs=cfg.memory_tag_pairs,
                             max_lessons_chars=cfg.max_memory_lessons_chars,
                             conflict_policy=ConflictPolicy(cfg.memory_conflict_policy),
                         )

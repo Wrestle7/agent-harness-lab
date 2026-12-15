@@ -1,6 +1,6 @@
 """强类型配置加载模块（Pydantic v2 + python-dotenv）。
 
-支持双 API Profile（deepseek / qwen）自由切换，并在运行前由 CLI 进行选择与确认：
+每个服务使用独立 API Profile，并在运行前由 CLI 进行选择与确认：
 1. 使用 SecretStr 保护所有 API Key，防止打印配置或写入日志时意外泄露明文。
 2. 环境变量优先于 .env 文件（load_dotenv(override=False)），符合 12-Factor 规范。
 3. 所有熔断阈值在启动时即完成强类型校验（Fail-Fast），避免运行时才暴露非法配置。
@@ -16,11 +16,15 @@ from typing import Literal
 from dotenv import load_dotenv
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 
+from agent_harness.closeout import CloseoutConfig
+
 
 _PLACEHOLDER_KEYS = {
     "",
     "your_personal_deepseek_api_key_here",
     "your_qwen_api_key_here",
+    "your_ark_api_key_here",
+    "your_siliconflow_api_key_here",
 }
 
 
@@ -29,6 +33,8 @@ class LLMProvider(StrEnum):
 
     DEEPSEEK = "deepseek"
     QWEN = "qwen"
+    ARK = "ark"
+    SILICONFLOW = "siliconflow"
 
 
 class SandboxMode(StrEnum):
@@ -57,8 +63,27 @@ class LLMProfile(BaseModel):
         return raw not in _PLACEHOLDER_KEYS
 
 
+def _paid_profiles(*, load_keys: bool = False) -> dict[LLMProvider, LLMProfile]:
+    """评测使用的两个指定版本，密钥仅发往相应服务的固定地址。"""
+    return {
+        LLMProvider.ARK: LLMProfile(
+            provider=LLMProvider.ARK,
+            api_key=SecretStr(os.getenv("ARK_API_KEY", "").strip() if load_keys else ""),
+            base_url="https://ark.cn-beijing.volces.com/api/v3",
+            model="doubao-seed-2-0-mini-260428",
+        ),
+        LLMProvider.SILICONFLOW: LLMProfile(
+            provider=LLMProvider.SILICONFLOW,
+            api_key=SecretStr(os.getenv("SILICONFLOW_API_KEY", "").strip() if load_keys else ""),
+            base_url="https://api.siliconflow.cn/v1",
+            model="Qwen/Qwen3-30B-A3B-Instruct-2507",
+        ),
+    }
+
+
 def _default_profiles() -> dict[LLMProvider, LLMProfile]:
     return {
+        **_paid_profiles(),
         LLMProvider.DEEPSEEK: LLMProfile(
             provider=LLMProvider.DEEPSEEK,
             api_key=SecretStr(""),
@@ -90,6 +115,8 @@ class AgentConfig(BaseModel):
     # 熔断与自愈阈值
     max_steps: int = Field(default=20, ge=1, le=200)
     max_cost_usd: float = Field(default=0.50, gt=0.0)
+    # 仅将人民币估算值折算到原有的美元预算，非实时汇率。对照报告直接用人民币。
+    budget_cny_per_usd: float = Field(default=7.0, gt=0, allow_inf_nan=False)
     tool_timeout_sec: float = Field(default=30.0, gt=0.0)
     max_validation_retries: int = Field(default=3, ge=1, le=10)
     loop_repeat_threshold: int = Field(default=3, ge=2, le=20)
@@ -99,6 +126,8 @@ class AgentConfig(BaseModel):
     enable_observation_masking: bool = Field(default=True)
     keep_recent_tool_messages: int = Field(default=2, ge=0, le=20)
     protect_unique_read_files: int = Field(default=6, ge=0, le=20)
+    read_window_chars: int = Field(default=0, ge=0, le=200_000)
+    retain_observation_chars: int = Field(default=64_000, ge=0, le=500_000)
 
     # v2 执行计划（Plan）、轻量记忆（Memory）与故障防护配置
     enable_plan_tool: bool = Field(default=True)
@@ -106,11 +135,22 @@ class AgentConfig(BaseModel):
     memory_file: Path = Field(default=Path(".agent_harness/failure_memory.jsonl"))
     max_project_rules_chars: int = Field(default=3_000, ge=200, le=50_000)
     max_memory_lessons: int = Field(default=3, ge=0, le=20)
+    memory_tag_pairs: bool = False
     max_memory_lessons_chars: int = Field(default=1_500, ge=200, le=20_000)
     memory_conflict_policy: Literal["annotate", "suppress"] = Field(default="annotate")
     max_tools_per_turn: int = Field(default=12, ge=1, le=100)
     max_trace_tool_content_chars: int = Field(default=4_000, ge=200, le=50_000)
     max_redundant_reads: int = Field(default=3, ge=2, le=20)
+    legacy_file_read_count: bool = False
+    progress_reminder: bool = True
+    closeout: CloseoutConfig = Field(default_factory=CloseoutConfig)
+    edit_feedback: Literal["minimal", "preview", "snapshot"] = "preview"
+    retrieval: Literal["off", "map", "references", "hybrid", "graph"] = "off"
+    explore: bool = False
+    explore_evidence: bool = False
+    retrieval_packages_only: bool = False
+    skills: bool = False
+    match_skills: bool = False
 
     # 沙盒隔离后端（local 默认零回归 / docker 容器断网与配额隔离）
     sandbox_mode: SandboxMode = Field(default=SandboxMode.LOCAL)
@@ -145,8 +185,24 @@ class AgentConfig(BaseModel):
         target = LLMProvider(provider)
         return self.model_copy(update={"provider": target})
 
-    def estimate_cost_usd(self, prompt_tokens: int, completion_tokens: int) -> float:
+    def estimate_cost_cny(self, prompt_tokens: int, completion_tokens: int, cached: int = 0) -> float | None:
+        """指定版本常规在线文本单价，分档依据为本次请求全部输入。"""
+        if not 0 <= cached <= prompt_tokens or completion_tokens < 0:
+            raise ValueError("Token 用量无效")
+        if self.provider == LLMProvider.ARK:
+            multiplier = 1 if prompt_tokens <= 32 * 1024 else (2 if prompt_tokens <= 128 * 1024 else 4)
+            amount = ((prompt_tokens - cached) * 0.20 + cached * 0.04 + completion_tokens * 2) * multiplier
+        elif self.provider == LLMProvider.SILICONFLOW:
+            amount = prompt_tokens * 0.70 + completion_tokens * 2.80
+        else:
+            return None
+        return round(amount / 1_000_000, 8)
+
+    def estimate_cost_usd(self, prompt_tokens: int, completion_tokens: int, cached: int = 0) -> float:
         """根据当前激活提供方的单价估算单次调用费用（USD）。"""
+        cny = self.estimate_cost_cny(prompt_tokens, completion_tokens, cached)
+        if cny is not None:
+            return round(cny / self.budget_cny_per_usd, 8)
         profile = self.active_profile
         input_cost = (prompt_tokens / 1_000_000) * profile.input_price_per_1m_usd
         output_cost = (completion_tokens / 1_000_000) * profile.output_price_per_1m_usd
@@ -172,6 +228,7 @@ class AgentConfig(BaseModel):
         selected_sandbox = SandboxMode(str(raw_sandbox).strip().lower())
 
         profiles = {
+            **_paid_profiles(load_keys=True),
             LLMProvider.DEEPSEEK: LLMProfile(
                 provider=LLMProvider.DEEPSEEK,
                 api_key=SecretStr(os.getenv("DEEPSEEK_API_KEY", "")),
@@ -205,6 +262,7 @@ class AgentConfig(BaseModel):
             temperature=float(os.getenv("AGENT_TEMPERATURE", "0.0")),
             max_steps=int(os.getenv("AGENT_MAX_STEPS", "20")),
             max_cost_usd=float(os.getenv("AGENT_MAX_COST_USD", "0.50")),
+            budget_cny_per_usd=float(os.getenv("AGENT_BUDGET_CNY_PER_USD", "7")),
             tool_timeout_sec=float(os.getenv("AGENT_TOOL_TIMEOUT_SEC", "30")),
             max_validation_retries=int(os.getenv("AGENT_MAX_VALIDATION_RETRIES", "3")),
             loop_repeat_threshold=int(os.getenv("AGENT_LOOP_REPEAT_THRESHOLD", "3")),
@@ -212,6 +270,7 @@ class AgentConfig(BaseModel):
             enable_observation_masking=enable_masking,
             keep_recent_tool_messages=int(os.getenv("AGENT_KEEP_RECENT_TOOL_MESSAGES", "2")),
             protect_unique_read_files=int(os.getenv("AGENT_PROTECT_UNIQUE_READ_FILES", "6")),
+            retain_observation_chars=int(os.getenv("AGENT_RETAIN_OBSERVATION_CHARS", "64000")),
             enable_plan_tool=enable_plan_tool,
             enable_memory=enable_memory,
             memory_file=Path(os.getenv("AGENT_MEMORY_FILE", ".agent_harness/failure_memory.jsonl")),

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import posixpath
+import re
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -36,6 +37,9 @@ class ContextPolicy(BaseModel):
         description="工作集感知折叠：>0 时额外保护最近 N 个未编辑/未重读的唯一文件 read_file 原文，同时更早折叠 grep/旧 pytest/已编辑旧源码",
     )
     min_chars_to_mask: int = Field(default=200, ge=50, le=10_000)
+    protect_edit_snapshots: bool = False
+    read_window_chars: int = Field(default=0, ge=0, le=200_000)
+    retain_observation_chars: int = Field(default=0, ge=0, le=500_000)
 
 
 class TruncationResult(BaseModel):
@@ -152,6 +156,9 @@ def _find_fresh_working_set_indices(
     messages: list[dict[str, Any]],
     tool_meta: dict[str, tuple[str, str]],
     max_unique_files: int,
+    failed_calls: set[str] | None = None,
+    protect_edit_snapshots: bool = False,
+    read_window_chars: int = 0,
 ) -> set[int]:
     """找出当前仍处于“活跃工作集”的最新 read_file 消息索引：
     - 同一文件只保留最新 1 次读取；
@@ -165,6 +172,8 @@ def _find_fresh_working_set_indices(
         if msg.get("role") != Role.TOOL.value:
             continue
         call_id = str(msg.get("tool_call_id", ""))
+        if failed_calls and call_id in failed_calls:
+            continue
         name, norm_path = tool_meta.get(call_id, ("", ""))
         if not norm_path:
             continue
@@ -175,9 +184,65 @@ def _find_fresh_working_set_indices(
         elif name == "edit_file":
             # 文件已被修改，修改前读到的旧源码立刻标记过期以便折叠
             fresh_by_path.pop(norm_path, None)
+            if protect_edit_snapshots:
+                fresh_by_path[norm_path] = idx
 
-    recent_indices = list(fresh_by_path.values())[-max_unique_files:]
+    ordered = list(fresh_by_path.values())
+    recent_indices = ordered[-max_unique_files:]
+    if read_window_chars and len(ordered) > max_unique_files:
+        # 保持原窗口下限。小文件合计仍在预算内时，按最近使用顺序扩展到至多两倍。
+        used = sum(len(messages[i].get("content") or "") for i in recent_indices)
+        for i in reversed(ordered[-2 * max_unique_files:-max_unique_files]):
+            used += len(messages[i].get("content") or "")
+            if used > read_window_chars:
+                break
+            recent_indices.append(i)
     return set(recent_indices)
+
+
+def visible_lines(content: str) -> list[int]:
+    """只统计编号输出里交给模型的行。若发生头尾截断，忽略截断处可能不完整的一行。"""
+    head, marker, tail = content.partition("\n\n... [输出过长已头尾截断")
+    if marker:
+        head = head.rpartition("\n")[0]
+        content = head + "\n" + tail.partition("\n\n")[2]
+    return [int(i) for i in re.findall(r"^L([0-9]{1,9}): ", content, re.MULTILINE)]
+
+
+def _retain_extra_observations(messages, indices, protected, meta, failed_calls, limit):
+    """在最近消息与工作集的基础上填充剩余字符，保留互补片段，排除失效代码。"""
+    remaining = limit - sum(len(messages[i].get("content") or "") for i in protected)
+    covered: dict[str, set[int]] = {}
+    changed: set[str] = set()
+    for idx in reversed(indices):
+        if remaining <= 0:
+            break
+        msg = messages[idx]
+        key = msg.get("tool_call_id")
+        name, path = meta.get(key, ("", ""))
+        content = msg.get("content") or ""
+        if name == "update_plan":
+            # 计划由最新白板单独钉在末尾，不补回已经失效的旧计划。
+            continue
+        if key in failed_calls:
+            if name != "run_pytest":
+                continue
+        if name == "edit_file" and path:
+            if path in changed:
+                continue
+            changed.add(path)
+        if name == "read_file" and path:
+            if path in changed:
+                continue
+            lines = set(visible_lines(content))
+            known = covered.setdefault(path, set())
+            if lines and lines <= known:
+                continue
+            if idx in protected or len(content) <= remaining:
+                known.update(lines)
+        if idx not in protected and len(content) <= remaining:
+            protected.add(idx)
+            remaining -= len(content)
 
 
 class ContextManager:
@@ -199,6 +264,7 @@ class ContextManager:
         messages: list[dict[str, Any]],
         *,
         live_plan_board: str | None = None,
+        failed_calls: set[str] | None = None,
     ) -> MaskingResult:
         """发送给 LLM 前构造轻量请求视图：
         1. 折叠保护窗口之外的较长旧 role='tool' 正文；
@@ -219,7 +285,13 @@ class ContextManager:
                     messages,
                     tool_meta,
                     self.policy.protect_unique_read_files,
+                    failed_calls,
+                    self.policy.protect_edit_snapshots,
+                    self.policy.read_window_chars,
                 )
+            if self.policy.retain_observation_chars and self.policy.protect_unique_read_files > 0:
+                _retain_extra_observations(messages, tool_indices, protected, tool_meta,
+                                           failed_calls or set(), self.policy.retain_observation_chars)
         else:
             protected = set(tool_indices)
 

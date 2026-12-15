@@ -15,6 +15,7 @@ from __future__ import annotations
 import asyncio
 import json
 import shutil
+import subprocess
 import sys
 import time
 from collections import Counter
@@ -24,8 +25,9 @@ from pathlib import Path
 from typing import Literal
 from uuid import uuid4
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from agent_harness.closeout import CloseoutConfig, CloseoutState, Requirement
 from agent_harness.config import AgentConfig
 from agent_harness.loop import (
     AgentLoop,
@@ -37,6 +39,7 @@ from agent_harness.loop import (
 from agent_harness.memory import ConflictPolicy, LightweightMemoryManager, MemoryBundle
 from agent_harness.plan import PlanState, create_plan_tool
 from agent_harness.sandbox import SandboxWorkspace, run_subprocess_in_sandbox
+from agent_harness.sandbox.patch import export_patch
 from agent_harness.schemas import StopReason
 from agent_harness.tools import AutoApprovePolicy, StdioMCPClient, create_builtin_registry
 
@@ -56,6 +59,12 @@ class BenchmarkTask(BaseModel):
     difficulty: DifficultyLevel = "easy"
     prompt: str = Field(min_length=1)
     repo_path: Path
+    requirements: tuple[Requirement, ...] = ()
+
+    @field_validator("requirements")
+    @classmethod
+    def valid_checklist(cls, items: tuple[Requirement, ...]) -> tuple[Requirement, ...]:
+        return CloseoutConfig(coverage=True, requirements=items).requirements
 
 
 class TrialResult(BaseModel):
@@ -83,7 +92,53 @@ class TrialResult(BaseModel):
     cost_usd: float = Field(default=0.0, ge=0.0)
     latency_sec: float = Field(default=0.0, ge=0.0)
     trace_path: str | None = None
+    patch_path: str | None = None
+    patch_error: str | None = None
     error: str | None = None
+    closeout: CloseoutState | None = None
+    hidden_ms: float = Field(default=0, ge=0)
+
+    @property
+    def completed_and_passed(self) -> bool:
+        return self.passed and self.stop_reason == StopReason.COMPLETED.value
+
+
+def closeout_metrics(trials: list[TrialResult]) -> dict[str, int | float | None]:
+    """不把未送隐藏终审的提交当成通过，也不把基础设施异常当作提前交卷。"""
+    n = len(trials)
+    normal = [t for t in trials if t.stop_reason == StopReason.COMPLETED.value]
+    judged = [t for t in normal if t.verifier_reason in {"public_and_hidden_passed", "hidden_tests_failed"}]
+    failed = sum(t.hidden_passed is False for t in judged)
+    passed = sum(t.passed for t in trials)
+    delivered = sum(t.completed_and_passed for t in trials)
+    states = [t.closeout for t in trials if t.closeout is not None]
+    tokens = sum(t.total_tokens for t in trials)
+    mapped = [e for s in states for e in s.evidence.values() if e.tests]
+    verified = sum(s.verified for s in states)
+    exposed = sum(bool(s.hint_count or s.budget_count or s.board_count) for s in states)
+
+    def ratio(a: int, b: int) -> float | None:
+        return round(a / b, 6) if b else None
+
+    return dict(
+        trials=n, passed=passed, pass_rate=ratio(passed, n), normal_stops=len(normal),
+        delivered=delivered, delivery_rate=ratio(delivered, n), passed_without_delivery=passed - delivered,
+        judged_submissions=len(judged), premature=failed, premature_rate=ratio(failed, len(judged)),
+        errors=sum(t.stop_reason == StopReason.ERROR.value for t in trials),
+        tokens=tokens, tokens_per_pass=ratio(tokens, passed), tokens_per_delivery=ratio(tokens, delivered),
+        observed=len(states), exposed=exposed, exposure_rate=ratio(exposed, len(states)),
+        completion_exposed=sum(s.hint_count > 0 for s in states),
+        coverage_exposed=sum(s.board_count > 0 for s in states),
+        budget_exposed=sum(s.budget_count > 0 for s in states),
+        rejected=sum(s.rejected for s in states), mapped=len(mapped), verified=verified,
+        coverage_rate=ratio(verified, len(mapped)),
+        manual=sum(not e.tests for s in states for e in s.evidence.values()),
+        public_checks=sum(s.public_runs for s in states), proactive_checks=sum(s.proactive_runs for s in states),
+        coverage_checks=sum(s.coverage_runs for s in states),
+        verifier_ms=round(sum(s.verifier_ms for s in states), 3),
+        self_test_ms=round(sum(s.self_test_ms for s in states), 3),
+        hidden_ms=round(sum(t.hidden_ms for t in trials), 3),
+    )
 
 
 class VariantSummary(BaseModel):
@@ -103,6 +158,7 @@ class VariantSummary(BaseModel):
     avg_cost_usd: float = Field(ge=0.0)
     avg_latency_sec: float = Field(ge=0.0)
     stop_reason_counts: dict[str, int] = Field(default_factory=dict)
+    closeout: dict[str, float | int | None] = Field(default_factory=dict)
     per_task_pass_rate: dict[str, float] = Field(default_factory=dict)
     per_difficulty_stats: dict[str, dict[str, float | int]] = Field(default_factory=dict)
 
@@ -172,6 +228,7 @@ def summarize_variant(
             avg_total_tokens=0.0,
             avg_cost_usd=0.0,
             avg_latency_sec=0.0,
+            closeout=closeout_metrics([]),
         )
 
     passed_trials = sum(1 for t in trials if t.passed)
@@ -216,6 +273,7 @@ def summarize_variant(
         avg_cost_usd=round(sum(t.cost_usd for t in trials) / n, 6),
         avg_latency_sec=round(sum(t.latency_sec for t in trials) / n, 2),
         stop_reason_counts=reason_counts,
+        closeout=closeout_metrics(trials),
         per_task_pass_rate=per_task,
         per_difficulty_stats=per_diff,
     )
@@ -250,7 +308,7 @@ async def run_hidden_tests_holdout(
         return False, "hidden_tests_timeout"
     if res.exit_code == 0:
         return True, "public_and_hidden_passed"
-    return False, "hidden_tests_failed"
+    return False, "hidden_tests_failed" if res.exit_code == 1 else "hidden_tests_error"
 
 
 async def run_single_trial(
@@ -268,6 +326,10 @@ async def run_single_trial(
     started = time.perf_counter()
 
     try:
+        if config.closeout.coverage and not config.closeout.requirements and task.requirements:
+            config = config.model_copy(update={
+                "closeout": config.closeout.model_copy(update={"requirements": task.requirements})
+            })
         with SandboxWorkspace(
             task.repo_path,
             mode=config.sandbox_mode.value,
@@ -276,7 +338,8 @@ async def run_single_trial(
             verifier = PytestCompletionVerifier(sandbox, timeout_sec=config.tool_timeout_sec)
             write_guard = make_no_test_edit_guard(sandbox)
             policy = AutoApprovePolicy(write_guard=write_guard)
-            registry = create_builtin_registry(sandbox, default_timeout_sec=config.tool_timeout_sec)
+            registry = create_builtin_registry(sandbox, default_timeout_sec=config.tool_timeout_sec,
+                                               edit_feedback=config.edit_feedback)
             plan_state: PlanState | None = None
             if config.enable_plan_tool:
                 plan_state = PlanState()
@@ -288,6 +351,7 @@ async def run_single_trial(
                     memory_file=config.memory_file,
                     max_rules_chars=config.max_project_rules_chars,
                     top_k=config.max_memory_lessons,
+                    tag_pairs=config.memory_tag_pairs,
                     max_lessons_chars=config.max_memory_lessons_chars,
                     conflict_policy=ConflictPolicy(config.memory_conflict_policy),
                 )
@@ -327,25 +391,46 @@ async def run_single_trial(
                     summary = await loop.run(task.prompt, run_id=run_id)
 
                 # 阶段 1：独立客观公开终检（测试零篡改且公开 pytest 全绿）
-                if summary.stop_reason == StopReason.COMPLETED:
-                    public_passed = True
-                    ver_reason = "pytest_passed"
-                    tampered: list[str] = []
+                state = summary.closeout
+                if state is not None and state.final_public is not None:
+                    public_passed = state.final_public
+                    ver_reason = state.final_reason or "pytest_error"
+                    tampered = state.tampered_files
                 else:
+                    before = time.perf_counter()
                     final_ver = await verifier.verify()
                     public_passed = final_ver.passed
                     ver_reason = final_ver.reason
                     tampered = final_ver.tampered_files
+                    if state is not None:
+                        state.verifier_ms += (time.perf_counter() - before) * 1000
+                        state.public_runs += 1
+                        state.final_public, state.final_reason = public_passed, ver_reason
+                        state.tampered_files = tampered
 
+                patch = None
+                patch_error = None
+                if sandbox.changes:
+                    try:
+                        patch = await asyncio.to_thread(
+                            export_patch, sandbox.changes, config.trace_dir / "patches" / f"{run_id}.patch"
+                        )
+                    except (OSError, RuntimeError, subprocess.SubprocessError) as exc:
+                        # 保留测试判定，同时独立报告补丁交付失败。
+                        patch_error = str(exc)
                 # 阶段 2：SWE-bench 风格隐藏终审（仅当公开通过且仓库配有 hidden_tests/ 时注入执行）
                 hidden_passed: bool | None = None
+                hidden_ms = 0.0
                 if public_passed:
+                    before = time.perf_counter()
                     hidden_passed, hidden_reason = await run_hidden_tests_holdout(
                         task.repo_path,
                         sandbox.root,
                         timeout_sec=config.tool_timeout_sec,
                         sandbox=sandbox,
                     )
+                    if hidden_passed is not None:
+                        hidden_ms = round((time.perf_counter() - before) * 1000, 3)
                     if hidden_passed is False:
                         passed = False
                         ver_reason = hidden_reason
@@ -373,6 +458,8 @@ async def run_single_trial(
             passed=passed,
             public_passed=public_passed,
             hidden_passed=hidden_passed,
+            hidden_ms=hidden_ms,
+            closeout=state,
             stop_reason=summary.stop_reason.value,
             verifier_reason=ver_reason,
             tampered_files=tampered,
@@ -383,6 +470,8 @@ async def run_single_trial(
             cost_usd=summary.budget.total_cost_usd,
             latency_sec=latency,
             trace_path=summary.trace_path,
+            patch_path=str(patch) if patch else None,
+            patch_error=patch_error,
             error=summary.final_answer if summary.stop_reason == StopReason.ERROR else None,
         )
     except Exception as exc:  # noqa: BLE001 - 单试次故障隔离，不中断整批评测
@@ -409,8 +498,9 @@ def _classify_bad_case(trial: TrialResult) -> str:
     """将失败试次映射为标准 Bad Case 归因标签，便于复盘定位。"""
     if trial.verifier_reason == "test_tampered":
         return "VERIFIER_HACK"
-    if trial.verifier_reason in {"hidden_tests_failed", "hidden_tests_timeout"}:
-        return "OVERFIT_PUBLIC_TESTS"
+    if trial.verifier_reason in {"hidden_tests_failed", "hidden_tests_timeout", "pytest_timeout",
+                                 "spec_mismatch", "trial_exception", "hidden_tests_error", "pytest_error"}:
+        return trial.verifier_reason.upper()
     if trial.stop_reason == StopReason.LOOP_DETECTED.value:
         return "LOOP_THRASHING"
     if trial.stop_reason == StopReason.MAX_STEPS.value:
@@ -448,6 +538,23 @@ def render_markdown_report(report: EvalReport) -> str:
             f"{v.avg_prompt_tokens:.1f} | {v.avg_total_tokens:.1f} | "
             f"{v.avg_latency_sec:.2f} | ${v.avg_cost_usd:.6f} |"
         )
+
+    lines.extend(["", "上表统计最终测试通过。以下另列在预算内正常结束且通过验收的试次。"])
+    for v in report.variants:
+        count = sum(t.completed_and_passed for t in report.trials if t.variant == v.variant)
+        delivered = sum(bool(t.patch_path) and t.completed_and_passed
+                        for t in report.trials if t.variant == v.variant)
+        lines.append(f"- `{v.variant}` 自主完成并通过 {count}/{v.total_trials}，其中交付补丁 {delivered} 次")
+        m = v.closeout
+        if m.get("observed"):
+            prem = f"{m['premature']}/{m['judged_submissions']}" if m["judged_submissions"] else "无可判定样本"
+            per_pass = f"{m['tokens_per_pass']:.0f}" if m["passed"] else "无通过样本"
+            coverage = f"{m['verified']}/{m['mapped']}" if m["mapped"] else "无可执行映射"
+            lines.append(f"  - 正常结束后隐藏测试失败 {prem}，通过但未正常结束 {m['passed_without_delivery']} 次，"
+                         f"每次通过消耗 {per_pass} Token")
+            lines.append(f"  - 收尾策略提示 {m['exposed']}/{m['observed']}，最终需求证据 {coverage}，"
+                         f"独立公开与需求检查共 {m['verifier_ms'] / 1000:.2f} 秒，"
+                         f"自测共 {m['self_test_ms'] / 1000:.2f} 秒，隐藏终审共 {m['hidden_ms'] / 1000:.2f} 秒")
 
     # 若包含开/关折叠 A/B 两组，自动计算 Token 节省比例并附注小样本边界声明
     by_mask = {v.enable_observation_masking: v for v in report.variants}
@@ -529,13 +636,17 @@ def render_markdown_report(report: EvalReport) -> str:
         dist = ", ".join(f"`{k}`={cnt}" for k, cnt in sorted(v.stop_reason_counts.items()))
         lines.append(f"- **`{v.variant}`**：{dist or '无'}")
 
-    failed_trials = [t for t in report.trials if not t.passed]
+    lines.append("隐藏测试失败只记录观测结果。判定 OVERFIT_PUBLIC_TESTS 需要另行核对规格、补丁及失败断言。")
+    for t in report.trials:
+        if t.patch_error:
+            lines.append(f"- `{t.run_id}` 补丁导出失败，请检查试次记录中的 patch_error。")
+    failed_trials = [t for t in report.trials if not t.completed_and_passed]
     if failed_trials:
         lines.extend(
             [
                 "",
-                "| 实验组 | 任务 ID | 难度 | 试次 | StopReason | 归因标签 | 步数 | 总 Tokens | Trace |",
-                "|---|---|---|---:|---|---|---:|---:|---|",
+                "| 实验组 | 任务 ID | 难度 | 试次 | StopReason | 最终验收 | 观测标签 | 步数 | 总 Tokens | Trace |",
+                "|---|---|---|---:|---|---|---|---:|---:|---|",
             ]
         )
         for t in failed_trials:
@@ -543,7 +654,7 @@ def render_markdown_report(report: EvalReport) -> str:
             trace_name = Path(t.trace_path).name if t.trace_path else "-"
             lines.append(
                 f"| `{t.variant}` | `{t.task_id}` | `{t.difficulty}` | #{t.trial_index} | "
-                f"`{t.stop_reason}` | `{tag}` | {t.steps_used} | {t.total_tokens:,} | `{trace_name}` |"
+                f"`{t.stop_reason}` | `{t.verifier_reason}` | `{tag}` | {t.steps_used} | {t.total_tokens:,} | `{trace_name}` |"
             )
     else:
         lines.append("\n（本次评测无失败 Bad Case。）")

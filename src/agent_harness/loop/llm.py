@@ -1,4 +1,4 @@
-"""OpenAI 兼容 LLM 通信抽象层（支持 DeepSeek / 课题组 Qwen 与离线单测替身）。
+"""OpenAI 兼容 LLM 通信抽象层。
 
 设计要点：
 1. Agent Loop 只依赖极薄的 LLMClient 协议（单方法 chat），不与网络 SDK 硬耦合。
@@ -14,7 +14,7 @@ from uuid import uuid4
 from openai import NOT_GIVEN, AsyncOpenAI
 from pydantic import BaseModel, ConfigDict, Field
 
-from agent_harness.config import AgentConfig
+from agent_harness.config import AgentConfig, LLMProvider
 from agent_harness.schemas import TokenUsage, ToolCall
 
 
@@ -42,15 +42,17 @@ class LLMClient(Protocol):
 
 
 class OpenAICompatibleLLMClient:
-    """基于官方 AsyncOpenAI SDK 的 OpenAI 兼容客户端（支持 DeepSeek / Qwen）。"""
+    """基于官方 AsyncOpenAI SDK 的 OpenAI 兼容客户端。"""
 
     def __init__(
         self,
         config: AgentConfig,
         *,
         request_timeout_sec: float = 60.0,
+        max_output_tokens: int | None = None,
     ) -> None:
         self.config = config
+        self.max_output_tokens = max_output_tokens
         self._client = AsyncOpenAI(
             api_key=config.api_key.get_secret_value(),
             base_url=config.base_url,
@@ -64,11 +66,18 @@ class OpenAICompatibleLLMClient:
         messages: list[dict[str, Any]],
         tools: list[dict[str, Any]],
     ) -> LLMResponse:
+        options: dict[str, Any] = {}
+        if self.config.provider == LLMProvider.ARK:
+            # 与 Instruct-2507 保持同为非思考模式，工具轮不依赖隐含的推理历史。
+            options["extra_body"] = {"thinking": {"type": "disabled"}}
+        if self.max_output_tokens is not None:
+            options["max_tokens"] = self.max_output_tokens
         resp = await self._client.chat.completions.create(
             model=self.config.model,
             messages=messages,  # type: ignore[arg-type]
             tools=tools if tools else NOT_GIVEN,  # type: ignore[arg-type]
             temperature=self.config.temperature,
+            **options,
         )
 
         if not resp.choices:
@@ -99,7 +108,9 @@ class OpenAICompatibleLLMClient:
             getattr(raw_usage, "total_tokens", prompt_tokens + completion_tokens)
             or (prompt_tokens + completion_tokens)
         )
-        cost_usd = self.config.estimate_cost_usd(prompt_tokens, completion_tokens)
+        details = getattr(raw_usage, "prompt_tokens_details", None)
+        cached = int(getattr(details, "cached_tokens", 0) or 0)
+        cost_usd = self.config.estimate_cost_usd(prompt_tokens, completion_tokens, cached)
 
         return LLMResponse(
             content=content,
@@ -109,6 +120,9 @@ class OpenAICompatibleLLMClient:
                 completion_tokens=completion_tokens,
                 total_tokens=total_tokens,
                 cost_usd=cost_usd,
+                cached_prompt_tokens=cached,
+                cost_cny=self.config.estimate_cost_cny(prompt_tokens, completion_tokens, cached),
+                served_model=resp.model,
             ),
             finish_reason=choice.finish_reason,
         )

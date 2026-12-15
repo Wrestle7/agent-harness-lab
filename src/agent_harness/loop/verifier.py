@@ -36,7 +36,7 @@ def is_test_rel_path(rel_posix: str) -> bool:
         return False
 
     name = norm.name.lower()
-    if name in _PROTECTED_TEST_CONFIG_NAMES:
+    if name in _PROTECTED_TEST_CONFIG_NAMES or norm.as_posix().lower() == "task.json":
         return True
     if name.startswith("test_") and name.endswith(".py"):
         return True
@@ -44,7 +44,7 @@ def is_test_rel_path(rel_posix: str) -> bool:
         return True
 
     parent_parts = [part.lower() for part in norm.parts[:-1]]
-    if any(part in {"tests", "test"} for part in parent_parts):
+    if parent_parts[:1] == ["acceptance"] or any(part in {"tests", "test", "hidden_tests"} for part in parent_parts):
         return True
 
     return False
@@ -162,12 +162,17 @@ class PytestCompletionVerifier:
         *,
         timeout_sec: float = 30.0,
         snapshot: TestIntegritySnapshot | None = None,
+        development: bool = False,
     ) -> None:
         self.sandbox = sandbox
         self.timeout_sec = timeout_sec
         self.snapshot = snapshot or TestIntegritySnapshot.capture(sandbox)
+        self.development = development
 
     async def verify(self) -> VerificationResult:
+        # 开发中允许补测试，但测试运行过程中仍不可篡改。
+        if self.development:
+            self.snapshot = TestIntegritySnapshot.capture(self.sandbox)
         # 1. 运行前先核对一次测试文件完整性
         pre_tampered = self.snapshot.detect_tampering(self.sandbox)
         if pre_tampered:
@@ -216,7 +221,7 @@ class PytestCompletionVerifier:
 
         return VerificationResult(
             passed=False,
-            reason="pytest_failed",
+            reason="pytest_failed" if cmd_res.exit_code == 1 else "pytest_error",
             exit_code=cmd_res.exit_code,
             output=combined or f"pytest 失败（exit_code={cmd_res.exit_code}）。",
         )

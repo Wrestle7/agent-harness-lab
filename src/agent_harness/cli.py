@@ -11,11 +11,13 @@ import argparse
 import asyncio
 import json
 import platform
+import subprocess
 import sys
 from collections.abc import Callable
 from pathlib import Path
 
 from agent_harness import __version__
+from agent_harness.closeout import CloseoutConfig
 from agent_harness.config import AgentConfig, LLMProvider, SandboxMode
 from agent_harness.evals import TrialResult, load_benchmark_tasks, render_markdown_report, run_eval_suite
 from agent_harness.loop import (
@@ -25,8 +27,11 @@ from agent_harness.loop import (
     make_no_test_edit_guard,
 )
 from agent_harness.memory import ConflictPolicy, LightweightMemoryManager, MemoryBundle
+from agent_harness.loop.checkpoint import Checkpoint, load_snapshot
 from agent_harness.plan import PlanState, create_plan_tool
 from agent_harness.sandbox import SandboxInitError, SandboxWorkspace, check_docker_available
+from agent_harness.sandbox.patch import export_patch, inspect_patch
+from agent_harness.tools.development import register_development
 from agent_harness.schemas import RunSummary, StopReason, TraceEvent
 from agent_harness.tools import (
     AutoApprovePolicy,
@@ -52,7 +57,7 @@ def select_and_confirm_provider(
 
     返回切换后的 AgentConfig；若用户取消则返回 None。
     """
-    providers = [LLMProvider.DEEPSEEK, LLMProvider.QWEN]
+    providers = [p for p in LLMProvider if p in config.profiles]
 
     if requested_provider is not None:
         chosen_cfg = config.with_provider(requested_provider)
@@ -68,12 +73,14 @@ def select_and_confirm_provider(
                 f"base_url={prof.base_url} | key={_format_key_status(prof.has_api_key)}{default_mark}"
             )
         raw_choice = input_fn(f"请输入编号 (1-{len(providers)}) 或名称 [回车默认 {config.provider.value}]: ").strip().lower()
+        if raw_choice == "ds":
+            raw_choice = "deepseek"
         if not raw_choice:
             chosen_cfg = config
-        elif raw_choice in {"1", "deepseek", "ds"}:
-            chosen_cfg = config.with_provider(LLMProvider.DEEPSEEK)
-        elif raw_choice in {"2", "qwen"}:
-            chosen_cfg = config.with_provider(LLMProvider.QWEN)
+        elif raw_choice in {str(i) for i in range(1, len(providers) + 1)}:
+            chosen_cfg = config.with_provider(providers[int(raw_choice) - 1])
+        elif raw_choice in providers:
+            chosen_cfg = config.with_provider(raw_choice)
         else:
             print(f"无效选择: {raw_choice!r}，已取消运行。")
             return None
@@ -97,7 +104,7 @@ def select_and_confirm_provider(
 
 
 def cmd_doctor(env_file: str | None, provider: str | None) -> int:
-    """运行本地环境与双 API 配置自检。"""
+    """运行本地环境与 API 配置自检。"""
     config = AgentConfig.from_env(env_file=env_file, provider=provider)
     trace_dir = Path(config.trace_dir)
 
@@ -105,7 +112,7 @@ def cmd_doctor(env_file: str | None, provider: str | None) -> int:
     print(f"Python:        {platform.python_version()} ({sys.executable})")
     print(f"Active API:    {config.provider.value} ({config.model})")
     print("Available APIs:")
-    for prov in (LLMProvider.DEEPSEEK, LLMProvider.QWEN):
+    for prov in LLMProvider:
         prof = config.profiles[prov]
         marker = "*" if prov == config.provider else " "
         print(
@@ -140,15 +147,28 @@ def build_parser() -> argparse.ArgumentParser:
         "--provider",
         choices=[p.value for p in LLMProvider],
         default=None,
-        help="Select LLM API provider: deepseek or qwen",
+        help="选择模型服务",
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     subparsers.add_parser("doctor", help="Check Python environment, APIs, and guardrails")
+    apply_parser = subparsers.add_parser("apply-patch", help="验证交付补丁和文件基线，显式 --write 才应用")
+    apply_parser.add_argument("--repo", type=Path, required=True)
+    apply_parser.add_argument("--patch", type=Path, required=True)
+    apply_parser.add_argument("--write", action="store_true")
 
     run_parser = subparsers.add_parser("run", help="Run Coding Agent on a target repository")
     run_parser.add_argument("--repo", required=True, help="Path to target repository")
-    run_parser.add_argument("--task", required=True, help="Bug-fixing task instruction")
+    run_parser.add_argument("--task", help="任务描述。续跑时可省略")
+    checkpoint_group = run_parser.add_mutually_exclusive_group()
+    checkpoint_group.add_argument("--checkpoint", type=Path, help="保存新的可恢复检查点")
+    checkpoint_group.add_argument("--resume", type=Path, help="从上次中断的检查点继续，沿用已花费预算")
+    run_parser.add_argument("--max-steps", type=int, choices=range(1, 201), metavar="N")
+    run_parser.add_argument("--out-patch", type=Path, help="导出本次编辑和新建文件的净修改，不覆盖已有文件")
+    run_parser.add_argument("--mode", choices=["dev", "eval"], default="eval",
+                            help="开发模式允许新建文件、补测试和 Docker 受控命令，默认保护测试")
+    run_parser.add_argument("--allow-commands", action="store_true", help="允许开发模式自动执行预设的 Docker 检查")
+    run_parser.add_argument("--show-diff", action="store_true", help="打印最终交付的 Git diff")
     run_parser.add_argument(
         "-y",
         "--yes",
@@ -194,6 +214,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     eval_parser = subparsers.add_parser(
         "eval", help="Run automated benchmark suite (with optional A/B observation masking)"
+    )
+    eval_parser.add_argument("--memory-file", type=Path, help="指定本轮评测使用的复核经验 JSONL")
+    eval_parser.add_argument("--no-memory", action="store_true", help="关闭本轮评测的项目规则和经验加载")
+    eval_parser.add_argument(
+        "--task-id", action="append", help="Only run the selected task ID (repeatable)",
     )
     eval_parser.add_argument(
         "--benchmarks",
@@ -266,6 +291,26 @@ def build_parser() -> argparse.ArgumentParser:
     serve_parser = subparsers.add_parser(
         "serve", help="Start FastAPI + SSE service for streaming Agent runs"
     )
+    run_parser.add_argument("--requirements", type=Path, help="读取公开需求 JSON 数组并开启覆盖检查")
+    for entry in (run_parser, eval_parser):
+        entry.add_argument("--completion-hint", action="store_true", help="编辑后自测通过时核验并提示收尾")
+        entry.add_argument("--coverage", action="store_true", help="核对需求，评测时优先使用 task.json 的 requirements")
+        entry.add_argument("--early-coverage", action="store_true", help="开启需求覆盖，并在首次编辑轮后先检查一次")
+        entry.add_argument("--tail-budget", choices=["off", "fixed", "adaptive"], default="off",
+                           help="按剩余步数或按费用、状态和步数提示收尾，保留最后一步编辑权")
+        entry.add_argument("--retrieval", choices=["off", "map", "references", "hybrid", "graph"])
+        entry.add_argument("--edit-feedback", choices=["minimal", "preview", "snapshot"])
+        entry.add_argument("--read-window-chars", type=int, metavar="N",
+                           help="在 0 到 200000 字符内扩展受保护的最近文件数，0 关闭")
+        entry.add_argument("--retain-observation-chars", type=int, metavar="N",
+                           help="额外保留互补代码片段及近期观察，按总字符量计，0 关闭")
+        entry.add_argument("--no-progress-reminder", action="store_true")
+        entry.add_argument("--explore", action="store_true", help="从总预算分配最多 4 步给隔离的只读探索助手")
+        entry.add_argument("--explore-evidence", action="store_true", help="启用只读探索，交接时只接受工具核实的行号")
+        entry.add_argument("--retrieval-packages-only", action="store_true", help="将仓库检索限定到实现包与根构建配置")
+        entry.add_argument("--skills", action="store_true", help="发现仓库内的项目技能，按需只读加载正文")
+        entry.add_argument("--match-skills", action="store_true", help="仅展示名称或标签命中任务的最多三项项目技能")
+        entry.add_argument("--memory-tag-pairs", action="store_true", help="题面命中两个独立标签时补充召回复核经验")
     serve_parser.add_argument("--host", default="127.0.0.1", help="Bind host (default: 127.0.0.1)")
     serve_parser.add_argument("--port", type=int, default=8000, help="Bind port (default: 8000)")
     serve_parser.add_argument(
@@ -416,6 +461,12 @@ async def _execute_agent_run(
     auto_approve_pytest: bool = False,
     use_mcp: bool = False,
     on_event: TraceEventCallback | None = None,
+    out_patch: Path | None = None,
+    development: bool = False,
+    allow_commands: bool = False,
+    show_diff: bool = False,
+    checkpoint_path: Path | None = None,
+    resume: bool = False,
 ) -> RunSummary:
     """在隔离沙盒中运行完整 Agent Loop，自动装配防作弊护栏、Plan、轻量 Memory 与 pytest 验证器。"""
     source_repo_name = Path(repo_path).resolve().name
@@ -424,20 +475,25 @@ async def _execute_agent_run(
         mode=config.sandbox_mode.value,
         docker_image=config.docker_image,
     ) as sandbox:
-        write_guard = make_no_test_edit_guard(sandbox)
+        write_guard = None if development else make_no_test_edit_guard(sandbox)
+        auto_tools = frozenset({"run_pytest", "run_command"} if allow_commands else {"run_pytest"})
         policy: PermissionPolicy = (
-            AutoApprovePolicy(write_guard=write_guard)
+            AutoApprovePolicy(write_guard=write_guard, allowed_high_risk_tools=auto_tools)
             if auto_approve_pytest
             else InteractivePermissionPolicy(write_guard=write_guard)
         )
         verifier = PytestCompletionVerifier(
             sandbox,
             timeout_sec=config.tool_timeout_sec,
+            development=development,
         )
         registry = create_builtin_registry(
             sandbox,
             default_timeout_sec=config.tool_timeout_sec,
+            edit_feedback=config.edit_feedback,
         )
+        if development:
+            register_development(registry, sandbox, config.tool_timeout_sec)
         plan_state: PlanState | None = None
         if config.enable_plan_tool:
             plan_state = PlanState()
@@ -449,6 +505,7 @@ async def _execute_agent_run(
                 memory_file=config.memory_file,
                 max_rules_chars=config.max_project_rules_chars,
                 top_k=config.max_memory_lessons,
+                tag_pairs=config.memory_tag_pairs,
                 max_lessons_chars=config.max_memory_lessons_chars,
                 conflict_policy=ConflictPolicy(config.memory_conflict_policy),
             )
@@ -457,6 +514,18 @@ async def _execute_agent_run(
                 task=task,
                 repo_label=source_repo_name,
             )
+
+        async def run_and_export(loop: AgentLoop) -> RunSummary:
+            if checkpoint_path:
+                loop.checkpoint = Checkpoint(checkpoint_path, sandbox, resume=resume)
+            result = await loop.run(task=task)
+            if out_patch is not None or show_diff or development:
+                dest = out_patch or config.trace_dir / "patches" / f"{result.run_id}.patch"
+                saved = await asyncio.to_thread(export_patch, sandbox.changes, dest)
+                print(f"补丁已保存到 {saved}" if saved else "本次没有可导出的净修改")
+                if saved and show_diff:
+                    print(saved.read_text(encoding="utf8", errors="replace"))
+            return result
 
         async with OpenAICompatibleLLMClient(config) as llm:
             if use_mcp:
@@ -475,7 +544,7 @@ async def _execute_agent_run(
                         memory_bundle=memory_bundle,
                         on_event=on_event,
                     )
-                    return await loop.run(task=task)
+                    return await run_and_export(loop)
 
             loop = AgentLoop(
                 config=config,
@@ -487,7 +556,7 @@ async def _execute_agent_run(
                 memory_bundle=memory_bundle,
                 on_event=on_event,
             )
-            return await loop.run(task=task)
+            return await run_and_export(loop)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -497,7 +566,68 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "doctor":
         return cmd_doctor(env_file=args.env_file, provider=args.provider)
 
+    if args.command == "apply-patch":
+        try:
+            changed = inspect_patch(args.repo, args.patch, write=args.write)
+        except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
+            print(f"补丁校验或应用失败 {exc}")
+            return 1
+        print("已应用" if args.write else "预检通过，未写入", *changed)
+        return 0
+
+    features = {}
+    if args.command in ("run", "eval"):
+        source = getattr(args, "requirements", None)
+        try:
+            items = json.loads(source.read_text(encoding="utf-8-sig")) if source else ()
+            if source and (not isinstance(items, list) or not items):
+                parser.error("--requirements 应为非空 JSON 数组")
+            features["closeout"] = CloseoutConfig(
+                hint=args.completion_hint, coverage=args.coverage or args.early_coverage or source is not None,
+                early_coverage=args.early_coverage,
+                budget=args.tail_budget, requirements=items,
+            )
+        except (OSError, ValueError) as exc:
+            parser.error(f"需求清单读取失败 {exc}")
+        if args.no_memory and (args.memory_file or args.memory_tag_pairs):
+            parser.error("关闭记忆时不能同时指定经验文件或补充召回")
+        if args.memory_file and not Path(args.memory_file).is_file():
+            parser.error("指定的经验文件不存在")
+        if args.read_window_chars is not None and not 0 <= args.read_window_chars <= 200000:
+            parser.error("--read-window-chars 需要 0 到 200000 的整数")
+        if args.retain_observation_chars is not None and not 0 <= args.retain_observation_chars <= 500000:
+            parser.error("--retain-observation-chars 需要 0 到 500000 的整数")
+        if (args.explore or args.explore_evidence) and args.max_steps is not None and args.max_steps < 3:
+            parser.error("--explore 至少需要 3 步总预算")
+        for name in ("retrieval", "edit_feedback", "read_window_chars", "retain_observation_chars"):
+            if getattr(args, name) is not None:
+                features[name] = getattr(args, name)
+        if args.no_progress_reminder:
+            features["progress_reminder"] = False
+        if args.explore or args.explore_evidence:
+            features["explore"] = True
+        if args.explore_evidence:
+            features["explore_evidence"] = True
+        if args.retrieval_packages_only:
+            features["retrieval_packages_only"] = True
+        if args.skills or args.match_skills:
+            features["skills"] = True
+        if args.match_skills:
+            features["match_skills"] = True
+        if args.memory_tag_pairs:
+            features["memory_tag_pairs"] = True
+
     if args.command == "run":
+        if args.resume and not args.task:
+            try:
+                args.task = load_snapshot(args.resume).task
+            except (OSError, ValueError) as exc:
+                parser.error(f"无法读取检查点 {exc}")
+        if not args.task:
+            parser.error("请指定 --task 或 --resume")
+        if args.out_patch is not None and (args.out_patch.exists() or Path(str(args.out_patch)+".json").exists()):
+            print(f"补丁已存在，请换一个输出路径 {args.out_patch}")
+            return 1
         config = AgentConfig.from_env(env_file=args.env_file)
         confirmed = select_and_confirm_provider(
             config=config,
@@ -510,7 +640,9 @@ def main(argv: list[str] | None = None) -> int:
             print(f"错误：所选 provider={confirmed.provider.value} 尚未配置有效 API Key，请先在 .env 中填写。")
             return 1
 
-        overrides: dict[str, object] = {}
+        overrides: dict[str, object] = dict(features)
+        if args.max_steps is not None:
+            overrides["max_steps"] = args.max_steps
         if args.no_masking:
             overrides["enable_observation_masking"] = False
         if args.no_plan:
@@ -518,11 +650,14 @@ def main(argv: list[str] | None = None) -> int:
         if args.no_memory:
             overrides["enable_memory"] = False
         if args.memory_file:
-            overrides["memory_file"] = Path(args.memory_file)
+            overrides.update(memory_file=Path(args.memory_file), enable_memory=True)
         if args.sandbox:
             overrides["sandbox_mode"] = SandboxMode(args.sandbox)
         if overrides:
             confirmed = confirmed.model_copy(update=overrides)
+        if args.allow_commands and not (args.mode == "dev" and args.auto_approve_pytest
+                                        and confirmed.sandbox_mode == SandboxMode.DOCKER):
+            parser.error("--allow-commands 需同时指定 --mode dev --sandbox docker --auto-approve-pytest")
 
         if confirmed.sandbox_mode == SandboxMode.DOCKER:
             docker_status = check_docker_available(confirmed.docker_image)
@@ -539,10 +674,19 @@ def main(argv: list[str] | None = None) -> int:
                     auto_approve_pytest=args.auto_approve_pytest,
                     use_mcp=args.use_mcp,
                     on_event=make_cli_event_printer(),
+                    out_patch=args.out_patch,
+                    development=args.mode == "dev",
+                    allow_commands=args.allow_commands,
+                    show_diff=args.show_diff,
+                    checkpoint_path=args.resume or args.checkpoint,
+                    resume=args.resume is not None,
                 )
             )
         except SandboxInitError as exc:
             print(f"沙盒初始化失败：{exc}")
+            return 1
+        except (OSError, subprocess.SubprocessError, RuntimeError, ValueError) as exc:
+            print(f"任务执行或补丁导出失败 {exc}")
             return 1
 
         print(f"\n=== Agent Run Summary ({summary.run_id}) ===")
@@ -553,6 +697,12 @@ def main(argv: list[str] | None = None) -> int:
             f"cost=${summary.budget.total_cost_usd:.6f}"
         )
         print(f"Trace File:  {summary.trace_path}")
+        if summary.closeout and confirmed.closeout.enabled:
+            state = summary.closeout
+            print(f"代码版本 {state.revision}，公开终检 {state.final_reason or '未执行'}，"
+                  f"交卷 {state.submissions} 次，驳回 {state.rejected} 次，无效回复 {state.invalid_answers} 次")
+            for key, ev in state.evidence.items():
+                print(f"  {key}  {ev.status}  {ev.reason}（第 {ev.step} 步）")
         print(f"Answer:\n{summary.final_answer}")
         return 0 if summary.stop_reason == StopReason.COMPLETED else 1
 
@@ -578,13 +728,22 @@ def main(argv: list[str] | None = None) -> int:
             print(f"加载评测基准失败：{exc}")
             return 1
 
+        if args.task_id:
+            unknown = set(args.task_id) - {t.task_id for t in tasks}
+            if unknown:
+                parser.error(f"未知评测任务 {sorted(unknown)}")
+            tasks = [t for t in tasks if t.task_id in args.task_id]
         if args.difficulty:
             tasks = [t for t in tasks if t.difficulty == args.difficulty]
             if not tasks:
                 print(f"错误：基准目录中未找到 difficulty={args.difficulty} 的任务。")
                 return 1
 
-        eval_overrides: dict[str, object] = {}
+        eval_overrides: dict[str, object] = dict(features)
+        if args.no_memory:
+            eval_overrides["enable_memory"] = False
+        if args.memory_file:
+            eval_overrides.update(memory_file=args.memory_file, enable_memory=True)
         if args.max_steps is not None:
             eval_overrides["max_steps"] = args.max_steps
         if args.keep_recent_tools is not None:

@@ -84,6 +84,7 @@ def classify_tool_error(error_type: str | None) -> ErrorCategory:
         "path_violation",
         "permission_denied",
         "pytest_failed",
+        "pytest_error",
         "tool_error",
         "timeout",
     }:

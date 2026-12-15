@@ -12,6 +12,8 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from agent_harness.closeout import CloseoutState
+
 
 class Role(StrEnum):
     """对齐 OpenAI / DeepSeek Chat Completions 协议的消息角色。"""
@@ -71,6 +73,9 @@ class TokenUsage(BaseModel):
     completion_tokens: int = Field(default=0, ge=0)
     total_tokens: int = Field(default=0, ge=0)
     cost_usd: float = Field(default=0.0, ge=0.0)
+    cached_prompt_tokens: int = Field(default=0, ge=0)
+    cost_cny: float | None = Field(default=None, ge=0.0)
+    served_model: str | None = None
 
 
 class BudgetState(BaseModel):
@@ -115,3 +120,4 @@ class RunSummary(BaseModel):
     final_answer: str = ""
     budget: BudgetState = Field(default_factory=BudgetState)
     trace_path: str | None = None
+    closeout: CloseoutState | None = None
