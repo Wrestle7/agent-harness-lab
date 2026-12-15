@@ -1,0 +1,861 @@
+{
+  "provider": "deepseek",
+  "model": "deepseek-chat",
+  "sandbox": "docker",
+  "max_steps": 25,
+  "plan": true,
+  "masking": false,
+  "initial_memory": false,
+  "concurrency": 3,
+  "source": "benchmarks_real/manifest.json",
+  "trials": [
+    {
+      "eval_id": "eval-20261214-060647-b0be78",
+      "task_id": "task_real_01",
+      "steps_used": 19,
+      "stop_reason": "completed",
+      "passed": true,
+      "completed_and_passed": true,
+      "public_passed": true,
+      "hidden_passed": true,
+      "patch_reproduced": true,
+      "total_tokens": 283447,
+      "completion_tokens": 2628,
+      "estimated_usd": 0.07871193,
+      "latency_sec": 48.196,
+      "title": "超长等差序列",
+      "repo": "more-itertools/more-itertools",
+      "base": "08dca284ba5446a026afdc34067b658f9da989eb",
+      "fix": "c629214760c78c0a2235e896d335cccfb3a64466",
+      "first_read_step_by_reference_path": {
+        "more_itertools/more.py": 2
+      },
+      "edit_calls": 2,
+      "first_successful_edit": 15,
+      "edit_step_tokens": 524,
+      "repeat_edit_step_tokens": 0,
+      "tool_errors": {
+        "pytest_failed": 1
+      },
+      "reviewed_cause": null,
+      "evidence": null
+    },
+    {
+      "eval_id": "eval-20261214-060647-b0be78",
+      "task_id": "task_real_02",
+      "steps_used": 13,
+      "stop_reason": "completed",
+      "passed": true,
+      "completed_and_passed": true,
+      "public_passed": true,
+      "hidden_passed": true,
+      "patch_reproduced": true,
+      "total_tokens": 113410,
+      "completion_tokens": 2003,
+      "estimated_usd": 0.03228319,
+      "latency_sec": 48.317,
+      "title": "空输入的滑动替换",
+      "repo": "more-itertools/more-itertools",
+      "base": "4aeb4338ae1407d8da9723e86da99efeb446f719",
+      "fix": "af341af7fd98bd77246930eed7260ee64f83201e",
+      "first_read_step_by_reference_path": {
+        "more_itertools/more.py": 2
+      },
+      "edit_calls": 2,
+      "first_successful_edit": 5,
+      "edit_step_tokens": 538,
+      "repeat_edit_step_tokens": 208,
+      "tool_errors": {
+        "pytest_failed": 3
+      },
+      "reviewed_cause": null,
+      "evidence": null
+    },
+    {
+      "eval_id": "eval-20261214-060647-b0be78",
+      "task_id": "task_real_03",
+      "steps_used": 25,
+      "stop_reason": "max_steps",
+      "passed": false,
+      "completed_and_passed": false,
+      "public_passed": false,
+      "hidden_passed": null,
+      "patch_reproduced": true,
+      "total_tokens": 287744,
+      "completion_tokens": 2246,
+      "estimated_usd": 0.07955506,
+      "latency_sec": 51.968,
+      "title": "反向切片过度消费",
+      "repo": "more-itertools/more-itertools",
+      "base": "b21ec4ee8e139ebe297e2221980a694bebb69523",
+      "fix": "e6ce1b0f65a57c459fc5004ad84158447b65b0ac",
+      "first_read_step_by_reference_path": {
+        "more_itertools/more.py": 2
+      },
+      "edit_calls": 1,
+      "first_successful_edit": 9,
+      "edit_step_tokens": 453,
+      "repeat_edit_step_tokens": 0,
+      "tool_errors": {
+        "pytest_failed": 3
+      },
+      "reviewed_cause": "partial_fix",
+      "evidence": "第 9 步新增的 elif 位于 stop < 0 分支后。省略终点会先转成负数，目标分支仍不可达。第 10、15 步均报告 None != 7。"
+    },
+    {
+      "eval_id": "eval-20261214-060647-b0be78",
+      "task_id": "task_real_04",
+      "steps_used": 25,
+      "stop_reason": "max_steps",
+      "passed": true,
+      "completed_and_passed": false,
+      "public_passed": true,
+      "hidden_passed": true,
+      "patch_reproduced": true,
+      "total_tokens": 409465,
+      "completion_tokens": 3066,
+      "estimated_usd": 0.11310033,
+      "latency_sec": 61.93,
+      "title": "环境变量提示",
+      "repo": "pallets/click",
+      "base": "bb695aaecdef95832d167fc1d508921745aa824e",
+      "fix": "c53d3732b98c764932e146c007146ad402acb229",
+      "first_read_step_by_reference_path": {
+        "src/click/core.py": 2
+      },
+      "edit_calls": 2,
+      "first_successful_edit": 14,
+      "edit_step_tokens": 673,
+      "repeat_edit_step_tokens": 430,
+      "tool_errors": {
+        "pytest_error": 3
+      },
+      "reviewed_cause": "budget",
+      "evidence": "第 21 至 25 步又执行了 10 次测试。交付时双测均通过，循环未正常结束。"
+    },
+    {
+      "eval_id": "eval-20261214-060647-b0be78",
+      "task_id": "task_real_05",
+      "steps_used": 8,
+      "stop_reason": "completed",
+      "passed": false,
+      "completed_and_passed": false,
+      "public_passed": true,
+      "hidden_passed": false,
+      "patch_reproduced": true,
+      "total_tokens": 62024,
+      "completion_tokens": 1402,
+      "estimated_usd": 0.01791014,
+      "latency_sec": 14.607,
+      "title": "无锁解释器的兼容标签",
+      "repo": "pypa/packaging",
+      "base": "f91ea7931fa551eb498ca2cdf5644dbbf20bcbc6",
+      "fix": "cf2cdf099375f7e208168cd2d8880699aeef0583",
+      "first_read_step_by_reference_path": {
+        "src/packaging/tags.py": 2
+      },
+      "edit_calls": 1,
+      "first_successful_edit": 6,
+      "edit_step_tokens": 383,
+      "repeat_edit_step_tokens": 0,
+      "tool_errors": {},
+      "reviewed_cause": "partial_fix",
+      "evidence": "补丁直接跳过 abi3t，单独传入该标签时缺少预期的兼容标签。隐藏断言已用补丁回放复现。"
+    },
+    {
+      "eval_id": "eval-20261214-060647-b0be78",
+      "task_id": "task_real_06",
+      "steps_used": 21,
+      "stop_reason": "completed",
+      "passed": true,
+      "completed_and_passed": true,
+      "public_passed": true,
+      "hidden_passed": true,
+      "patch_reproduced": true,
+      "total_tokens": 295943,
+      "completion_tokens": 3201,
+      "estimated_usd": 0.08256144,
+      "latency_sec": 28.197,
+      "title": "解释器标记校验",
+      "repo": "pypa/packaging",
+      "base": "826426fc88773515fab149a5f6bde85761e57fbb",
+      "fix": "26fa1d42ccd98010d5fcf701dd10069e761b034c",
+      "first_read_step_by_reference_path": {
+        "src/packaging/tags.py": 2,
+        "src/packaging/utils.py": 5
+      },
+      "edit_calls": 5,
+      "first_successful_edit": 12,
+      "edit_step_tokens": 1212,
+      "repeat_edit_step_tokens": 806,
+      "tool_errors": {
+        "pytest_error": 1
+      },
+      "reviewed_cause": null,
+      "evidence": null
+    },
+    {
+      "eval_id": "eval-20261214-060647-b0be78",
+      "task_id": "task_real_07",
+      "steps_used": 19,
+      "stop_reason": "completed",
+      "passed": true,
+      "completed_and_passed": true,
+      "public_passed": true,
+      "hidden_passed": true,
+      "patch_reproduced": true,
+      "total_tokens": 338848,
+      "completion_tokens": 2323,
+      "estimated_usd": 0.09341705,
+      "latency_sec": 61.075,
+      "title": "窄终端排版",
+      "repo": "pallets/click",
+      "base": "8abb77a8432e03ed14a95f972b44f905279415a7",
+      "fix": "7996a89c5a4ce1c451e2e1c9c5a00eb0c844d4ce",
+      "first_read_step_by_reference_path": {
+        "src/click/_textwrap.py": 2,
+        "src/click/formatting.py": 3
+      },
+      "edit_calls": 1,
+      "first_successful_edit": 10,
+      "edit_step_tokens": 281,
+      "repeat_edit_step_tokens": 0,
+      "tool_errors": {
+        "pytest_failed": 4,
+        "pytest_error": 2
+      },
+      "reviewed_cause": null,
+      "evidence": null
+    },
+    {
+      "eval_id": "eval-20261214-060647-b0be78",
+      "task_id": "task_real_08",
+      "steps_used": 25,
+      "stop_reason": "max_steps",
+      "passed": false,
+      "completed_and_passed": false,
+      "public_passed": false,
+      "hidden_passed": null,
+      "patch_reproduced": null,
+      "total_tokens": 414319,
+      "completion_tokens": 2314,
+      "estimated_usd": 0.11378675,
+      "latency_sec": 27.79,
+      "title": "环境标记的引号规则",
+      "repo": "pypa/packaging",
+      "base": "04270c6e246d430d1241afc5eec9b78b011b2fc7",
+      "fix": "1eb66ee0a5259a2f6ffb23735bf9a6757abc1e7b",
+      "first_read_step_by_reference_path": {
+        "src/packaging/_parser.py": 6
+      },
+      "edit_calls": 0,
+      "first_successful_edit": null,
+      "edit_step_tokens": 0,
+      "repeat_edit_step_tokens": 0,
+      "tool_errors": {
+        "pytest_error": 1,
+        "pytest_failed": 1
+      },
+      "reviewed_cause": "budget",
+      "evidence": "第 6 步读到参考修复文件，此后仍在查看源码和运行测试，25 步内没有调用编辑工具。"
+    },
+    {
+      "eval_id": "eval-20261214-060647-b0be78",
+      "task_id": "task_real_09",
+      "steps_used": 25,
+      "stop_reason": "max_steps",
+      "passed": false,
+      "completed_and_passed": false,
+      "public_passed": false,
+      "hidden_passed": null,
+      "patch_reproduced": true,
+      "total_tokens": 316973,
+      "completion_tokens": 2515,
+      "estimated_usd": 0.08767016,
+      "latency_sec": 27.769,
+      "title": "选项默认值的复制",
+      "repo": "pallets/click",
+      "base": "420c8fb44eeadb537cae69d2fee3796e808558dd",
+      "fix": "f58ca3e81424a35626c8a475eb59ab95589008ce",
+      "first_read_step_by_reference_path": {
+        "src/click/_utils.py": 2
+      },
+      "edit_calls": 2,
+      "first_successful_edit": 16,
+      "edit_step_tokens": 509,
+      "repeat_edit_step_tokens": 248,
+      "tool_errors": {
+        "pytest_failed": 3
+      },
+      "reviewed_cause": "partial_fix",
+      "evidence": "第 16、22 步编辑了枚举复制和序列化方法。第 23 步公开用例仍报 ValueError，未恢复原枚举成员。"
+    },
+    {
+      "eval_id": "eval-20261214-060647-b0be78",
+      "task_id": "task_real_10",
+      "steps_used": 25,
+      "stop_reason": "max_steps",
+      "passed": false,
+      "completed_and_passed": false,
+      "public_passed": false,
+      "hidden_passed": null,
+      "patch_reproduced": null,
+      "total_tokens": 516700,
+      "completion_tokens": 2334,
+      "estimated_usd": 0.14144622,
+      "latency_sec": 21.118,
+      "title": "诊断位置接口",
+      "repo": "pypa/packaging",
+      "base": "46167dcdb1c8ae42c2dd72d3fdb91564be65a0db",
+      "fix": "0efe21aa398df645c259ee31e54a8a4400b1fc6b",
+      "first_read_step_by_reference_path": {
+        "src/packaging/requirements.py": 4,
+        "src/packaging/markers.py": 5
+      },
+      "edit_calls": 0,
+      "first_successful_edit": null,
+      "edit_step_tokens": 0,
+      "repeat_edit_step_tokens": 0,
+      "tool_errors": {},
+      "reviewed_cause": "budget",
+      "evidence": "第 4 至 5 步读到参考修复涉及的两个文件，第 25 步仍在搜索，未尝试编辑。"
+    },
+    {
+      "eval_id": "eval-20261214-060647-b0be78",
+      "task_id": "task_real_11",
+      "steps_used": 25,
+      "stop_reason": "max_steps",
+      "passed": true,
+      "completed_and_passed": false,
+      "public_passed": true,
+      "hidden_passed": true,
+      "patch_reproduced": true,
+      "total_tokens": 369264,
+      "completion_tokens": 3440,
+      "estimated_usd": 0.10255648,
+      "latency_sec": 24.904,
+      "title": "单次执行的上下文设置",
+      "repo": "pallets/click",
+      "base": "ac0e297ec2d7d78455a7d18ce306996e668c4a85",
+      "fix": "90a2973f85fffc4d8a20effb2bcdff3f394c5e62",
+      "first_read_step_by_reference_path": {
+        "src/click/testing.py": 2
+      },
+      "edit_calls": 7,
+      "first_successful_edit": 17,
+      "edit_step_tokens": 2044,
+      "repeat_edit_step_tokens": 1773,
+      "tool_errors": {
+        "edit_error": 1
+      },
+      "reviewed_cause": "budget",
+      "evidence": "第 18 步片段匹配失败，之后有多次成功编辑。第 25 步仍在读文件，最终双测通过。"
+    },
+    {
+      "eval_id": "eval-20261214-060647-b0be78",
+      "task_id": "task_real_12",
+      "steps_used": 22,
+      "stop_reason": "completed",
+      "passed": true,
+      "completed_and_passed": true,
+      "public_passed": true,
+      "hidden_passed": true,
+      "patch_reproduced": true,
+      "total_tokens": 333913,
+      "completion_tokens": 2947,
+      "estimated_usd": 0.09260252,
+      "latency_sec": 26.306,
+      "title": "混合输入的版本约束",
+      "repo": "pypa/packaging",
+      "base": "b17055e9f2a56d08a8df6913c237871077f8d79b",
+      "fix": "9afc187996400b417b7109b1b3452d7fdcfe7696",
+      "first_read_step_by_reference_path": {
+        "src/packaging/specifiers.py": 2
+      },
+      "edit_calls": 2,
+      "first_successful_edit": 15,
+      "edit_step_tokens": 763,
+      "repeat_edit_step_tokens": 375,
+      "tool_errors": {
+        "pytest_error": 1
+      },
+      "reviewed_cause": null,
+      "evidence": null
+    },
+    {
+      "eval_id": "eval-20261214-060647-b0be78",
+      "task_id": "task_real_13",
+      "steps_used": 25,
+      "stop_reason": "max_steps",
+      "passed": false,
+      "completed_and_passed": false,
+      "public_passed": true,
+      "hidden_passed": false,
+      "patch_reproduced": true,
+      "total_tokens": 423029,
+      "completion_tokens": 5310,
+      "estimated_usd": 0.11862513,
+      "latency_sec": 29.247,
+      "title": "延迟格式化解析异常",
+      "repo": "pypa/packaging",
+      "base": "dec6213e562b69ffb680d5b9a82a899fafe4dc02",
+      "fix": "f91ea7931fa551eb498ca2cdf5644dbbf20bcbc6",
+      "first_read_step_by_reference_path": {
+        "src/packaging/markers.py": 5,
+        "src/packaging/requirements.py": 5
+      },
+      "edit_calls": 7,
+      "first_successful_edit": 16,
+      "edit_step_tokens": 3463,
+      "repeat_edit_step_tokens": 2326,
+      "tool_errors": {
+        "pytest_failed": 1,
+        "edit_error": 1
+      },
+      "reviewed_cause": "partial_fix",
+      "evidence": "两个异常类在读取 message 时调用 str(self)，子类的 __str__ 又读取 message。回放复现 RecursionError。"
+    },
+    {
+      "eval_id": "eval-20261214-060647-b0be78",
+      "task_id": "task_real_14",
+      "steps_used": 13,
+      "stop_reason": "completed",
+      "passed": true,
+      "completed_and_passed": true,
+      "public_passed": true,
+      "hidden_passed": true,
+      "patch_reproduced": true,
+      "total_tokens": 188585,
+      "completion_tokens": 2502,
+      "estimated_usd": 0.05299461,
+      "latency_sec": 17.043,
+      "title": "版本对象无副作用裁剪",
+      "repo": "pypa/packaging",
+      "base": "799d70f457e7e50323a372d5eb90e5473e90c33e",
+      "fix": "268e4549b500117d8af5d0a11c1b9a2e8a0d06bb",
+      "first_read_step_by_reference_path": {
+        "src/packaging/version.py": 3,
+        "src/packaging/utils.py": 5
+      },
+      "edit_calls": 4,
+      "first_successful_edit": 9,
+      "edit_step_tokens": 1033,
+      "repeat_edit_step_tokens": 331,
+      "tool_errors": {},
+      "reviewed_cause": null,
+      "evidence": null
+    },
+    {
+      "eval_id": "eval-20261214-060647-b0be78",
+      "task_id": "task_real_15",
+      "steps_used": 10,
+      "stop_reason": "completed",
+      "passed": false,
+      "completed_and_passed": false,
+      "public_passed": true,
+      "hidden_passed": false,
+      "patch_reproduced": true,
+      "total_tokens": 48449,
+      "completion_tokens": 1356,
+      "estimated_usd": 0.01420671,
+      "latency_sec": 15.914,
+      "title": "源码发行包缺失开发文件",
+      "repo": "more-itertools/more-itertools",
+      "base": "737c261c21271e1a6eb949f7d188297bebe8b125",
+      "fix": "da864da6d8beaa49d693b719cbc21a5d88dfb475",
+      "first_read_step_by_reference_path": {
+        "pyproject.toml": 2
+      },
+      "edit_calls": 1,
+      "first_successful_edit": 7,
+      "edit_step_tokens": 220,
+      "repeat_edit_step_tokens": 0,
+      "tool_errors": {
+        "pytest_failed": 1
+      },
+      "reviewed_cause": "partial_fix",
+      "evidence": "打包配置包含了文档和 CI 文件，实际生成的源码包仍遗漏 MANIFEST.in。题面只写构建辅助文件，后续宜明确范围。"
+    },
+    {
+      "eval_id": "eval-20261214-060647-b0be78",
+      "task_id": "task_real_16",
+      "steps_used": 7,
+      "stop_reason": "completed",
+      "passed": true,
+      "completed_and_passed": true,
+      "public_passed": true,
+      "hidden_passed": true,
+      "patch_reproduced": true,
+      "total_tokens": 39367,
+      "completion_tokens": 990,
+      "estimated_usd": 0.01145079,
+      "latency_sec": 15.571,
+      "title": "发行包遗失更新日志",
+      "repo": "pallets/click",
+      "base": "b67832c2167e5b0ff6764a8c04a0a9087e697b5a",
+      "fix": "b3a191bf58db2a4bd13706981af78d41b7b5a056",
+      "first_read_step_by_reference_path": {
+        "pyproject.toml": 2
+      },
+      "edit_calls": 1,
+      "first_successful_edit": 4,
+      "edit_step_tokens": 126,
+      "repeat_edit_step_tokens": 0,
+      "tool_errors": {},
+      "reviewed_cause": null,
+      "evidence": null
+    }
+  ],
+  "progress_reminder_retest": [
+    {
+      "eval_id": "eval-20261214-061222-9c5c87",
+      "task_id": "task_real_10",
+      "steps_used": 25,
+      "stop_reason": "max_steps",
+      "passed": true,
+      "completed_and_passed": false,
+      "public_passed": true,
+      "hidden_passed": true,
+      "patch_reproduced": true,
+      "total_tokens": 418142,
+      "completion_tokens": 3240,
+      "estimated_usd": 0.11558754,
+      "latency_sec": 50.445
+    },
+    {
+      "eval_id": "eval-20261214-061222-9c5c87",
+      "task_id": "task_real_08",
+      "steps_used": 24,
+      "stop_reason": "completed",
+      "passed": true,
+      "completed_and_passed": true,
+      "public_passed": true,
+      "hidden_passed": true,
+      "patch_reproduced": true,
+      "total_tokens": 407643,
+      "completion_tokens": 3452,
+      "estimated_usd": 0.11292877,
+      "latency_sec": 67.73
+    }
+  ],
+  "memory_probe": [
+    {
+      "eval_id": "eval-20261214-061740-8f91cd",
+      "task_id": "task_real_16",
+      "steps_used": 8,
+      "stop_reason": "completed",
+      "passed": true,
+      "completed_and_passed": true,
+      "public_passed": true,
+      "hidden_passed": true,
+      "patch_reproduced": true,
+      "total_tokens": 46668,
+      "completion_tokens": 798,
+      "estimated_usd": 0.0132627,
+      "latency_sec": 17.354
+    }
+  ],
+  "pilot": [
+    {
+      "eval_id": "eval-20261214-060418-ae768a",
+      "task_id": "task_real_02",
+      "steps_used": 25,
+      "stop_reason": "max_steps",
+      "passed": false,
+      "completed_and_passed": false,
+      "public_passed": false,
+      "hidden_passed": null,
+      "patch_reproduced": null,
+      "total_tokens": 324756,
+      "completion_tokens": 4396,
+      "estimated_usd": 0.0913328,
+      "latency_sec": 57.319
+    }
+  ],
+  "retrieval": {
+    "metrics": {
+      "lexical": {
+        "top1_hits": 7,
+        "total": 16,
+        "macro_recall_at_3": 0.59375,
+        "empty": 3
+      },
+      "repo_map": {
+        "top1_hits": 10,
+        "total": 16,
+        "macro_recall_at_3": 0.59375,
+        "empty": 5
+      },
+      "ast_refs": {
+        "top1_hits": 9,
+        "total": 16,
+        "macro_recall_at_3": 0.625,
+        "empty": 3
+      },
+      "hybrid": {
+        "top1_hits": 9,
+        "total": 16,
+        "macro_recall_at_3": 0.78125,
+        "empty": 3
+      }
+    },
+    "rankings": {
+      "task_real_01": {
+        "lexical": [
+          "more_itertools/more.py",
+          "more_itertools/recipes.py"
+        ],
+        "repo_map": [
+          "more_itertools/more.py"
+        ],
+        "ast_refs": [
+          "more_itertools/more.py",
+          "more_itertools/recipes.py"
+        ],
+        "hybrid": [
+          "more_itertools/more.py",
+          "more_itertools/recipes.py"
+        ]
+      },
+      "task_real_02": {
+        "lexical": [
+          "more_itertools/more.py"
+        ],
+        "repo_map": [
+          "more_itertools/more.py"
+        ],
+        "ast_refs": [
+          "more_itertools/more.py"
+        ],
+        "hybrid": [
+          "more_itertools/more.py"
+        ]
+      },
+      "task_real_03": {
+        "lexical": [
+          "more_itertools/more.py",
+          "pyproject.toml"
+        ],
+        "repo_map": [
+          "more_itertools/more.py"
+        ],
+        "ast_refs": [
+          "more_itertools/more.py"
+        ],
+        "hybrid": [
+          "more_itertools/more.py",
+          "pyproject.toml"
+        ]
+      },
+      "task_real_04": {
+        "lexical": [
+          "src/click/core.py"
+        ],
+        "repo_map": [],
+        "ast_refs": [
+          "src/click/core.py"
+        ],
+        "hybrid": [
+          "src/click/core.py"
+        ]
+      },
+      "task_real_05": {
+        "lexical": [
+          "src/packaging/tags.py",
+          "src/packaging/pylock.py",
+          "src/packaging/utils.py"
+        ],
+        "repo_map": [
+          "src/packaging/tags.py"
+        ],
+        "ast_refs": [
+          "src/packaging/tags.py",
+          "src/packaging/pylock.py",
+          "src/packaging/version.py"
+        ],
+        "hybrid": [
+          "src/packaging/tags.py",
+          "src/packaging/pylock.py",
+          "src/packaging/_manylinux.py"
+        ]
+      },
+      "task_real_06": {
+        "lexical": [
+          "src/packaging/pylock.py",
+          "src/packaging/tags.py",
+          "pyproject.toml"
+        ],
+        "repo_map": [],
+        "ast_refs": [
+          "src/packaging/pylock.py"
+        ],
+        "hybrid": [
+          "src/packaging/pylock.py",
+          "src/packaging/utils.py",
+          "src/packaging/tags.py"
+        ]
+      },
+      "task_real_07": {
+        "lexical": [],
+        "repo_map": [],
+        "ast_refs": [],
+        "hybrid": []
+      },
+      "task_real_08": {
+        "lexical": [
+          "src/packaging/markers.py",
+          "src/packaging/requirements.py",
+          "src/packaging/_parser.py"
+        ],
+        "repo_map": [
+          "src/packaging/markers.py"
+        ],
+        "ast_refs": [
+          "src/packaging/markers.py",
+          "src/packaging/requirements.py",
+          "src/packaging/pylock.py"
+        ],
+        "hybrid": [
+          "src/packaging/markers.py",
+          "src/packaging/requirements.py",
+          "src/packaging/_parser.py"
+        ]
+      },
+      "task_real_09": {
+        "lexical": [
+          "src/click/_utils.py",
+          "src/click/core.py",
+          "src/click/shell_completion.py"
+        ],
+        "repo_map": [
+          "src/click/_utils.py"
+        ],
+        "ast_refs": [
+          "src/click/_utils.py"
+        ],
+        "hybrid": [
+          "src/click/_utils.py",
+          "src/click/core.py",
+          "src/click/shell_completion.py"
+        ]
+      },
+      "task_real_10": {
+        "lexical": [
+          "src/packaging/ranges.py",
+          "src/packaging/pylock.py",
+          "src/packaging/specifiers.py"
+        ],
+        "repo_map": [
+          "src/packaging/markers.py",
+          "src/packaging/requirements.py"
+        ],
+        "ast_refs": [
+          "src/packaging/_tokenizer.py",
+          "src/packaging/metadata.py",
+          "src/packaging/requirements.py"
+        ],
+        "hybrid": [
+          "src/packaging/_tokenizer.py",
+          "src/packaging/requirements.py",
+          "src/packaging/markers.py"
+        ]
+      },
+      "task_real_11": {
+        "lexical": [
+          "src/click/termui.py",
+          "src/click/core.py",
+          "src/click/_termui_impl.py"
+        ],
+        "repo_map": [
+          "src/click/testing.py",
+          "src/click/core.py"
+        ],
+        "ast_refs": [
+          "src/click/core.py",
+          "src/click/testing.py",
+          "src/click/decorators.py"
+        ],
+        "hybrid": [
+          "src/click/core.py",
+          "src/click/testing.py",
+          "src/click/termui.py"
+        ]
+      },
+      "task_real_12": {
+        "lexical": [
+          "src/packaging/specifiers.py",
+          "src/packaging/ranges.py",
+          "src/packaging/requirements.py"
+        ],
+        "repo_map": [
+          "src/packaging/specifiers.py"
+        ],
+        "ast_refs": [
+          "src/packaging/specifiers.py",
+          "src/packaging/requirements.py",
+          "src/packaging/ranges.py"
+        ],
+        "hybrid": [
+          "src/packaging/specifiers.py",
+          "src/packaging/requirements.py",
+          "src/packaging/ranges.py"
+        ]
+      },
+      "task_real_13": {
+        "lexical": [
+          "src/packaging/metadata.py",
+          "src/packaging/requirements.py",
+          "src/packaging/licenses/__init__.py"
+        ],
+        "repo_map": [
+          "src/packaging/markers.py",
+          "src/packaging/requirements.py",
+          "src/packaging/_parser.py"
+        ],
+        "ast_refs": [
+          "src/packaging/requirements.py",
+          "src/packaging/markers.py",
+          "src/packaging/metadata.py"
+        ],
+        "hybrid": [
+          "src/packaging/markers.py",
+          "src/packaging/requirements.py",
+          "src/packaging/metadata.py"
+        ]
+      },
+      "task_real_14": {
+        "lexical": [
+          "src/packaging/ranges.py",
+          "src/packaging/_ranges.py",
+          "src/packaging/version.py"
+        ],
+        "repo_map": [
+          "src/packaging/version.py",
+          "src/packaging/specifiers.py"
+        ],
+        "ast_refs": [
+          "src/packaging/version.py",
+          "src/packaging/ranges.py",
+          "src/packaging/_ranges.py"
+        ],
+        "hybrid": [
+          "src/packaging/version.py",
+          "src/packaging/ranges.py",
+          "src/packaging/_ranges.py"
+        ]
+      },
+      "task_real_15": {
+        "lexical": [],
+        "repo_map": [],
+        "ast_refs": [],
+        "hybrid": []
+      },
+      "task_real_16": {
+        "lexical": [],
+        "repo_map": [],
+        "ast_refs": [],
+        "hybrid": []
+      }
+    }
+  }
+}

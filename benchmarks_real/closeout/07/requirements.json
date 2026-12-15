@@ -1,0 +1,5 @@
+[
+  {"id":"paragraph","text":"帮助正文保留带连字符的参数与长词","tests":["requirements_public/test_requirements.py::test_paragraph"]},
+  {"id":"usage","text":"窄窗口用法行只按词间空格折行","tests":["requirements_public/test_requirements.py::test_usage"]},
+  {"id":"options","text":"选项说明中的词序与完整拼写保持不变","tests":["requirements_public/test_requirements.py::test_options"]}
+]

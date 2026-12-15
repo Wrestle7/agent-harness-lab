@@ -1,0 +1,182 @@
+[
+  {
+    "id": "task_real_01",
+    "repo": "more-itertools",
+    "commit": "c629214760c78c0a2235e896d335cccfb3a64466",
+    "origin": {"pr":1345,"issue":1344,"issue_source":"pr_body","evidence":"f42daddf205f335fea6e200dad46049f33e71221"},
+    "kind": "diagnosis",
+    "title": "超长等差序列",
+    "prompt": "numeric_range 对超出平台长度限制的整数序列做比较或哈希会抛异常。请与内置 range 的等价、哈希规则保持一致，保留 len 的溢出语义，不能展开整个序列。"
+  },
+  {
+    "id": "task_real_02",
+    "repo": "more-itertools",
+    "commit": "af341af7fd98bd77246930eed7260ee64f83201e",
+    "origin": {"issue":1336,"evidence":"af341af7fd98bd77246930eed7260ee64f83201e"},
+    "kind": "diagnosis",
+    "title": "空输入的滑动替换",
+    "prompt": "replace 对空迭代器做多元素窗口替换时出现额外的占位值。无论窗口大小，空输入都不应触发谓词或产生输出，普通替换仍应工作。"
+  },
+  {
+    "id": "task_real_03",
+    "repo": "more-itertools",
+    "commit": "e6ce1b0f65a57c459fc5004ad84158447b65b0ac",
+    "origin": {"pr":1322,"evidence":"69dbc3392928afe1cc892a387bf0e721522f21c2"},
+    "kind": "diagnosis",
+    "title": "反向切片过度消费",
+    "prompt": "peekable 在指定非负起点、省略终点的负步长切片中会提前读完整个输入。只允许读取到起点，返回结果遵循列表切片语义，下一项仍可正常读取。"
+  },
+  {
+    "id": "task_real_04",
+    "repo": "click",
+    "commit": "c53d3732b98c764932e146c007146ad402acb229",
+    "origin": {"pr":3884,"evidence":"8c73ff134480f436faa0d041bd19aaf949aac22c"},
+    "kind": "diagnosis",
+    "title": "环境变量提示",
+    "prompt": "命令行选项开启 show_envvar 时，空的变量列表应与未设置相同并支持自动前缀。缺少必填选项时按声明顺序单独引用每个候选变量名，兼容列表与元组。"
+  },
+  {
+    "id": "task_real_05",
+    "repo": "packaging",
+    "commit": "cf2cdf099375f7e208168cd2d8880699aeef0583",
+    "origin": {"pr":1555,"evidence":"cf2cdf099375f7e208168cd2d8880699aeef0583"},
+    "kind": "diagnosis",
+    "title": "无锁解释器的兼容标签",
+    "prompt": "为 CPython 3.16 生成 wheel 标签时，通用 ABI 在 cp316t 前面会让自由线程解释器错误地接受 abi3。兼容选择应识别 abi3t，且普通解释器不受影响。"
+  },
+  {
+    "id": "task_real_06",
+    "repo": "packaging",
+    "commit": "26fa1d42ccd98010d5fcf701dd10069e761b034c",
+    "origin": {"pr":1351,"issue":577,"issue_source":"pr_body","evidence":"26fa1d42ccd98010d5fcf701dd10069e761b034c"},
+    "kind": "integration",
+    "title": "解释器标记校验",
+    "prompt": "直接解析标签和从 wheel 文件名解析标签时，都要拒绝不是合法 Python 标识符的解释器段，包括压缩标签中不合法的部分。两个入口分别抛出自己的领域错误，保留有效的自定义解释器。"
+  },
+  {
+    "id": "task_real_07",
+    "repo": "click",
+    "commit": "7996a89c5a4ce1c451e2e1c9c5a00eb0c844d4ce",
+    "origin": {"pr":3902,"issue":3362,"evidence":"a46a95c733d0ed72f63cd2915f2bc4a09a7179f9"},
+    "kind": "integration",
+    "title": "窄终端排版",
+    "prompt": "终端较窄时，帮助正文、用法和选项说明会拆开带连字符的参数或过长的单词。只在单词之间换行，必要时允许单个参数超宽，并保持词序。"
+  },
+  {
+    "id": "task_real_08",
+    "repo": "packaging",
+    "commit": "1eb66ee0a5259a2f6ffb23735bf9a6757abc1e7b",
+    "origin": {"pr":1403,"issue":1399,"issue_source":"pr_body","evidence":"1eb66ee0a5259a2f6ffb23735bf9a6757abc1e7b"},
+    "kind": "integration",
+    "title": "环境标记的引号规则",
+    "prompt": "环境标记中带反斜杠的引号值不应被解释为合法转义。直接构建 Marker、解析带标记的依赖和写出元数据时均应报相应的领域错误，普通引号内容仍应可用。"
+  },
+  {
+    "id": "task_real_09",
+    "repo": "click",
+    "commit": "f58ca3e81424a35626c8a475eb59ab95589008ce",
+    "origin": {"pr":3805,"evidence":"4295457ddc7b5ca9a733d59ca40d9651b02b9b1d"},
+    "kind": "integration",
+    "title": "选项默认值的复制",
+    "prompt": "未指定默认值的选项在深复制或 pickle 往返后会损坏。让选项和底层 Sentinel 在浅复制、深复制及序列化往返时保持哨兵单例身份，不改变显式默认值。"
+  },
+  {
+    "id": "task_real_10",
+    "repo": "packaging",
+    "commit": "0efe21aa398df645c259ee31e54a8a4400b1fc6b",
+    "origin": {"pr":1547,"evidence":"0efe21aa398df645c259ee31e54a8a4400b1fc6b"},
+    "kind": "feature",
+    "title": "诊断位置接口",
+    "prompt": "给 InvalidRequirement 和 InvalidMarker 增加 message、source、span，以便编辑器定位语法错误。span 用从零开始的半开区间。保留原始报错展示和 pickle 信息，手动构造时缺少位置的字段为 None。"
+  },
+  {
+    "id": "task_real_11",
+    "repo": "click",
+    "commit": "90a2973f85fffc4d8a20effb2bcdff3f394c5e62",
+    "origin": {"pr":3896,"issue":2110,"evidence":"fdb65f4809719580436acb067410cec64433e5de"},
+    "kind": "feature",
+    "title": "单次执行的上下文设置",
+    "prompt": "为 CliRunner.invoke 增加可选 context_settings 映射，让测试可以独立指定与调用参数同名的上下文设置，例如 color。单次设置优先于命令默认值，不污染后续执行。"
+  },
+  {
+    "id": "task_real_12",
+    "repo": "packaging",
+    "commit": "9afc187996400b417b7109b1b3452d7fdcfe7696",
+    "origin": {"pr":1485,"evidence":"9afc187996400b417b7109b1b3452d7fdcfe7696"},
+    "kind": "feature",
+    "title": "混合输入的版本约束",
+    "prompt": "让 SpecifierSet 的可迭代输入同时接受单条字符串和 Specifier。包含判断、过滤、相等和哈希应与等价字符串构造一致。每个元素只接受一个约束，非法字符串和非支持类型在构造时分别报 InvalidSpecifier 和 TypeError。"
+  },
+  {
+    "id": "task_real_13",
+    "repo": "packaging",
+    "commit": "f91ea7931fa551eb498ca2cdf5644dbbf20bcbc6",
+    "origin": {"pr":1554,"evidence":"f91ea7931fa551eb498ca2cdf5644dbbf20bcbc6"},
+    "kind": "refactor",
+    "title": "延迟格式化解析异常",
+    "prompt": "重构 InvalidMarker 和 InvalidRequirement。未显式给出 message 时，推迟到首次访问该属性再格式化并缓存。构造时不要调用子类的 __str__，显式消息、位置与普通异常展示保持兼容。"
+  },
+  {
+    "id": "task_real_14",
+    "repo": "packaging",
+    "commit": "268e4549b500117d8af5d0a11c1b9a2e8a0d06bb",
+    "origin": {"pr":1523,"evidence":"268e4549b500117d8af5d0a11c1b9a2e8a0d06bb"},
+    "kind": "refactor",
+    "title": "版本对象无副作用裁剪",
+    "prompt": "将尾零裁剪从特殊子类移入 Version._trim_release()，保留至少一段，无需裁剪时返回原对象。移除旧子类并让规范化入口复用新方法。保留 epoch、预发布、本地版本与原对象哈希。"
+  },
+  {
+    "id": "task_real_15",
+    "repo": "more-itertools",
+    "commit": "da864da6d8beaa49d693b719cbc21a5d88dfb475",
+    "origin": {"pr":1331,"evidence":"4aeb4338ae1407d8da9723e86da99efeb446f719"},
+    "kind": "build",
+    "title": "源码发行包缺失开发文件",
+    "prompt": "离线从源码发布包复现开发环境时缺少测试、文档、依赖清单和构建辅助文件。请调整打包配置，让 sdist 包含这些材料及 CI 配置，同时排除已构建的文档。"
+  },
+  {
+    "id": "task_real_16",
+    "repo": "click",
+    "commit": "b3a191bf58db2a4bd13706981af78d41b7b5a056",
+    "origin": {"pr":3685,"evidence":"42235de05e38e3b9c9346662a3c6b6a36901b8a1"},
+    "kind": "build",
+    "title": "发行包遗失更新日志",
+    "prompt": "更新日志迁移到 Markdown 后，打出的源码包里缺少现行更新日志。修改发行配置，移除旧名称、保留文档、测试与锁文件，并验证实际生成的源码包。"
+  },
+  {
+    "id": "task_real_17",
+    "repo": "more-itertools",
+    "commit": "ddc0d867703639bd81abd9bf9bd4c7db28365a50",
+    "origin": {"issue":849,"evidence":"ddc0d867703639bd81abd9bf9bd4c7db28365a50"},
+    "kind": "feature",
+    "title": "可窥视迭代器的运行时类型标注",
+    "prompt": "运行时使用 peekable[str] 标注会抛 TypeError。请支持 Python 标准泛型别名的类型反射和直接实例化，并保留 peek、迭代和子类行为。"
+  },
+  {
+    "id": "task_real_18",
+    "repo": "click",
+    "commit": "f316d5cb3aa89b57c14aee54da6ac9062ac5bec4",
+    "origin": {"issue":3571,"evidence":"f316d5cb3aa89b57c14aee54da6ac9062ac5bec4"},
+    "kind": "integration",
+    "title": "进度条结束时的余数",
+    "prompt": "click.progressbar 的 update_min_steps 不能整除总长度时，退出后计数和 show_pos 显示不完整。修复迭代与手动更新两种用法，保留批量刷新。提前退出只计已经完成的步数，不应补齐到总长度。"
+  },
+  {
+    "id": "task_real_19",
+    "repo": "packaging",
+    "commit": "5a7d3386d2777180a381eb947f21293124ce8df5",
+    "origin": {"pr":1531,"issue":1500,"evidence":"5a7d3386d2777180a381eb947f21293124ce8df5"},
+    "kind": "diagnosis",
+    "title": "任意相等约束后的空格",
+    "prompt": "Requirement 解析含 === 任意相等约束的依赖时，后续版本运算符与版本号之间出现空格会导致误拒绝。允许合法的混合约束、括号和环境标记，仍需拒绝非法版本。"
+  },
+  {
+    "id": "task_real_20",
+    "repo": "packaging",
+    "commit": "5c163f5382fb6cba408b7c42efb8a03ffa041f4b",
+    "origin": {"pr":1206,"issue":1204,"evidence":"5c163f5382fb6cba408b7c42efb8a03ffa041f4b"},
+    "kind": "compatibility",
+    "title": "序列化后的预发行版本策略",
+    "prompt": "Requirement 经过 pickle 往返会丢失 specifier.prereleases 的显式覆盖。请保留 True、False 和自动判断三种状态，兼容旧的纯字符串和字典状态，不能破坏依赖的其他字段。"
+  }
+]

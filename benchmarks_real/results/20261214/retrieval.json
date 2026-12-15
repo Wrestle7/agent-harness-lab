@@ -1,0 +1,368 @@
+{
+  "metrics": {
+    "lexical": {
+      "top1_hits": 8,
+      "total": 20,
+      "macro_recall_at_3": 0.575,
+      "empty": 3
+    },
+    "repo_map": {
+      "top1_hits": 12,
+      "total": 20,
+      "macro_recall_at_3": 0.625,
+      "empty": 5
+    },
+    "ast_refs": {
+      "top1_hits": 11,
+      "total": 20,
+      "macro_recall_at_3": 0.65,
+      "empty": 3
+    },
+    "hybrid": {
+      "top1_hits": 11,
+      "total": 20,
+      "macro_recall_at_3": 0.775,
+      "empty": 3
+    }
+  },
+  "rankings": {
+    "task_real_01": {
+      "lexical": [
+        "more_itertools/more.py",
+        "more_itertools/recipes.py"
+      ],
+      "repo_map": [
+        "more_itertools/more.py"
+      ],
+      "ast_refs": [
+        "more_itertools/more.py",
+        "more_itertools/recipes.py"
+      ],
+      "hybrid": [
+        "more_itertools/more.py",
+        "more_itertools/recipes.py"
+      ]
+    },
+    "task_real_02": {
+      "lexical": [
+        "more_itertools/more.py"
+      ],
+      "repo_map": [
+        "more_itertools/more.py"
+      ],
+      "ast_refs": [
+        "more_itertools/more.py"
+      ],
+      "hybrid": [
+        "more_itertools/more.py"
+      ]
+    },
+    "task_real_03": {
+      "lexical": [
+        "more_itertools/more.py",
+        "pyproject.toml"
+      ],
+      "repo_map": [
+        "more_itertools/more.py"
+      ],
+      "ast_refs": [
+        "more_itertools/more.py"
+      ],
+      "hybrid": [
+        "more_itertools/more.py",
+        "pyproject.toml"
+      ]
+    },
+    "task_real_04": {
+      "lexical": [
+        "src/click/core.py"
+      ],
+      "repo_map": [],
+      "ast_refs": [
+        "src/click/core.py"
+      ],
+      "hybrid": [
+        "src/click/core.py"
+      ]
+    },
+    "task_real_05": {
+      "lexical": [
+        "src/packaging/tags.py",
+        "src/packaging/pylock.py",
+        "src/packaging/utils.py"
+      ],
+      "repo_map": [
+        "src/packaging/tags.py"
+      ],
+      "ast_refs": [
+        "src/packaging/tags.py",
+        "src/packaging/pylock.py",
+        "src/packaging/version.py"
+      ],
+      "hybrid": [
+        "src/packaging/tags.py",
+        "src/packaging/pylock.py",
+        "src/packaging/_manylinux.py"
+      ]
+    },
+    "task_real_06": {
+      "lexical": [
+        "src/packaging/pylock.py",
+        "src/packaging/tags.py",
+        "pyproject.toml"
+      ],
+      "repo_map": [],
+      "ast_refs": [
+        "src/packaging/pylock.py"
+      ],
+      "hybrid": [
+        "src/packaging/pylock.py",
+        "src/packaging/utils.py",
+        "src/packaging/tags.py"
+      ]
+    },
+    "task_real_07": {
+      "lexical": [],
+      "repo_map": [],
+      "ast_refs": [],
+      "hybrid": []
+    },
+    "task_real_08": {
+      "lexical": [
+        "src/packaging/markers.py",
+        "src/packaging/requirements.py",
+        "src/packaging/_parser.py"
+      ],
+      "repo_map": [
+        "src/packaging/markers.py"
+      ],
+      "ast_refs": [
+        "src/packaging/markers.py",
+        "src/packaging/requirements.py",
+        "src/packaging/pylock.py"
+      ],
+      "hybrid": [
+        "src/packaging/markers.py",
+        "src/packaging/requirements.py",
+        "src/packaging/_parser.py"
+      ]
+    },
+    "task_real_09": {
+      "lexical": [
+        "src/click/_utils.py",
+        "src/click/core.py",
+        "src/click/shell_completion.py"
+      ],
+      "repo_map": [
+        "src/click/_utils.py"
+      ],
+      "ast_refs": [
+        "src/click/_utils.py"
+      ],
+      "hybrid": [
+        "src/click/_utils.py",
+        "src/click/core.py",
+        "src/click/shell_completion.py"
+      ]
+    },
+    "task_real_10": {
+      "lexical": [
+        "src/packaging/ranges.py",
+        "src/packaging/pylock.py",
+        "src/packaging/specifiers.py"
+      ],
+      "repo_map": [
+        "src/packaging/markers.py",
+        "src/packaging/requirements.py"
+      ],
+      "ast_refs": [
+        "src/packaging/_tokenizer.py",
+        "src/packaging/metadata.py",
+        "src/packaging/requirements.py"
+      ],
+      "hybrid": [
+        "src/packaging/_tokenizer.py",
+        "src/packaging/requirements.py",
+        "src/packaging/markers.py"
+      ]
+    },
+    "task_real_11": {
+      "lexical": [
+        "src/click/termui.py",
+        "src/click/core.py",
+        "src/click/_termui_impl.py"
+      ],
+      "repo_map": [
+        "src/click/testing.py",
+        "src/click/core.py"
+      ],
+      "ast_refs": [
+        "src/click/core.py",
+        "src/click/testing.py",
+        "src/click/decorators.py"
+      ],
+      "hybrid": [
+        "src/click/core.py",
+        "src/click/testing.py",
+        "src/click/termui.py"
+      ]
+    },
+    "task_real_12": {
+      "lexical": [
+        "src/packaging/specifiers.py",
+        "src/packaging/ranges.py",
+        "src/packaging/requirements.py"
+      ],
+      "repo_map": [
+        "src/packaging/specifiers.py"
+      ],
+      "ast_refs": [
+        "src/packaging/specifiers.py",
+        "src/packaging/requirements.py",
+        "src/packaging/ranges.py"
+      ],
+      "hybrid": [
+        "src/packaging/specifiers.py",
+        "src/packaging/requirements.py",
+        "src/packaging/ranges.py"
+      ]
+    },
+    "task_real_13": {
+      "lexical": [
+        "src/packaging/metadata.py",
+        "src/packaging/requirements.py",
+        "src/packaging/licenses/__init__.py"
+      ],
+      "repo_map": [
+        "src/packaging/markers.py",
+        "src/packaging/requirements.py",
+        "src/packaging/_parser.py"
+      ],
+      "ast_refs": [
+        "src/packaging/requirements.py",
+        "src/packaging/markers.py",
+        "src/packaging/metadata.py"
+      ],
+      "hybrid": [
+        "src/packaging/markers.py",
+        "src/packaging/requirements.py",
+        "src/packaging/metadata.py"
+      ]
+    },
+    "task_real_14": {
+      "lexical": [
+        "src/packaging/ranges.py",
+        "src/packaging/_ranges.py",
+        "src/packaging/version.py"
+      ],
+      "repo_map": [
+        "src/packaging/version.py",
+        "src/packaging/specifiers.py"
+      ],
+      "ast_refs": [
+        "src/packaging/version.py",
+        "src/packaging/ranges.py",
+        "src/packaging/_ranges.py"
+      ],
+      "hybrid": [
+        "src/packaging/version.py",
+        "src/packaging/ranges.py",
+        "src/packaging/_ranges.py"
+      ]
+    },
+    "task_real_15": {
+      "lexical": [],
+      "repo_map": [],
+      "ast_refs": [],
+      "hybrid": []
+    },
+    "task_real_16": {
+      "lexical": [],
+      "repo_map": [],
+      "ast_refs": [],
+      "hybrid": []
+    },
+    "task_real_17": {
+      "lexical": [
+        "more_itertools/more.py",
+        "more_itertools/recipes.py",
+        "pyproject.toml"
+      ],
+      "repo_map": [
+        "more_itertools/more.py"
+      ],
+      "ast_refs": [
+        "more_itertools/more.py",
+        "more_itertools/recipes.py"
+      ],
+      "hybrid": [
+        "more_itertools/more.py",
+        "more_itertools/recipes.py",
+        "pyproject.toml"
+      ]
+    },
+    "task_real_18": {
+      "lexical": [
+        "src/click/core.py",
+        "src/click/termui.py",
+        "src/click/_termui_impl.py"
+      ],
+      "repo_map": [
+        "src/click/_termui_impl.py",
+        "src/click/termui.py",
+        "src/click/__init__.py"
+      ],
+      "ast_refs": [
+        "src/click/_termui_impl.py",
+        "src/click/termui.py",
+        "src/click/__init__.py"
+      ],
+      "hybrid": [
+        "src/click/_termui_impl.py",
+        "src/click/termui.py",
+        "src/click/__init__.py"
+      ]
+    },
+    "task_real_19": {
+      "lexical": [
+        "src/packaging/requirements.py",
+        "src/packaging/dependency_groups.py",
+        "src/packaging/markers.py"
+      ],
+      "repo_map": [
+        "src/packaging/requirements.py"
+      ],
+      "ast_refs": [
+        "src/packaging/requirements.py",
+        "src/packaging/dependency_groups.py",
+        "src/packaging/metadata.py"
+      ],
+      "hybrid": [
+        "src/packaging/requirements.py",
+        "src/packaging/dependency_groups.py",
+        "src/packaging/metadata.py"
+      ]
+    },
+    "task_real_20": {
+      "lexical": [
+        "src/packaging/licenses/_spdx.py",
+        "src/packaging/specifiers.py",
+        "src/packaging/_ranges.py"
+      ],
+      "repo_map": [
+        "src/packaging/specifiers.py",
+        "src/packaging/requirements.py"
+      ],
+      "ast_refs": [
+        "src/packaging/specifiers.py",
+        "src/packaging/requirements.py",
+        "src/packaging/dependency_groups.py"
+      ],
+      "hybrid": [
+        "src/packaging/specifiers.py",
+        "src/packaging/requirements.py",
+        "src/packaging/markers.py"
+      ]
+    }
+  }
+}

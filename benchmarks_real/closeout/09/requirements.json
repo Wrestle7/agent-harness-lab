@@ -1,0 +1,5 @@
+[
+  {"id":"identity","text":"深浅复制不得改变哨兵对象身份","tests":["requirements_public/test_requirements.py::test_identity"]},
+  {"id":"pickle","text":"序列化往返保留选项的默认哨兵和底层单例","tests":["requirements_public/test_requirements.py::test_pickle"]},
+  {"id":"explicit","text":"显式指定的默认值保持原值","tests":["requirements_public/test_requirements.py::test_explicit"]}
+]

@@ -1,0 +1,51 @@
+{
+  "initial": "b0eb990bbb22af85b1f4c368676a2fc39a905ad453817d6049ad9dc6c32f5cd2",
+  "transport": [
+    {
+      "step": 1,
+      "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "finish": "tool_calls",
+      "content_type": "str",
+      "content_chars": 0,
+      "tool_count": 1,
+      "legacy_function": false,
+      "has_reasoning": false,
+      "completion_tokens": 24,
+      "normalized_empty": false
+    },
+    {
+      "step": 2,
+      "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "finish": "tool_calls",
+      "content_type": "str",
+      "content_chars": 0,
+      "tool_count": 1,
+      "legacy_function": false,
+      "has_reasoning": false,
+      "completion_tokens": 28,
+      "normalized_empty": false
+    },
+    {
+      "step": 3,
+      "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "finish": "tool_calls",
+      "content_type": "str",
+      "content_chars": 0,
+      "tool_count": 1,
+      "legacy_function": false,
+      "has_reasoning": false,
+      "completion_tokens": 38,
+      "normalized_empty": false
+    }
+  ],
+  "cost": {
+    "requests": 3,
+    "tokens": 7276,
+    "cny": 0.0052822,
+    "errors": 0
+  },
+  "runtime": "8992349effb1d74e8d90fa3c4461be71a5a7d5b7caf04332a07259d7fc6de436",
+  "invalid": [],
+  "submissions": [],
+  "stop": "max_steps"
+}

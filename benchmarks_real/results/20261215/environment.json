@@ -1,0 +1,239 @@
+{
+  "code_sha256": "500e26ea8fbd43551dce906895a7dd545e660864b91d1c434c30bb9062d5688e",
+  "verification_sha256": "34bce14dc446d1a5a41de0d6f49733bd7f28a9dd2b7e02c408a8d4c522a70df3",
+  "checks": [
+    {
+      "task": "task_real_06",
+      "variant": "baseline",
+      "at_step": null,
+      "target": "tests/test_utils.py",
+      "pids": 64,
+      "exit": 0,
+      "verdict": "passed",
+      "counts": {
+        "passed": 76
+      }
+    },
+    {
+      "task": "task_real_06",
+      "variant": "baseline",
+      "at_step": null,
+      "target": "tests/test_tags.py",
+      "pids": 64,
+      "exit": 2,
+      "verdict": "missing_pretend",
+      "counts": {
+        "error": 1
+      }
+    },
+    {
+      "task": "task_real_06",
+      "variant": "baseline",
+      "at_step": null,
+      "target": ".",
+      "pids": 64,
+      "exit": 1,
+      "verdict": "failed",
+      "counts": {
+        "failed": 1,
+        "passed": 1
+      }
+    },
+    {
+      "task": "task_real_06",
+      "variant": "ark-smoke",
+      "at_step": null,
+      "target": "tests/test_utils.py",
+      "pids": 64,
+      "exit": 0,
+      "verdict": "passed",
+      "counts": {
+        "passed": 76
+      }
+    },
+    {
+      "task": "task_real_06",
+      "variant": "ark-smoke",
+      "at_step": null,
+      "target": "tests/test_tags.py",
+      "pids": 64,
+      "exit": 2,
+      "verdict": "missing_pretend",
+      "counts": {
+        "error": 1
+      }
+    },
+    {
+      "task": "task_real_06",
+      "variant": "ark-smoke",
+      "at_step": null,
+      "target": ".",
+      "pids": 64,
+      "exit": 0,
+      "verdict": "passed",
+      "counts": {
+        "passed": 2
+      }
+    },
+    {
+      "task": "task_real_17",
+      "variant": "baseline",
+      "at_step": null,
+      "target": "tests/test_more.py::TestConcurrentTee::test_concurrent_consumers",
+      "pids": 64,
+      "exit": 1,
+      "verdict": "thread_limit",
+      "counts": {
+        "failed": 1
+      }
+    },
+    {
+      "task": "task_real_17",
+      "variant": "baseline",
+      "at_step": null,
+      "target": "tests/test_more.py::TestConcurrentTee::test_concurrent_consumers",
+      "pids": 128,
+      "exit": 0,
+      "verdict": "passed",
+      "counts": {
+        "passed": 1
+      }
+    },
+    {
+      "task": "task_real_17",
+      "variant": "baseline",
+      "at_step": null,
+      "target": ".",
+      "pids": 64,
+      "exit": 1,
+      "verdict": "failed",
+      "counts": {
+        "failed": 1,
+        "passed": 1
+      }
+    },
+    {
+      "task": "task_real_17",
+      "variant": "ark-reminder-off",
+      "at_step": null,
+      "target": "tests/test_more.py::TestConcurrentTee::test_concurrent_consumers",
+      "pids": 64,
+      "exit": 1,
+      "verdict": "thread_limit",
+      "counts": {
+        "failed": 1
+      }
+    },
+    {
+      "task": "task_real_17",
+      "variant": "ark-reminder-off",
+      "at_step": null,
+      "target": "tests/test_more.py::TestConcurrentTee::test_concurrent_consumers",
+      "pids": 128,
+      "exit": 0,
+      "verdict": "passed",
+      "counts": {
+        "passed": 1
+      }
+    },
+    {
+      "task": "task_real_17",
+      "variant": "ark-reminder-off",
+      "at_step": null,
+      "target": ".",
+      "pids": 64,
+      "exit": 0,
+      "verdict": "passed",
+      "counts": {
+        "passed": 2
+      }
+    },
+    {
+      "task": "task_real_17",
+      "variant": "siliconflow-reminder-on",
+      "at_step": null,
+      "target": "tests/test_more.py::TestConcurrentTee::test_concurrent_consumers",
+      "pids": 64,
+      "exit": 1,
+      "verdict": "thread_limit",
+      "counts": {
+        "failed": 1
+      }
+    },
+    {
+      "task": "task_real_17",
+      "variant": "siliconflow-reminder-on",
+      "at_step": null,
+      "target": "tests/test_more.py::TestConcurrentTee::test_concurrent_consumers",
+      "pids": 128,
+      "exit": 0,
+      "verdict": "passed",
+      "counts": {
+        "passed": 1
+      }
+    },
+    {
+      "task": "task_real_17",
+      "variant": "siliconflow-reminder-on",
+      "at_step": null,
+      "target": ".",
+      "pids": 64,
+      "exit": 1,
+      "verdict": "failed",
+      "counts": {
+        "failed": 1,
+        "passed": 1
+      }
+    },
+    {
+      "task": "task_real_19",
+      "variant": "baseline",
+      "at_step": null,
+      "target": "tests/test_requirements.py",
+      "pids": 64,
+      "exit": 0,
+      "verdict": "passed",
+      "counts": {
+        "passed": 5406
+      }
+    },
+    {
+      "task": "task_real_19",
+      "variant": "baseline",
+      "at_step": null,
+      "target": ".",
+      "pids": 64,
+      "exit": 1,
+      "verdict": "failed",
+      "counts": {
+        "failed": 1,
+        "passed": 1
+      }
+    },
+    {
+      "task": "task_real_19",
+      "variant": "ark-compact",
+      "at_step": 10,
+      "target": "tests/test_requirements.py",
+      "pids": 64,
+      "exit": 0,
+      "verdict": "passed",
+      "counts": {
+        "passed": 5406
+      }
+    },
+    {
+      "task": "task_real_19",
+      "variant": "ark-compact",
+      "at_step": 10,
+      "target": ".",
+      "pids": 64,
+      "exit": 1,
+      "verdict": "failed",
+      "counts": {
+        "failed": 1,
+        "passed": 1
+      }
+    }
+  ]
+}

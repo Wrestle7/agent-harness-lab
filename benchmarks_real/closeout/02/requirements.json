@@ -1,0 +1,5 @@
+[
+  {"id":"empty","text":"空输入在不同窗口下均无输出","tests":["requirements_public/test_requirements.py::test_empty"]},
+  {"id":"predicate","text":"空迭代器不触发谓词","tests":["requirements_public/test_requirements.py::test_predicate"]},
+  {"id":"normal","text":"非空输入仍可正常替换","tests":["requirements_public/test_requirements.py::test_normal"]}
+]

@@ -1,0 +1,26 @@
+{
+  "initial": "b0eb990bbb22af85b1f4c368676a2fc39a905ad453817d6049ad9dc6c32f5cd2",
+  "runtime": "8992349effb1d74e8d90fa3c4461be71a5a7d5b7caf04332a07259d7fc6de436",
+  "records": [
+    {
+      "source": "qwen",
+      "response_digest": "977e74aec84fcf6158213a9292e580e77537b2c0615a216bd3d3bb8cb88e20f0",
+      "invalid": [
+        "empty"
+      ],
+      "executed": [],
+      "submission_checks": 0,
+      "stop": "max_steps"
+    },
+    {
+      "source": "protocol",
+      "response_digest": "207bbb0ee016c2b77d35fd1d17577fe1b7ddb97c77fec182cc6c7790076ade18",
+      "invalid": [],
+      "executed": [
+        "list_files"
+      ],
+      "submission_checks": 0,
+      "stop": "max_steps"
+    }
+  ]
+}

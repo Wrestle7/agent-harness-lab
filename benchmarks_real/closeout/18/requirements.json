@@ -1,0 +1,5 @@
+[
+  {"id":"iteration","text":"迭代结束时显示完整位置","tests":["requirements_public/test_requirements.py::test_iteration"]},
+  {"id":"manual","text":"手动更新保留批量刷新并在结束时补上余数","tests":["requirements_public/test_requirements.py::test_manual"]},
+  {"id":"partial","text":"提前退出时只统计已完成的更新","tests":["requirements_public/test_requirements.py::test_partial"]}
+]

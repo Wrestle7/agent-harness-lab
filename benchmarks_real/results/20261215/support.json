@@ -1,0 +1,5653 @@
+{
+  "verification_sha256": "34bce14dc446d1a5a41de0d6f49733bd7f28a9dd2b7e02c408a8d4c522a70df3",
+  "retrieval": {
+    "rankings": {
+      "task_real_01": {
+        "lexical": [
+          "more_itertools/more.py",
+          "more_itertools/recipes.py"
+        ],
+        "repo_map": [
+          "more_itertools/more.py"
+        ],
+        "ast_refs": [
+          "more_itertools/more.py",
+          "more_itertools/recipes.py"
+        ],
+        "hybrid": [
+          "more_itertools/more.py",
+          "more_itertools/recipes.py"
+        ],
+        "graph": [
+          "more_itertools/more.py",
+          "more_itertools/recipes.py"
+        ]
+      },
+      "task_real_02": {
+        "lexical": [
+          "more_itertools/more.py"
+        ],
+        "repo_map": [
+          "more_itertools/more.py"
+        ],
+        "ast_refs": [
+          "more_itertools/more.py"
+        ],
+        "hybrid": [
+          "more_itertools/more.py"
+        ],
+        "graph": [
+          "more_itertools/more.py",
+          "more_itertools/recipes.py"
+        ]
+      },
+      "task_real_03": {
+        "lexical": [
+          "more_itertools/more.py",
+          "pyproject.toml"
+        ],
+        "repo_map": [
+          "more_itertools/more.py"
+        ],
+        "ast_refs": [
+          "more_itertools/more.py"
+        ],
+        "hybrid": [
+          "more_itertools/more.py",
+          "pyproject.toml"
+        ],
+        "graph": [
+          "more_itertools/more.py",
+          "more_itertools/recipes.py",
+          "pyproject.toml"
+        ]
+      },
+      "task_real_04": {
+        "lexical": [
+          "src/click/core.py"
+        ],
+        "repo_map": [],
+        "ast_refs": [
+          "src/click/core.py"
+        ],
+        "hybrid": [
+          "src/click/core.py"
+        ],
+        "graph": [
+          "src/click/core.py",
+          "src/click/exceptions.py",
+          "src/click/utils.py"
+        ]
+      },
+      "task_real_05": {
+        "lexical": [
+          "src/packaging/tags.py",
+          "src/packaging/pylock.py",
+          "src/packaging/utils.py"
+        ],
+        "repo_map": [
+          "src/packaging/tags.py"
+        ],
+        "ast_refs": [
+          "src/packaging/tags.py",
+          "src/packaging/pylock.py",
+          "src/packaging/version.py"
+        ],
+        "hybrid": [
+          "src/packaging/tags.py",
+          "src/packaging/pylock.py",
+          "src/packaging/_manylinux.py"
+        ],
+        "graph": [
+          "src/packaging/tags.py",
+          "src/packaging/_manylinux.py",
+          "src/packaging/pylock.py"
+        ]
+      },
+      "task_real_06": {
+        "lexical": [
+          "src/packaging/pylock.py",
+          "src/packaging/tags.py",
+          "pyproject.toml"
+        ],
+        "repo_map": [],
+        "ast_refs": [
+          "src/packaging/pylock.py"
+        ],
+        "hybrid": [
+          "src/packaging/pylock.py",
+          "src/packaging/utils.py",
+          "src/packaging/tags.py"
+        ],
+        "graph": [
+          "src/packaging/pylock.py",
+          "src/packaging/utils.py",
+          "src/packaging/tags.py"
+        ]
+      },
+      "task_real_07": {
+        "lexical": [],
+        "repo_map": [],
+        "ast_refs": [],
+        "hybrid": [],
+        "graph": []
+      },
+      "task_real_08": {
+        "lexical": [
+          "src/packaging/markers.py",
+          "src/packaging/requirements.py",
+          "src/packaging/_parser.py"
+        ],
+        "repo_map": [
+          "src/packaging/markers.py"
+        ],
+        "ast_refs": [
+          "src/packaging/markers.py",
+          "src/packaging/requirements.py",
+          "src/packaging/pylock.py"
+        ],
+        "hybrid": [
+          "src/packaging/markers.py",
+          "src/packaging/requirements.py",
+          "src/packaging/_parser.py"
+        ],
+        "graph": [
+          "src/packaging/markers.py",
+          "src/packaging/_parser.py",
+          "src/packaging/_tokenizer.py"
+        ]
+      },
+      "task_real_09": {
+        "lexical": [
+          "src/click/_utils.py",
+          "src/click/core.py",
+          "src/click/shell_completion.py"
+        ],
+        "repo_map": [
+          "src/click/_utils.py"
+        ],
+        "ast_refs": [
+          "src/click/_utils.py"
+        ],
+        "hybrid": [
+          "src/click/_utils.py",
+          "src/click/core.py",
+          "src/click/shell_completion.py"
+        ],
+        "graph": [
+          "src/click/_utils.py",
+          "src/click/core.py",
+          "src/click/shell_completion.py"
+        ]
+      },
+      "task_real_10": {
+        "lexical": [
+          "src/packaging/ranges.py",
+          "src/packaging/pylock.py",
+          "src/packaging/specifiers.py"
+        ],
+        "repo_map": [
+          "src/packaging/markers.py",
+          "src/packaging/requirements.py"
+        ],
+        "ast_refs": [
+          "src/packaging/_tokenizer.py",
+          "src/packaging/metadata.py",
+          "src/packaging/requirements.py"
+        ],
+        "hybrid": [
+          "src/packaging/_tokenizer.py",
+          "src/packaging/requirements.py",
+          "src/packaging/markers.py"
+        ],
+        "graph": [
+          "src/packaging/markers.py",
+          "src/packaging/requirements.py",
+          "src/packaging/_tokenizer.py"
+        ]
+      },
+      "task_real_11": {
+        "lexical": [
+          "src/click/termui.py",
+          "src/click/core.py",
+          "src/click/_termui_impl.py"
+        ],
+        "repo_map": [
+          "src/click/testing.py",
+          "src/click/core.py"
+        ],
+        "ast_refs": [
+          "src/click/core.py",
+          "src/click/testing.py",
+          "src/click/decorators.py"
+        ],
+        "hybrid": [
+          "src/click/core.py",
+          "src/click/testing.py",
+          "src/click/termui.py"
+        ],
+        "graph": [
+          "src/click/core.py",
+          "src/click/testing.py",
+          "src/click/_compat.py"
+        ]
+      },
+      "task_real_12": {
+        "lexical": [
+          "src/packaging/specifiers.py",
+          "src/packaging/ranges.py",
+          "src/packaging/requirements.py"
+        ],
+        "repo_map": [
+          "src/packaging/specifiers.py"
+        ],
+        "ast_refs": [
+          "src/packaging/specifiers.py",
+          "src/packaging/requirements.py",
+          "src/packaging/ranges.py"
+        ],
+        "hybrid": [
+          "src/packaging/specifiers.py",
+          "src/packaging/requirements.py",
+          "src/packaging/ranges.py"
+        ],
+        "graph": [
+          "src/packaging/specifiers.py",
+          "src/packaging/requirements.py",
+          "src/packaging/_ranges.py"
+        ]
+      },
+      "task_real_13": {
+        "lexical": [
+          "src/packaging/metadata.py",
+          "src/packaging/requirements.py",
+          "src/packaging/licenses/__init__.py"
+        ],
+        "repo_map": [
+          "src/packaging/markers.py",
+          "src/packaging/requirements.py",
+          "src/packaging/_parser.py"
+        ],
+        "ast_refs": [
+          "src/packaging/requirements.py",
+          "src/packaging/markers.py",
+          "src/packaging/metadata.py"
+        ],
+        "hybrid": [
+          "src/packaging/markers.py",
+          "src/packaging/requirements.py",
+          "src/packaging/metadata.py"
+        ],
+        "graph": [
+          "src/packaging/markers.py",
+          "src/packaging/requirements.py",
+          "src/packaging/specifiers.py"
+        ]
+      },
+      "task_real_14": {
+        "lexical": [
+          "src/packaging/ranges.py",
+          "src/packaging/_ranges.py",
+          "src/packaging/version.py"
+        ],
+        "repo_map": [
+          "src/packaging/version.py",
+          "src/packaging/specifiers.py"
+        ],
+        "ast_refs": [
+          "src/packaging/version.py",
+          "src/packaging/ranges.py",
+          "src/packaging/_ranges.py"
+        ],
+        "hybrid": [
+          "src/packaging/version.py",
+          "src/packaging/ranges.py",
+          "src/packaging/_ranges.py"
+        ],
+        "graph": [
+          "src/packaging/version.py",
+          "src/packaging/_ranges.py",
+          "src/packaging/ranges.py"
+        ]
+      },
+      "task_real_15": {
+        "lexical": [],
+        "repo_map": [],
+        "ast_refs": [],
+        "hybrid": [],
+        "graph": []
+      },
+      "task_real_16": {
+        "lexical": [],
+        "repo_map": [],
+        "ast_refs": [],
+        "hybrid": [],
+        "graph": []
+      },
+      "task_real_17": {
+        "lexical": [
+          "more_itertools/more.py",
+          "more_itertools/recipes.py",
+          "pyproject.toml"
+        ],
+        "repo_map": [
+          "more_itertools/more.py"
+        ],
+        "ast_refs": [
+          "more_itertools/more.py",
+          "more_itertools/recipes.py"
+        ],
+        "hybrid": [
+          "more_itertools/more.py",
+          "more_itertools/recipes.py",
+          "pyproject.toml"
+        ],
+        "graph": [
+          "more_itertools/more.py",
+          "more_itertools/recipes.py",
+          "pyproject.toml"
+        ]
+      },
+      "task_real_18": {
+        "lexical": [
+          "src/click/core.py",
+          "src/click/termui.py",
+          "src/click/_termui_impl.py"
+        ],
+        "repo_map": [
+          "src/click/_termui_impl.py",
+          "src/click/termui.py",
+          "src/click/__init__.py"
+        ],
+        "ast_refs": [
+          "src/click/_termui_impl.py",
+          "src/click/termui.py",
+          "src/click/__init__.py"
+        ],
+        "hybrid": [
+          "src/click/_termui_impl.py",
+          "src/click/termui.py",
+          "src/click/__init__.py"
+        ],
+        "graph": [
+          "src/click/termui.py",
+          "src/click/_termui_impl.py",
+          "src/click/_compat.py"
+        ]
+      },
+      "task_real_19": {
+        "lexical": [
+          "src/packaging/requirements.py",
+          "src/packaging/dependency_groups.py",
+          "src/packaging/markers.py"
+        ],
+        "repo_map": [
+          "src/packaging/requirements.py"
+        ],
+        "ast_refs": [
+          "src/packaging/requirements.py",
+          "src/packaging/dependency_groups.py",
+          "src/packaging/metadata.py"
+        ],
+        "hybrid": [
+          "src/packaging/requirements.py",
+          "src/packaging/dependency_groups.py",
+          "src/packaging/metadata.py"
+        ],
+        "graph": [
+          "src/packaging/requirements.py",
+          "src/packaging/markers.py",
+          "src/packaging/_parser.py"
+        ]
+      },
+      "task_real_20": {
+        "lexical": [
+          "src/packaging/licenses/_spdx.py",
+          "src/packaging/specifiers.py",
+          "src/packaging/_ranges.py"
+        ],
+        "repo_map": [
+          "src/packaging/specifiers.py",
+          "src/packaging/requirements.py"
+        ],
+        "ast_refs": [
+          "src/packaging/specifiers.py",
+          "src/packaging/requirements.py",
+          "src/packaging/dependency_groups.py"
+        ],
+        "hybrid": [
+          "src/packaging/specifiers.py",
+          "src/packaging/requirements.py",
+          "src/packaging/markers.py"
+        ],
+        "graph": [
+          "src/packaging/specifiers.py",
+          "src/packaging/requirements.py",
+          "src/packaging/_ranges.py"
+        ]
+      }
+    },
+    "metrics": {
+      "lexical": {
+        "top1_hits": 8,
+        "total": 20,
+        "macro_recall_at_3": 0.575,
+        "empty": 3
+      },
+      "repo_map": {
+        "top1_hits": 12,
+        "total": 20,
+        "macro_recall_at_3": 0.625,
+        "empty": 5
+      },
+      "ast_refs": {
+        "top1_hits": 11,
+        "total": 20,
+        "macro_recall_at_3": 0.65,
+        "empty": 3
+      },
+      "hybrid": {
+        "top1_hits": 11,
+        "total": 20,
+        "macro_recall_at_3": 0.775,
+        "empty": 3
+      },
+      "graph": {
+        "top1_hits": 11,
+        "total": 20,
+        "macro_recall_at_3": 0.825,
+        "empty": 3
+      }
+    }
+  },
+  "lessons": {
+    "retired": "exception-display-cycle",
+    "sources": {
+      "iterator-sentinel-order": "task_real_03",
+      "tag-input-matrix": "task_real_05",
+      "roundtrip-state": "task_real_09",
+      "exception-display-cycle": "task_real_13",
+      "sdist-content-check": "task_real_15"
+    },
+    "tasks": {
+      "task_real_01": {
+        "active": [],
+        "excluded": [],
+        "retired": []
+      },
+      "task_real_02": {
+        "active": [
+          "iterator-sentinel-order"
+        ],
+        "excluded": [],
+        "retired": [
+          "iterator-sentinel-order"
+        ]
+      },
+      "task_real_03": {
+        "active": [],
+        "excluded": [
+          "iterator-sentinel-order"
+        ],
+        "retired": []
+      },
+      "task_real_04": {
+        "active": [],
+        "excluded": [],
+        "retired": []
+      },
+      "task_real_05": {
+        "active": [],
+        "excluded": [
+          "tag-input-matrix"
+        ],
+        "retired": []
+      },
+      "task_real_06": {
+        "active": [
+          "tag-input-matrix"
+        ],
+        "excluded": [],
+        "retired": [
+          "tag-input-matrix"
+        ]
+      },
+      "task_real_07": {
+        "active": [],
+        "excluded": [],
+        "retired": []
+      },
+      "task_real_08": {
+        "active": [],
+        "excluded": [],
+        "retired": []
+      },
+      "task_real_09": {
+        "active": [],
+        "excluded": [
+          "roundtrip-state"
+        ],
+        "retired": []
+      },
+      "task_real_10": {
+        "active": [
+          "exception-display-cycle"
+        ],
+        "excluded": [],
+        "retired": []
+      },
+      "task_real_11": {
+        "active": [],
+        "excluded": [],
+        "retired": []
+      },
+      "task_real_12": {
+        "active": [
+          "iterator-sentinel-order"
+        ],
+        "excluded": [],
+        "retired": [
+          "iterator-sentinel-order"
+        ]
+      },
+      "task_real_13": {
+        "active": [],
+        "excluded": [
+          "exception-display-cycle"
+        ],
+        "retired": []
+      },
+      "task_real_14": {
+        "active": [],
+        "excluded": [],
+        "retired": []
+      },
+      "task_real_15": {
+        "active": [],
+        "excluded": [
+          "sdist-content-check"
+        ],
+        "retired": []
+      },
+      "task_real_16": {
+        "active": [
+          "sdist-content-check"
+        ],
+        "excluded": [],
+        "retired": [
+          "sdist-content-check"
+        ]
+      },
+      "task_real_17": {
+        "active": [],
+        "excluded": [],
+        "retired": []
+      },
+      "task_real_18": {
+        "active": [],
+        "excluded": [],
+        "retired": []
+      },
+      "task_real_19": {
+        "active": [],
+        "excluded": [],
+        "retired": []
+      },
+      "task_real_20": {
+        "active": [
+          "roundtrip-state"
+        ],
+        "excluded": [],
+        "retired": [
+          "roundtrip-state"
+        ]
+      }
+    }
+  },
+  "skills": {
+    "task_real_01": {
+      "discovered": 4,
+      "matched": [],
+      "catalog_chars": 245,
+      "matched_chars": 0,
+      "body_checks": 0,
+      "reference_checks": 0
+    },
+    "task_real_02": {
+      "discovered": 4,
+      "matched": [
+        "iterable-contract"
+      ],
+      "catalog_chars": 245,
+      "matched_chars": 91,
+      "body_checks": 1,
+      "reference_checks": 1
+    },
+    "task_real_03": {
+      "discovered": 4,
+      "matched": [
+        "iterable-contract"
+      ],
+      "catalog_chars": 245,
+      "matched_chars": 91,
+      "body_checks": 1,
+      "reference_checks": 1
+    },
+    "task_real_04": {
+      "discovered": 4,
+      "matched": [],
+      "catalog_chars": 245,
+      "matched_chars": 0,
+      "body_checks": 0,
+      "reference_checks": 0
+    },
+    "task_real_05": {
+      "discovered": 4,
+      "matched": [],
+      "catalog_chars": 245,
+      "matched_chars": 0,
+      "body_checks": 0,
+      "reference_checks": 0
+    },
+    "task_real_06": {
+      "discovered": 4,
+      "matched": [],
+      "catalog_chars": 245,
+      "matched_chars": 0,
+      "body_checks": 0,
+      "reference_checks": 0
+    },
+    "task_real_07": {
+      "discovered": 4,
+      "matched": [],
+      "catalog_chars": 245,
+      "matched_chars": 0,
+      "body_checks": 0,
+      "reference_checks": 0
+    },
+    "task_real_08": {
+      "discovered": 4,
+      "matched": [],
+      "catalog_chars": 245,
+      "matched_chars": 0,
+      "body_checks": 0,
+      "reference_checks": 0
+    },
+    "task_real_09": {
+      "discovered": 4,
+      "matched": [
+        "object-state"
+      ],
+      "catalog_chars": 245,
+      "matched_chars": 87,
+      "body_checks": 1,
+      "reference_checks": 1
+    },
+    "task_real_10": {
+      "discovered": 4,
+      "matched": [
+        "error-display",
+        "object-state"
+      ],
+      "catalog_chars": 245,
+      "matched_chars": 138,
+      "body_checks": 2,
+      "reference_checks": 2
+    },
+    "task_real_11": {
+      "discovered": 4,
+      "matched": [],
+      "catalog_chars": 245,
+      "matched_chars": 0,
+      "body_checks": 0,
+      "reference_checks": 0
+    },
+    "task_real_12": {
+      "discovered": 4,
+      "matched": [
+        "iterable-contract"
+      ],
+      "catalog_chars": 245,
+      "matched_chars": 91,
+      "body_checks": 1,
+      "reference_checks": 1
+    },
+    "task_real_13": {
+      "discovered": 4,
+      "matched": [
+        "error-display"
+      ],
+      "catalog_chars": 245,
+      "matched_chars": 93,
+      "body_checks": 1,
+      "reference_checks": 1
+    },
+    "task_real_14": {
+      "discovered": 4,
+      "matched": [],
+      "catalog_chars": 245,
+      "matched_chars": 0,
+      "body_checks": 0,
+      "reference_checks": 0
+    },
+    "task_real_15": {
+      "discovered": 4,
+      "matched": [
+        "archive-contents"
+      ],
+      "catalog_chars": 245,
+      "matched_chars": 100,
+      "body_checks": 1,
+      "reference_checks": 1
+    },
+    "task_real_16": {
+      "discovered": 4,
+      "matched": [
+        "archive-contents"
+      ],
+      "catalog_chars": 245,
+      "matched_chars": 100,
+      "body_checks": 1,
+      "reference_checks": 1
+    },
+    "task_real_17": {
+      "discovered": 4,
+      "matched": [],
+      "catalog_chars": 245,
+      "matched_chars": 0,
+      "body_checks": 0,
+      "reference_checks": 0
+    },
+    "task_real_18": {
+      "discovered": 4,
+      "matched": [],
+      "catalog_chars": 245,
+      "matched_chars": 0,
+      "body_checks": 0,
+      "reference_checks": 0
+    },
+    "task_real_19": {
+      "discovered": 4,
+      "matched": [],
+      "catalog_chars": 245,
+      "matched_chars": 0,
+      "body_checks": 0,
+      "reference_checks": 0
+    },
+    "task_real_20": {
+      "discovered": 4,
+      "matched": [
+        "object-state"
+      ],
+      "catalog_chars": 245,
+      "matched_chars": 87,
+      "body_checks": 1,
+      "reference_checks": 1
+    }
+  },
+  "clients": {
+    "model": "deepseek-chat",
+    "totals": {
+      "harness": {
+        "n": 20,
+        "passed": 13,
+        "requests": 311,
+        "tokens": 4861123,
+        "replays": 19,
+        "estimated_usd": 1.353618,
+        "tools": {
+          "list_files": 22,
+          "grep": 145,
+          "read_file": 258,
+          "edit_file": 44,
+          "run_pytest": 74
+        },
+        "actions": {
+          "no_edit": 1,
+          "tested_before_edit": 2,
+          "tested_after_last_edit": 19,
+          "last_self_test_green": 15,
+          "failed_self_test": 15,
+          "edited_after_failure": 2,
+          "rejected_edit": 3,
+          "recovered_edit": 2,
+          "reads": 425,
+          "successful_edits": 40,
+          "test_calls": 74,
+          "median_first_edit_call": 14,
+          "self_test_green_but_failed": 4,
+          "zero_exit_failed": 0
+        }
+      },
+      "kimicode": {
+        "n": 20,
+        "passed": 14,
+        "requests": 276,
+        "tokens": 7330565,
+        "replays": 18,
+        "estimated_usd": 2.039003,
+        "tools": {
+          "grep": 188,
+          "list_files": 25,
+          "read_file": 255,
+          "edit_file": 45,
+          "run_pytest": 34
+        },
+        "actions": {
+          "no_edit": 2,
+          "tested_before_edit": 2,
+          "tested_after_last_edit": 17,
+          "last_self_test_green": 16,
+          "failed_self_test": 5,
+          "edited_after_failure": 3,
+          "rejected_edit": 3,
+          "recovered_edit": 2,
+          "reads": 468,
+          "successful_edits": 35,
+          "test_calls": 34,
+          "median_first_edit_call": 14.0,
+          "self_test_green_but_failed": 3,
+          "zero_exit_failed": 4
+        }
+      },
+      "opencode": {
+        "n": 20,
+        "passed": 13,
+        "requests": 299,
+        "tokens": 5093642,
+        "replays": 15,
+        "estimated_usd": 1.415172,
+        "tools": {
+          "grep": 148,
+          "read_file": 236,
+          "edit_file": 64,
+          "run_pytest": 33,
+          "list_files": 20
+        },
+        "actions": {
+          "no_edit": 4,
+          "tested_before_edit": 1,
+          "tested_after_last_edit": 15,
+          "last_self_test_green": 15,
+          "failed_self_test": 7,
+          "edited_after_failure": 5,
+          "rejected_edit": 2,
+          "recovered_edit": 2,
+          "reads": 404,
+          "successful_edits": 62,
+          "test_calls": 33,
+          "median_first_edit_call": 11.0,
+          "self_test_green_but_failed": 2,
+          "zero_exit_failed": 2
+        }
+      }
+    },
+    "tasks": {
+      "task_real_01": {
+        "harness": {
+          "passed": true,
+          "verifier": "public_and_hidden_passed",
+          "requests": 14,
+          "tokens": 220168,
+          "estimate": 0.06161332,
+          "termination": "completed",
+          "replay": true,
+          "tool_counts": {
+            "list_files": 1,
+            "grep": 3,
+            "read_file": 11,
+            "edit_file": 4,
+            "run_pytest": 4
+          },
+          "first_edit_call": 14,
+          "actions": {
+            "first_edit_call": 14,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": true,
+            "edited_after_failure": false,
+            "rejected_edit": true,
+            "recovered_edit": true,
+            "reads": 15,
+            "successful_edits": 3,
+            "test_calls": 4
+          }
+        },
+        "kimicode": {
+          "passed": true,
+          "verifier": "public_and_hidden_passed",
+          "requests": 8,
+          "tokens": 164162,
+          "estimate": 0.04549,
+          "termination": "cli_exit_0",
+          "replay": true,
+          "tool_counts": {
+            "grep": 3,
+            "list_files": 1,
+            "read_file": 7,
+            "edit_file": 2,
+            "run_pytest": 1
+          },
+          "first_edit_call": 12,
+          "actions": {
+            "first_edit_call": 12,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": false,
+            "edited_after_failure": false,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 11,
+            "successful_edits": 2,
+            "test_calls": 1
+          }
+        },
+        "opencode": {
+          "passed": true,
+          "verifier": "public_and_hidden_passed",
+          "requests": 15,
+          "tokens": 161776,
+          "estimate": 0.045352,
+          "termination": "cli_exit_0",
+          "replay": true,
+          "tool_counts": {
+            "grep": 7,
+            "read_file": 8,
+            "edit_file": 4,
+            "run_pytest": 3
+          },
+          "first_edit_call": 16,
+          "actions": {
+            "first_edit_call": 16,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": true,
+            "edited_after_failure": false,
+            "rejected_edit": true,
+            "recovered_edit": true,
+            "reads": 15,
+            "successful_edits": 3,
+            "test_calls": 3
+          }
+        }
+      },
+      "task_real_02": {
+        "harness": {
+          "passed": false,
+          "verifier": "pytest_failed",
+          "requests": 16,
+          "tokens": 178774,
+          "estimate": 0.05127856,
+          "termination": "loop_detected",
+          "replay": true,
+          "tool_counts": {
+            "list_files": 2,
+            "grep": 18,
+            "read_file": 15,
+            "edit_file": 1,
+            "run_pytest": 2
+          },
+          "first_edit_call": 14,
+          "actions": {
+            "first_edit_call": 14,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": false,
+            "failed_self_test": true,
+            "edited_after_failure": false,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 35,
+            "successful_edits": 1,
+            "test_calls": 2
+          }
+        },
+        "kimicode": {
+          "passed": false,
+          "verifier": "pytest_failed",
+          "requests": 18,
+          "tokens": 287836,
+          "estimate": 0.084184,
+          "termination": "cli_exit_0",
+          "replay": true,
+          "tool_counts": {
+            "grep": 6,
+            "list_files": 1,
+            "read_file": 6,
+            "edit_file": 9,
+            "run_pytest": 1
+          },
+          "first_edit_call": 7,
+          "actions": {
+            "first_edit_call": 7,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": false,
+            "failed_self_test": true,
+            "edited_after_failure": false,
+            "rejected_edit": true,
+            "recovered_edit": false,
+            "reads": 13,
+            "successful_edits": 1,
+            "test_calls": 1
+          }
+        },
+        "opencode": {
+          "passed": true,
+          "verifier": "public_and_hidden_passed",
+          "requests": 16,
+          "tokens": 123528,
+          "estimate": 0.035399,
+          "termination": "cli_exit_0",
+          "replay": true,
+          "tool_counts": {
+            "grep": 7,
+            "list_files": 1,
+            "read_file": 5,
+            "edit_file": 2,
+            "run_pytest": 3
+          },
+          "first_edit_call": 9,
+          "actions": {
+            "first_edit_call": 9,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": true,
+            "edited_after_failure": true,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 13,
+            "successful_edits": 2,
+            "test_calls": 3
+          }
+        }
+      },
+      "task_real_03": {
+        "harness": {
+          "passed": false,
+          "verifier": "pytest_failed",
+          "requests": 10,
+          "tokens": 68321,
+          "estimate": 0.02028346,
+          "termination": "loop_detected",
+          "replay": true,
+          "tool_counts": {
+            "list_files": 1,
+            "grep": 2,
+            "read_file": 5,
+            "edit_file": 3,
+            "run_pytest": 1
+          },
+          "first_edit_call": 8,
+          "actions": {
+            "first_edit_call": 8,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": false,
+            "failed_self_test": true,
+            "edited_after_failure": false,
+            "rejected_edit": true,
+            "recovered_edit": false,
+            "reads": 8,
+            "successful_edits": 1,
+            "test_calls": 1
+          }
+        },
+        "kimicode": {
+          "passed": true,
+          "verifier": "public_and_hidden_passed",
+          "requests": 5,
+          "tokens": 52688,
+          "estimate": 0.015009,
+          "termination": "cli_exit_0",
+          "replay": true,
+          "tool_counts": {
+            "list_files": 1,
+            "grep": 1,
+            "read_file": 3,
+            "edit_file": 1,
+            "run_pytest": 1
+          },
+          "first_edit_call": 6,
+          "actions": {
+            "first_edit_call": 6,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": false,
+            "edited_after_failure": false,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 5,
+            "successful_edits": 1,
+            "test_calls": 1
+          }
+        },
+        "opencode": {
+          "passed": false,
+          "verifier": "pytest_failed",
+          "requests": 25,
+          "tokens": 289079,
+          "estimate": 0.085359,
+          "termination": "budget",
+          "replay": false,
+          "tool_counts": {
+            "grep": 1,
+            "list_files": 1,
+            "read_file": 2,
+            "edit_file": 22
+          },
+          "first_edit_call": 5,
+          "actions": {
+            "first_edit_call": 5,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": false,
+            "last_self_test_green": false,
+            "failed_self_test": false,
+            "edited_after_failure": false,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 4,
+            "successful_edits": 22,
+            "test_calls": 0
+          }
+        }
+      },
+      "task_real_04": {
+        "harness": {
+          "passed": true,
+          "verifier": "public_and_hidden_passed",
+          "requests": 16,
+          "tokens": 238327,
+          "estimate": 0.06631539,
+          "termination": "completed",
+          "replay": true,
+          "tool_counts": {
+            "list_files": 1,
+            "grep": 11,
+            "read_file": 12,
+            "edit_file": 2,
+            "run_pytest": 2
+          },
+          "first_edit_call": 25,
+          "actions": {
+            "first_edit_call": 25,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": false,
+            "edited_after_failure": false,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 24,
+            "successful_edits": 2,
+            "test_calls": 2
+          }
+        },
+        "kimicode": {
+          "passed": true,
+          "verifier": "public_and_hidden_passed",
+          "requests": 10,
+          "tokens": 203722,
+          "estimate": 0.056514,
+          "termination": "cli_exit_0",
+          "replay": true,
+          "tool_counts": {
+            "grep": 5,
+            "list_files": 1,
+            "read_file": 9,
+            "edit_file": 2,
+            "run_pytest": 2
+          },
+          "first_edit_call": 16,
+          "actions": {
+            "first_edit_call": 16,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": false,
+            "edited_after_failure": false,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 15,
+            "successful_edits": 2,
+            "test_calls": 2
+          }
+        },
+        "opencode": {
+          "passed": true,
+          "verifier": "public_and_hidden_passed",
+          "requests": 14,
+          "tokens": 161027,
+          "estimate": 0.044901,
+          "termination": "cli_exit_0",
+          "replay": true,
+          "tool_counts": {
+            "grep": 6,
+            "list_files": 1,
+            "read_file": 9,
+            "edit_file": 2,
+            "run_pytest": 2
+          },
+          "first_edit_call": 17,
+          "actions": {
+            "first_edit_call": 17,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": false,
+            "edited_after_failure": false,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 16,
+            "successful_edits": 2,
+            "test_calls": 2
+          }
+        }
+      },
+      "task_real_05": {
+        "harness": {
+          "passed": false,
+          "verifier": "hidden_tests_failed",
+          "requests": 11,
+          "tokens": 144884,
+          "estimate": 0.04037447,
+          "termination": "completed",
+          "replay": true,
+          "tool_counts": {
+            "list_files": 1,
+            "grep": 3,
+            "read_file": 7,
+            "edit_file": 1,
+            "run_pytest": 3
+          },
+          "first_edit_call": 12,
+          "actions": {
+            "first_edit_call": 12,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": true,
+            "edited_after_failure": false,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 11,
+            "successful_edits": 1,
+            "test_calls": 3
+          }
+        },
+        "kimicode": {
+          "passed": false,
+          "verifier": "hidden_tests_failed",
+          "requests": 7,
+          "tokens": 86778,
+          "estimate": 0.024135,
+          "termination": "cli_exit_0",
+          "replay": true,
+          "tool_counts": {
+            "grep": 3,
+            "list_files": 1,
+            "read_file": 3,
+            "edit_file": 1,
+            "run_pytest": 1
+          },
+          "first_edit_call": 8,
+          "actions": {
+            "first_edit_call": 8,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": false,
+            "edited_after_failure": false,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 7,
+            "successful_edits": 1,
+            "test_calls": 1
+          }
+        },
+        "opencode": {
+          "passed": true,
+          "verifier": "public_and_hidden_passed",
+          "requests": 7,
+          "tokens": 41869,
+          "estimate": 0.011855,
+          "termination": "cli_exit_0",
+          "replay": true,
+          "tool_counts": {
+            "grep": 1,
+            "list_files": 1,
+            "read_file": 3,
+            "edit_file": 1,
+            "run_pytest": 1
+          },
+          "first_edit_call": 6,
+          "actions": {
+            "first_edit_call": 6,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": false,
+            "edited_after_failure": false,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 5,
+            "successful_edits": 1,
+            "test_calls": 1
+          }
+        }
+      },
+      "task_real_06": {
+        "harness": {
+          "passed": true,
+          "verifier": "public_and_hidden_passed",
+          "requests": 17,
+          "tokens": 232713,
+          "estimate": 0.06480791,
+          "termination": "completed",
+          "replay": true,
+          "tool_counts": {
+            "list_files": 1,
+            "grep": 12,
+            "read_file": 9,
+            "edit_file": 2,
+            "run_pytest": 3
+          },
+          "first_edit_call": 23,
+          "actions": {
+            "first_edit_call": 23,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": true,
+            "edited_after_failure": false,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 22,
+            "successful_edits": 2,
+            "test_calls": 3
+          }
+        },
+        "kimicode": {
+          "passed": true,
+          "verifier": "public_and_hidden_passed",
+          "requests": 11,
+          "tokens": 326645,
+          "estimate": 0.090318,
+          "termination": "cli_exit_0",
+          "replay": true,
+          "tool_counts": {
+            "list_files": 1,
+            "grep": 8,
+            "read_file": 11,
+            "edit_file": 3,
+            "run_pytest": 4
+          },
+          "first_edit_call": 21,
+          "actions": {
+            "first_edit_call": 21,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": true,
+            "edited_after_failure": false,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 20,
+            "successful_edits": 3,
+            "test_calls": 4
+          }
+        },
+        "opencode": {
+          "passed": true,
+          "verifier": "public_and_hidden_passed",
+          "requests": 11,
+          "tokens": 142357,
+          "estimate": 0.039983,
+          "termination": "cli_exit_0",
+          "replay": true,
+          "tool_counts": {
+            "list_files": 1,
+            "read_file": 10,
+            "grep": 7,
+            "edit_file": 3,
+            "run_pytest": 1
+          },
+          "first_edit_call": 19,
+          "actions": {
+            "first_edit_call": 19,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": false,
+            "edited_after_failure": false,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 18,
+            "successful_edits": 3,
+            "test_calls": 1
+          }
+        }
+      },
+      "task_real_07": {
+        "harness": {
+          "passed": true,
+          "verifier": "public_and_hidden_passed",
+          "requests": 16,
+          "tokens": 202220,
+          "estimate": 0.05582033,
+          "termination": "completed",
+          "replay": true,
+          "tool_counts": {
+            "list_files": 1,
+            "read_file": 8,
+            "grep": 4,
+            "edit_file": 1,
+            "run_pytest": 7
+          },
+          "first_edit_call": 14,
+          "actions": {
+            "first_edit_call": 14,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": true,
+            "edited_after_failure": false,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 13,
+            "successful_edits": 1,
+            "test_calls": 7
+          }
+        },
+        "kimicode": {
+          "passed": true,
+          "verifier": "public_and_hidden_passed",
+          "requests": 6,
+          "tokens": 90815,
+          "estimate": 0.025154,
+          "termination": "cli_exit_0",
+          "replay": true,
+          "tool_counts": {
+            "list_files": 1,
+            "read_file": 5,
+            "grep": 2,
+            "edit_file": 1,
+            "run_pytest": 1
+          },
+          "first_edit_call": 9,
+          "actions": {
+            "first_edit_call": 9,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": false,
+            "edited_after_failure": false,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 8,
+            "successful_edits": 1,
+            "test_calls": 1
+          }
+        },
+        "opencode": {
+          "passed": true,
+          "verifier": "public_and_hidden_passed",
+          "requests": 7,
+          "tokens": 49317,
+          "estimate": 0.013781,
+          "termination": "cli_exit_0",
+          "replay": true,
+          "tool_counts": {
+            "list_files": 1,
+            "read_file": 4,
+            "grep": 1,
+            "edit_file": 1,
+            "run_pytest": 1
+          },
+          "first_edit_call": 7,
+          "actions": {
+            "first_edit_call": 7,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": false,
+            "edited_after_failure": false,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 6,
+            "successful_edits": 1,
+            "test_calls": 1
+          }
+        }
+      },
+      "task_real_08": {
+        "harness": {
+          "passed": false,
+          "verifier": "pytest_failed",
+          "requests": 25,
+          "tokens": 601526,
+          "estimate": 0.16557764,
+          "termination": "max_steps",
+          "replay": false,
+          "tool_counts": {
+            "list_files": 1,
+            "read_file": 27,
+            "grep": 21
+          },
+          "first_edit_call": null,
+          "actions": {
+            "first_edit_call": null,
+            "no_edit": true,
+            "tested_before_edit": false,
+            "tested_after_last_edit": false,
+            "last_self_test_green": false,
+            "failed_self_test": false,
+            "edited_after_failure": false,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 49,
+            "successful_edits": 0,
+            "test_calls": 0
+          }
+        },
+        "kimicode": {
+          "passed": false,
+          "verifier": "pytest_failed",
+          "requests": 25,
+          "tokens": 906579,
+          "estimate": 0.253683,
+          "termination": "budget",
+          "replay": false,
+          "tool_counts": {
+            "list_files": 3,
+            "grep": 27,
+            "read_file": 37
+          },
+          "first_edit_call": null,
+          "actions": {
+            "first_edit_call": null,
+            "no_edit": true,
+            "tested_before_edit": false,
+            "tested_after_last_edit": false,
+            "last_self_test_green": false,
+            "failed_self_test": false,
+            "edited_after_failure": false,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 67,
+            "successful_edits": 0,
+            "test_calls": 0
+          }
+        },
+        "opencode": {
+          "passed": false,
+          "verifier": "pytest_failed",
+          "requests": 25,
+          "tokens": 751123,
+          "estimate": 0.206854,
+          "termination": "budget",
+          "replay": false,
+          "tool_counts": {
+            "list_files": 1,
+            "read_file": 29,
+            "grep": 40
+          },
+          "first_edit_call": null,
+          "actions": {
+            "first_edit_call": null,
+            "no_edit": true,
+            "tested_before_edit": false,
+            "tested_after_last_edit": false,
+            "last_self_test_green": false,
+            "failed_self_test": false,
+            "edited_after_failure": false,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 70,
+            "successful_edits": 0,
+            "test_calls": 0
+          }
+        }
+      },
+      "task_real_09": {
+        "harness": {
+          "passed": true,
+          "verifier": "public_and_hidden_passed",
+          "requests": 16,
+          "tokens": 174332,
+          "estimate": 0.04858854,
+          "termination": "completed",
+          "replay": true,
+          "tool_counts": {
+            "list_files": 1,
+            "grep": 3,
+            "read_file": 5,
+            "run_pytest": 10,
+            "edit_file": 3
+          },
+          "first_edit_call": 11,
+          "actions": {
+            "first_edit_call": 11,
+            "no_edit": false,
+            "tested_before_edit": true,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": true,
+            "edited_after_failure": true,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 9,
+            "successful_edits": 3,
+            "test_calls": 10
+          }
+        },
+        "kimicode": {
+          "passed": true,
+          "verifier": "public_and_hidden_passed",
+          "requests": 14,
+          "tokens": 293403,
+          "estimate": 0.080902,
+          "termination": "cli_exit_0",
+          "replay": true,
+          "tool_counts": {
+            "list_files": 1,
+            "grep": 3,
+            "read_file": 6,
+            "run_pytest": 5,
+            "edit_file": 4
+          },
+          "first_edit_call": 11,
+          "actions": {
+            "first_edit_call": 11,
+            "no_edit": false,
+            "tested_before_edit": true,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": true,
+            "edited_after_failure": true,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 10,
+            "successful_edits": 4,
+            "test_calls": 5
+          }
+        },
+        "opencode": {
+          "passed": true,
+          "verifier": "public_and_hidden_passed",
+          "requests": 19,
+          "tokens": 180114,
+          "estimate": 0.04998,
+          "termination": "cli_exit_0",
+          "replay": true,
+          "tool_counts": {
+            "list_files": 1,
+            "grep": 3,
+            "read_file": 4,
+            "edit_file": 6,
+            "run_pytest": 8
+          },
+          "first_edit_call": 9,
+          "actions": {
+            "first_edit_call": 9,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": true,
+            "edited_after_failure": true,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 8,
+            "successful_edits": 6,
+            "test_calls": 8
+          }
+        }
+      },
+      "task_real_10": {
+        "harness": {
+          "passed": true,
+          "verifier": "public_and_hidden_passed",
+          "requests": 17,
+          "tokens": 786704,
+          "estimate": 0.21702903,
+          "termination": "completed",
+          "replay": true,
+          "tool_counts": {
+            "list_files": 1,
+            "grep": 13,
+            "read_file": 43,
+            "edit_file": 4,
+            "run_pytest": 6
+          },
+          "first_edit_call": 58,
+          "actions": {
+            "first_edit_call": 58,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": true,
+            "edited_after_failure": false,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 57,
+            "successful_edits": 4,
+            "test_calls": 6
+          }
+        },
+        "kimicode": {
+          "passed": false,
+          "verifier": "pytest_failed",
+          "requests": 25,
+          "tokens": 1077744,
+          "estimate": 0.29773,
+          "termination": "budget",
+          "replay": false,
+          "tool_counts": {
+            "grep": 22,
+            "list_files": 2,
+            "read_file": 49
+          },
+          "first_edit_call": null,
+          "actions": {
+            "first_edit_call": null,
+            "no_edit": true,
+            "tested_before_edit": false,
+            "tested_after_last_edit": false,
+            "last_self_test_green": false,
+            "failed_self_test": false,
+            "edited_after_failure": false,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 73,
+            "successful_edits": 0,
+            "test_calls": 0
+          }
+        },
+        "opencode": {
+          "passed": false,
+          "verifier": "pytest_failed",
+          "requests": 25,
+          "tokens": 808541,
+          "estimate": 0.221787,
+          "termination": "budget",
+          "replay": false,
+          "tool_counts": {
+            "grep": 33,
+            "list_files": 2,
+            "read_file": 28
+          },
+          "first_edit_call": null,
+          "actions": {
+            "first_edit_call": null,
+            "no_edit": true,
+            "tested_before_edit": false,
+            "tested_after_last_edit": false,
+            "last_self_test_green": false,
+            "failed_self_test": false,
+            "edited_after_failure": false,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 63,
+            "successful_edits": 0,
+            "test_calls": 0
+          }
+        }
+      },
+      "task_real_11": {
+        "harness": {
+          "passed": true,
+          "verifier": "public_and_hidden_passed",
+          "requests": 18,
+          "tokens": 240991,
+          "estimate": 0.06729446,
+          "termination": "completed",
+          "replay": true,
+          "tool_counts": {
+            "list_files": 1,
+            "grep": 12,
+            "read_file": 10,
+            "edit_file": 4,
+            "run_pytest": 1
+          },
+          "first_edit_call": 24,
+          "actions": {
+            "first_edit_call": 24,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": false,
+            "edited_after_failure": false,
+            "rejected_edit": true,
+            "recovered_edit": true,
+            "reads": 23,
+            "successful_edits": 3,
+            "test_calls": 1
+          }
+        },
+        "kimicode": {
+          "passed": true,
+          "verifier": "public_and_hidden_passed",
+          "requests": 25,
+          "tokens": 491128,
+          "estimate": 0.135009,
+          "termination": "budget",
+          "replay": true,
+          "tool_counts": {
+            "grep": 14,
+            "list_files": 1,
+            "read_file": 12,
+            "edit_file": 4
+          },
+          "first_edit_call": 28,
+          "actions": {
+            "first_edit_call": 28,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": false,
+            "last_self_test_green": false,
+            "failed_self_test": false,
+            "edited_after_failure": false,
+            "rejected_edit": true,
+            "recovered_edit": true,
+            "reads": 27,
+            "successful_edits": 3,
+            "test_calls": 0
+          }
+        },
+        "opencode": {
+          "passed": true,
+          "verifier": "public_and_hidden_passed",
+          "requests": 11,
+          "tokens": 78604,
+          "estimate": 0.022321,
+          "termination": "cli_exit_0",
+          "replay": true,
+          "tool_counts": {
+            "grep": 3,
+            "list_files": 1,
+            "read_file": 5,
+            "edit_file": 4,
+            "run_pytest": 1
+          },
+          "first_edit_call": 10,
+          "actions": {
+            "first_edit_call": 10,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": false,
+            "edited_after_failure": false,
+            "rejected_edit": true,
+            "recovered_edit": true,
+            "reads": 9,
+            "successful_edits": 3,
+            "test_calls": 1
+          }
+        }
+      },
+      "task_real_12": {
+        "harness": {
+          "passed": true,
+          "verifier": "public_and_hidden_passed",
+          "requests": 14,
+          "tokens": 169121,
+          "estimate": 0.04735753,
+          "termination": "completed",
+          "replay": true,
+          "tool_counts": {
+            "list_files": 1,
+            "grep": 8,
+            "read_file": 7,
+            "edit_file": 3,
+            "run_pytest": 3
+          },
+          "first_edit_call": 17,
+          "actions": {
+            "first_edit_call": 17,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": true,
+            "edited_after_failure": false,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 16,
+            "successful_edits": 3,
+            "test_calls": 3
+          }
+        },
+        "kimicode": {
+          "passed": true,
+          "verifier": "public_and_hidden_passed",
+          "requests": 15,
+          "tokens": 578646,
+          "estimate": 0.158919,
+          "termination": "cli_exit_0",
+          "replay": true,
+          "tool_counts": {
+            "grep": 15,
+            "list_files": 1,
+            "read_file": 9,
+            "edit_file": 2,
+            "run_pytest": 1
+          },
+          "first_edit_call": 26,
+          "actions": {
+            "first_edit_call": 26,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": false,
+            "edited_after_failure": false,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 25,
+            "successful_edits": 2,
+            "test_calls": 1
+          }
+        },
+        "opencode": {
+          "passed": true,
+          "verifier": "public_and_hidden_passed",
+          "requests": 16,
+          "tokens": 209795,
+          "estimate": 0.059004,
+          "termination": "cli_exit_0",
+          "replay": true,
+          "tool_counts": {
+            "grep": 7,
+            "list_files": 1,
+            "read_file": 10,
+            "edit_file": 3,
+            "run_pytest": 3
+          },
+          "first_edit_call": 19,
+          "actions": {
+            "first_edit_call": 19,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": true,
+            "edited_after_failure": false,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 18,
+            "successful_edits": 3,
+            "test_calls": 3
+          }
+        }
+      },
+      "task_real_13": {
+        "harness": {
+          "passed": false,
+          "verifier": "hidden_tests_timeout",
+          "requests": 9,
+          "tokens": 71393,
+          "estimate": 0.02091204,
+          "termination": "completed",
+          "replay": true,
+          "tool_counts": {
+            "grep": 5,
+            "list_files": 2,
+            "read_file": 6,
+            "edit_file": 2,
+            "run_pytest": 1
+          },
+          "first_edit_call": 14,
+          "actions": {
+            "first_edit_call": 14,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": false,
+            "edited_after_failure": false,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 13,
+            "successful_edits": 2,
+            "test_calls": 1
+          }
+        },
+        "kimicode": {
+          "passed": false,
+          "verifier": "hidden_tests_timeout",
+          "requests": 8,
+          "tokens": 113093,
+          "estimate": 0.032297,
+          "termination": "cli_exit_0",
+          "replay": true,
+          "tool_counts": {
+            "grep": 7,
+            "list_files": 1,
+            "read_file": 8,
+            "edit_file": 2,
+            "run_pytest": 1
+          },
+          "first_edit_call": 17,
+          "actions": {
+            "first_edit_call": 17,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": false,
+            "edited_after_failure": false,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 16,
+            "successful_edits": 2,
+            "test_calls": 1
+          }
+        },
+        "opencode": {
+          "passed": false,
+          "verifier": "hidden_tests_failed",
+          "requests": 11,
+          "tokens": 108133,
+          "estimate": 0.030825,
+          "termination": "cli_exit_0",
+          "replay": true,
+          "tool_counts": {
+            "grep": 4,
+            "list_files": 1,
+            "read_file": 8,
+            "edit_file": 4,
+            "run_pytest": 2
+          },
+          "first_edit_call": 14,
+          "actions": {
+            "first_edit_call": 14,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": true,
+            "edited_after_failure": true,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 13,
+            "successful_edits": 4,
+            "test_calls": 2
+          }
+        }
+      },
+      "task_real_14": {
+        "harness": {
+          "passed": true,
+          "verifier": "public_and_hidden_passed",
+          "requests": 20,
+          "tokens": 285233,
+          "estimate": 0.07933525,
+          "termination": "completed",
+          "replay": true,
+          "tool_counts": {
+            "list_files": 1,
+            "grep": 3,
+            "read_file": 13,
+            "edit_file": 4,
+            "run_pytest": 4
+          },
+          "first_edit_call": 18,
+          "actions": {
+            "first_edit_call": 18,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": true,
+            "edited_after_failure": false,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 17,
+            "successful_edits": 4,
+            "test_calls": 4
+          }
+        },
+        "kimicode": {
+          "passed": true,
+          "verifier": "public_and_hidden_passed",
+          "requests": 9,
+          "tokens": 333857,
+          "estimate": 0.092456,
+          "termination": "cli_exit_0",
+          "replay": true,
+          "tool_counts": {
+            "list_files": 1,
+            "grep": 6,
+            "read_file": 13,
+            "edit_file": 4,
+            "run_pytest": 1
+          },
+          "first_edit_call": 19,
+          "actions": {
+            "first_edit_call": 19,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": false,
+            "edited_after_failure": false,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 20,
+            "successful_edits": 4,
+            "test_calls": 1
+          }
+        },
+        "opencode": {
+          "passed": true,
+          "verifier": "public_and_hidden_passed",
+          "requests": 8,
+          "tokens": 87505,
+          "estimate": 0.025134,
+          "termination": "cli_exit_0",
+          "replay": true,
+          "tool_counts": {
+            "grep": 2,
+            "list_files": 1,
+            "read_file": 8,
+            "edit_file": 5,
+            "run_pytest": 1
+          },
+          "first_edit_call": 12,
+          "actions": {
+            "first_edit_call": 12,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": false,
+            "edited_after_failure": false,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 11,
+            "successful_edits": 5,
+            "test_calls": 1
+          }
+        }
+      },
+      "task_real_15": {
+        "harness": {
+          "passed": false,
+          "verifier": "hidden_tests_failed",
+          "requests": 19,
+          "tokens": 109316,
+          "estimate": 0.03117034,
+          "termination": "completed",
+          "replay": true,
+          "tool_counts": {
+            "list_files": 1,
+            "read_file": 11,
+            "run_pytest": 9,
+            "grep": 2,
+            "edit_file": 2
+          },
+          "first_edit_call": 11,
+          "actions": {
+            "first_edit_call": 11,
+            "no_edit": false,
+            "tested_before_edit": true,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": true,
+            "edited_after_failure": true,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 14,
+            "successful_edits": 2,
+            "test_calls": 9
+          }
+        },
+        "kimicode": {
+          "passed": false,
+          "verifier": "hidden_tests_failed",
+          "requests": 13,
+          "tokens": 115837,
+          "estimate": 0.032844,
+          "termination": "cli_exit_0",
+          "replay": true,
+          "tool_counts": {
+            "list_files": 2,
+            "grep": 3,
+            "read_file": 10,
+            "edit_file": 3,
+            "run_pytest": 3
+          },
+          "first_edit_call": 12,
+          "actions": {
+            "first_edit_call": 12,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": true,
+            "edited_after_failure": true,
+            "rejected_edit": true,
+            "recovered_edit": true,
+            "reads": 15,
+            "successful_edits": 2,
+            "test_calls": 3
+          }
+        },
+        "opencode": {
+          "passed": false,
+          "verifier": "hidden_tests_failed",
+          "requests": 9,
+          "tokens": 40783,
+          "estimate": 0.011724,
+          "termination": "cli_exit_0",
+          "replay": true,
+          "tool_counts": {
+            "list_files": 1,
+            "read_file": 4,
+            "edit_file": 2,
+            "run_pytest": 2,
+            "grep": 1
+          },
+          "first_edit_call": 6,
+          "actions": {
+            "first_edit_call": 6,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": true,
+            "edited_after_failure": true,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 6,
+            "successful_edits": 2,
+            "test_calls": 2
+          }
+        }
+      },
+      "task_real_16": {
+        "harness": {
+          "passed": true,
+          "verifier": "public_and_hidden_passed",
+          "requests": 12,
+          "tokens": 92341,
+          "estimate": 0.02572306,
+          "termination": "loop_detected",
+          "replay": true,
+          "tool_counts": {
+            "list_files": 1,
+            "grep": 2,
+            "read_file": 4,
+            "edit_file": 2,
+            "run_pytest": 6
+          },
+          "first_edit_call": 5,
+          "actions": {
+            "first_edit_call": 5,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": false,
+            "failed_self_test": true,
+            "edited_after_failure": false,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 7,
+            "successful_edits": 2,
+            "test_calls": 6
+          }
+        },
+        "kimicode": {
+          "passed": true,
+          "verifier": "public_and_hidden_passed",
+          "requests": 5,
+          "tokens": 35838,
+          "estimate": 0.010133,
+          "termination": "cli_exit_0",
+          "replay": true,
+          "tool_counts": {
+            "list_files": 1,
+            "grep": 1,
+            "read_file": 3,
+            "edit_file": 1,
+            "run_pytest": 1
+          },
+          "first_edit_call": 6,
+          "actions": {
+            "first_edit_call": 6,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": false,
+            "edited_after_failure": false,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 5,
+            "successful_edits": 1,
+            "test_calls": 1
+          }
+        },
+        "opencode": {
+          "passed": true,
+          "verifier": "public_and_hidden_passed",
+          "requests": 6,
+          "tokens": 28596,
+          "estimate": 0.007996,
+          "termination": "cli_exit_0",
+          "replay": true,
+          "tool_counts": {
+            "list_files": 1,
+            "read_file": 2,
+            "edit_file": 1,
+            "run_pytest": 1
+          },
+          "first_edit_call": 4,
+          "actions": {
+            "first_edit_call": 4,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": false,
+            "edited_after_failure": false,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 3,
+            "successful_edits": 1,
+            "test_calls": 1
+          }
+        }
+      },
+      "task_real_17": {
+        "harness": {
+          "passed": true,
+          "verifier": "public_and_hidden_passed",
+          "requests": 16,
+          "tokens": 279635,
+          "estimate": 0.07831432,
+          "termination": "completed",
+          "replay": true,
+          "tool_counts": {
+            "list_files": 1,
+            "grep": 12,
+            "read_file": 31,
+            "edit_file": 2,
+            "run_pytest": 1
+          },
+          "first_edit_call": 45,
+          "actions": {
+            "first_edit_call": 45,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": false,
+            "edited_after_failure": false,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 44,
+            "successful_edits": 2,
+            "test_calls": 1
+          }
+        },
+        "kimicode": {
+          "passed": true,
+          "verifier": "public_and_hidden_passed",
+          "requests": 24,
+          "tokens": 796959,
+          "estimate": 0.221348,
+          "termination": "cli_exit_0",
+          "replay": true,
+          "tool_counts": {
+            "list_files": 2,
+            "grep": 38,
+            "read_file": 20,
+            "edit_file": 2,
+            "run_pytest": 2
+          },
+          "first_edit_call": 61,
+          "actions": {
+            "first_edit_call": 61,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": false,
+            "edited_after_failure": false,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 60,
+            "successful_edits": 2,
+            "test_calls": 2
+          }
+        },
+        "opencode": {
+          "passed": true,
+          "verifier": "public_and_hidden_passed",
+          "requests": 9,
+          "tokens": 55050,
+          "estimate": 0.015725,
+          "termination": "cli_exit_0",
+          "replay": true,
+          "tool_counts": {
+            "list_files": 1,
+            "grep": 3,
+            "read_file": 8,
+            "edit_file": 2,
+            "run_pytest": 1
+          },
+          "first_edit_call": 13,
+          "actions": {
+            "first_edit_call": 13,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": false,
+            "edited_after_failure": false,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 12,
+            "successful_edits": 2,
+            "test_calls": 1
+          }
+        }
+      },
+      "task_real_18": {
+        "harness": {
+          "passed": false,
+          "verifier": "hidden_tests_failed",
+          "requests": 12,
+          "tokens": 97082,
+          "estimate": 0.02731189,
+          "termination": "completed",
+          "replay": true,
+          "tool_counts": {
+            "list_files": 1,
+            "grep": 2,
+            "read_file": 5,
+            "edit_file": 1,
+            "run_pytest": 4
+          },
+          "first_edit_call": 8,
+          "actions": {
+            "first_edit_call": 8,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": true,
+            "edited_after_failure": false,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 8,
+            "successful_edits": 1,
+            "test_calls": 4
+          }
+        },
+        "kimicode": {
+          "passed": true,
+          "verifier": "public_and_hidden_passed",
+          "requests": 12,
+          "tokens": 224145,
+          "estimate": 0.061735,
+          "termination": "cli_exit_0",
+          "replay": true,
+          "tool_counts": {
+            "grep": 4,
+            "list_files": 1,
+            "read_file": 6,
+            "edit_file": 2,
+            "run_pytest": 2
+          },
+          "first_edit_call": 12,
+          "actions": {
+            "first_edit_call": 12,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": false,
+            "edited_after_failure": false,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 11,
+            "successful_edits": 2,
+            "test_calls": 2
+          }
+        },
+        "opencode": {
+          "passed": true,
+          "verifier": "public_and_hidden_passed",
+          "requests": 15,
+          "tokens": 183535,
+          "estimate": 0.050934,
+          "termination": "cli_exit_0",
+          "replay": true,
+          "tool_counts": {
+            "grep": 5,
+            "list_files": 1,
+            "read_file": 7,
+            "run_pytest": 3,
+            "edit_file": 2
+          },
+          "first_edit_call": 15,
+          "actions": {
+            "first_edit_call": 15,
+            "no_edit": false,
+            "tested_before_edit": true,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": true,
+            "edited_after_failure": true,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 13,
+            "successful_edits": 2,
+            "test_calls": 3
+          }
+        }
+      },
+      "task_real_19": {
+        "harness": {
+          "passed": true,
+          "verifier": "public_and_hidden_passed",
+          "requests": 21,
+          "tokens": 353327,
+          "estimate": 0.09745254,
+          "termination": "completed",
+          "replay": true,
+          "tool_counts": {
+            "list_files": 1,
+            "grep": 6,
+            "read_file": 14,
+            "edit_file": 2,
+            "run_pytest": 4
+          },
+          "first_edit_call": 21,
+          "actions": {
+            "first_edit_call": 21,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": false,
+            "failed_self_test": true,
+            "edited_after_failure": false,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 21,
+            "successful_edits": 2,
+            "test_calls": 4
+          }
+        },
+        "kimicode": {
+          "passed": true,
+          "verifier": "public_and_hidden_passed",
+          "requests": 23,
+          "tokens": 790339,
+          "estimate": 0.21914,
+          "termination": "cli_exit_0",
+          "replay": true,
+          "tool_counts": {
+            "list_files": 1,
+            "grep": 14,
+            "read_file": 23,
+            "run_pytest": 5,
+            "edit_file": 1
+          },
+          "first_edit_call": 40,
+          "actions": {
+            "first_edit_call": 40,
+            "no_edit": false,
+            "tested_before_edit": true,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": true,
+            "edited_after_failure": true,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 38,
+            "successful_edits": 1,
+            "test_calls": 5
+          }
+        },
+        "opencode": {
+          "passed": false,
+          "verifier": "pytest_failed",
+          "requests": 25,
+          "tokens": 464447,
+          "estimate": 0.12714,
+          "termination": "budget",
+          "replay": false,
+          "tool_counts": {
+            "grep": 10,
+            "list_files": 1,
+            "read_file": 19
+          },
+          "first_edit_call": null,
+          "actions": {
+            "first_edit_call": null,
+            "no_edit": true,
+            "tested_before_edit": false,
+            "tested_after_last_edit": false,
+            "last_self_test_green": false,
+            "failed_self_test": false,
+            "edited_after_failure": false,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 30,
+            "successful_edits": 0,
+            "test_calls": 0
+          }
+        }
+      },
+      "task_real_20": {
+        "harness": {
+          "passed": true,
+          "verifier": "public_and_hidden_passed",
+          "requests": 12,
+          "tokens": 314715,
+          "estimate": 0.08705801,
+          "termination": "completed",
+          "replay": true,
+          "tool_counts": {
+            "list_files": 1,
+            "grep": 3,
+            "read_file": 15,
+            "edit_file": 1,
+            "run_pytest": 3
+          },
+          "first_edit_call": 20,
+          "actions": {
+            "first_edit_call": 20,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": true,
+            "edited_after_failure": false,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 19,
+            "successful_edits": 1,
+            "test_calls": 3
+          }
+        },
+        "kimicode": {
+          "passed": true,
+          "verifier": "public_and_hidden_passed",
+          "requests": 13,
+          "tokens": 360351,
+          "estimate": 0.102003,
+          "termination": "cli_exit_0",
+          "replay": true,
+          "tool_counts": {
+            "grep": 6,
+            "list_files": 1,
+            "read_file": 15,
+            "edit_file": 1,
+            "run_pytest": 2
+          },
+          "first_edit_call": 23,
+          "actions": {
+            "first_edit_call": 23,
+            "no_edit": false,
+            "tested_before_edit": false,
+            "tested_after_last_edit": true,
+            "last_self_test_green": true,
+            "failed_self_test": false,
+            "edited_after_failure": false,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 22,
+            "successful_edits": 1,
+            "test_calls": 2
+          }
+        },
+        "opencode": {
+          "passed": false,
+          "verifier": "pytest_failed",
+          "requests": 25,
+          "tokens": 1128463,
+          "estimate": 0.309118,
+          "termination": "budget",
+          "replay": false,
+          "tool_counts": {
+            "grep": 7,
+            "list_files": 1,
+            "read_file": 63
+          },
+          "first_edit_call": null,
+          "actions": {
+            "first_edit_call": null,
+            "no_edit": true,
+            "tested_before_edit": false,
+            "tested_after_last_edit": false,
+            "last_self_test_green": false,
+            "failed_self_test": false,
+            "edited_after_failure": false,
+            "rejected_edit": false,
+            "recovered_edit": false,
+            "reads": 71,
+            "successful_edits": 0,
+            "test_calls": 0
+          }
+        }
+      }
+    },
+    "protocol": {
+      "temperature": 0.0,
+      "requests": 25,
+      "estimate": 0.35,
+      "tools": [
+        "edit_file",
+        "grep",
+        "list_files",
+        "read_file",
+        "run_pytest"
+      ],
+      "image": "agent-harness-sandbox:py311"
+    },
+    "pairs": {
+      "harness/kimicode": {
+        "a_only": [
+          "task_real_10"
+        ],
+        "b_only": [
+          "task_real_03",
+          "task_real_18"
+        ],
+        "both": [
+          "task_real_01",
+          "task_real_04",
+          "task_real_06",
+          "task_real_07",
+          "task_real_09",
+          "task_real_11",
+          "task_real_12",
+          "task_real_14",
+          "task_real_16",
+          "task_real_17",
+          "task_real_19",
+          "task_real_20"
+        ],
+        "neither": [
+          "task_real_02",
+          "task_real_05",
+          "task_real_08",
+          "task_real_13",
+          "task_real_15"
+        ]
+      },
+      "harness/opencode": {
+        "a_only": [
+          "task_real_10",
+          "task_real_19",
+          "task_real_20"
+        ],
+        "b_only": [
+          "task_real_02",
+          "task_real_05",
+          "task_real_18"
+        ],
+        "both": [
+          "task_real_01",
+          "task_real_04",
+          "task_real_06",
+          "task_real_07",
+          "task_real_09",
+          "task_real_11",
+          "task_real_12",
+          "task_real_14",
+          "task_real_16",
+          "task_real_17"
+        ],
+        "neither": [
+          "task_real_03",
+          "task_real_08",
+          "task_real_13",
+          "task_real_15"
+        ]
+      },
+      "kimicode/opencode": {
+        "a_only": [
+          "task_real_03",
+          "task_real_19",
+          "task_real_20"
+        ],
+        "b_only": [
+          "task_real_02",
+          "task_real_05"
+        ],
+        "both": [
+          "task_real_01",
+          "task_real_04",
+          "task_real_06",
+          "task_real_07",
+          "task_real_09",
+          "task_real_11",
+          "task_real_12",
+          "task_real_14",
+          "task_real_16",
+          "task_real_17",
+          "task_real_18"
+        ],
+        "neither": [
+          "task_real_08",
+          "task_real_10",
+          "task_real_13",
+          "task_real_15"
+        ]
+      }
+    }
+  },
+  "navigation": {
+    "code_sha256": "98f7671bb395d0b10be4792cef18721c9097ff5ba5415fefa30c8d7a40a8fee8",
+    "study": "navigation",
+    "planned": 100,
+    "attempted": 51,
+    "valid": 47,
+    "complete": 45,
+    "interrupted": [
+      {
+        "task": "task_real_09",
+        "variant": "explorer",
+        "repeat": 1,
+        "reason": "balance"
+      },
+      {
+        "task": "task_real_09",
+        "variant": "cited",
+        "repeat": 1,
+        "reason": "balance"
+      },
+      {
+        "task": "task_real_09",
+        "variant": "graph",
+        "repeat": 1,
+        "reason": "balance"
+      },
+      {
+        "task": "task_real_18",
+        "variant": "hybrid",
+        "repeat": 1,
+        "reason": "balance"
+      }
+    ],
+    "remaining_groups": [
+      [
+        "task_real_02",
+        1
+      ],
+      [
+        "task_real_04",
+        1
+      ],
+      [
+        "task_real_06",
+        1
+      ],
+      [
+        "task_real_09",
+        1
+      ],
+      [
+        "task_real_12",
+        1
+      ],
+      [
+        "task_real_13",
+        1
+      ],
+      [
+        "task_real_14",
+        1
+      ],
+      [
+        "task_real_17",
+        1
+      ],
+      [
+        "task_real_18",
+        1
+      ],
+      [
+        "task_real_19",
+        1
+      ],
+      [
+        "task_real_20",
+        1
+      ]
+    ],
+    "unpaired": 2,
+    "rechecked": 38,
+    "drift": [
+      {
+        "task": "task_real_15",
+        "variant": "cited",
+        "repeat": 1,
+        "initial": "hidden_tests_timeout",
+        "replayed": "hidden_tests_failed"
+      }
+    ],
+    "observed_tokens": 11802035,
+    "estimated_usd": 3.28114,
+    "by_arm": {
+      "off": {
+        "n": 9,
+        "passed": 4,
+        "completed": 3,
+        "public": 6,
+        "tokens": 1861686,
+        "steps": 154,
+        "generated": 17689,
+        "patch": 7,
+        "edit_tokens": 4496,
+        "repeat_edit_tokens": 2180,
+        "reminders": 4,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "child_tokens": 0,
+        "child_steps": 0,
+        "child_calls": 0,
+        "no_edit": 2,
+        "median_first_edit": 7,
+        "estimated_usd": 0.517337,
+        "median_sec": 37.109,
+        "observations": {
+          "PASS": 3,
+          "LOOP_THRASHING": 3,
+          "HIDDEN_TESTS_FAILED": 2,
+          "MAX_STEPS_EXHAUSTED": 1
+        },
+        "calls": {
+          "list_files": 10,
+          "grep": 36,
+          "read_file": 96,
+          "edit_file": 19,
+          "run_pytest": 40
+        },
+        "failures": {
+          "run_pytest": 19,
+          "edit_file": 3
+        }
+      },
+      "hybrid": {
+        "n": 9,
+        "passed": 4,
+        "completed": 1,
+        "public": 6,
+        "tokens": 2692445,
+        "steps": 204,
+        "generated": 20414,
+        "patch": 7,
+        "edit_tokens": 3606,
+        "repeat_edit_tokens": 1684,
+        "reminders": 5,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 16,
+        "child_tokens": 0,
+        "child_steps": 0,
+        "child_calls": 0,
+        "no_edit": 2,
+        "median_first_edit": 12,
+        "estimated_usd": 0.743904,
+        "median_sec": 26.709,
+        "observations": {
+          "HIDDEN_TESTS_FAILED": 2,
+          "MAX_STEPS_EXHAUSTED": 5,
+          "PASS": 1,
+          "LOOP_THRASHING": 1
+        },
+        "calls": {
+          "grep": 67,
+          "list_files": 10,
+          "read_file": 123,
+          "edit_file": 16,
+          "run_pytest": 50,
+          "repo_map": 3
+        },
+        "failures": {
+          "run_pytest": 35
+        }
+      },
+      "graph": {
+        "n": 9,
+        "passed": 5,
+        "completed": 3,
+        "public": 6,
+        "tokens": 2053596,
+        "steps": 152,
+        "generated": 19147,
+        "patch": 6,
+        "edit_tokens": 5135,
+        "repeat_edit_tokens": 2023,
+        "reminders": 4,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 17,
+        "child_tokens": 0,
+        "child_steps": 0,
+        "child_calls": 0,
+        "no_edit": 3,
+        "median_first_edit": 8.5,
+        "estimated_usd": 0.570363,
+        "median_sec": 24.096,
+        "observations": {
+          "PASS": 3,
+          "HIDDEN_TESTS_FAILED": 1,
+          "LOOP_THRASHING": 2,
+          "MAX_STEPS_EXHAUSTED": 3
+        },
+        "calls": {
+          "list_files": 6,
+          "read_file": 105,
+          "grep": 49,
+          "edit_file": 18,
+          "run_pytest": 29,
+          "repo_map": 1
+        },
+        "failures": {
+          "run_pytest": 17
+        }
+      },
+      "explorer": {
+        "n": 9,
+        "passed": 2,
+        "completed": 1,
+        "public": 4,
+        "tokens": 2083700,
+        "steps": 192,
+        "generated": 25311,
+        "patch": 7,
+        "edit_tokens": 5364,
+        "repeat_edit_tokens": 2782,
+        "reminders": 4,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 17,
+        "child_tokens": 106987,
+        "child_steps": 36,
+        "child_calls": 53,
+        "no_edit": 2,
+        "median_first_edit": 12,
+        "estimated_usd": 0.583607,
+        "median_sec": 23.988,
+        "observations": {
+          "HIDDEN_TESTS_FAILED": 2,
+          "MAX_STEPS_EXHAUSTED": 5,
+          "LOOP_THRASHING": 1,
+          "PASS": 1
+        },
+        "calls": {
+          "read_file": 104,
+          "list_files": 8,
+          "grep": 31,
+          "edit_file": 21,
+          "run_pytest": 36
+        },
+        "failures": {
+          "run_pytest": 20
+        }
+      },
+      "cited": {
+        "n": 9,
+        "passed": 6,
+        "completed": 2,
+        "public": 7,
+        "tokens": 2187013,
+        "steps": 203,
+        "generated": 23115,
+        "patch": 7,
+        "edit_tokens": 2386,
+        "repeat_edit_tokens": 559,
+        "reminders": 6,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 17,
+        "child_tokens": 117834,
+        "child_steps": 35,
+        "child_calls": 52,
+        "no_edit": 2,
+        "median_first_edit": 13,
+        "estimated_usd": 0.609679,
+        "median_sec": 51.165,
+        "observations": {
+          "MAX_STEPS_EXHAUSTED": 3,
+          "PASS": 2,
+          "LOOP_THRASHING": 3,
+          "HIDDEN_TESTS_TIMEOUT": 1
+        },
+        "calls": {
+          "read_file": 100,
+          "grep": 52,
+          "edit_file": 11,
+          "run_pytest": 49,
+          "list_files": 8
+        },
+        "failures": {
+          "run_pytest": 25
+        }
+      }
+    },
+    "pairs": {
+      "off/hybrid": {
+        "baseline": "off",
+        "wins": 2,
+        "losses": 2,
+        "ties": 5,
+        "improved_tasks": 2,
+        "worse_tasks": 2,
+        "token_delta": 830759
+      },
+      "off/graph": {
+        "baseline": "off",
+        "wins": 1,
+        "losses": 0,
+        "ties": 8,
+        "improved_tasks": 1,
+        "worse_tasks": 0,
+        "token_delta": 191910
+      },
+      "off/explorer": {
+        "baseline": "off",
+        "wins": 0,
+        "losses": 2,
+        "ties": 7,
+        "improved_tasks": 0,
+        "worse_tasks": 2,
+        "token_delta": 222014
+      },
+      "off/cited": {
+        "baseline": "off",
+        "wins": 3,
+        "losses": 1,
+        "ties": 5,
+        "improved_tasks": 3,
+        "worse_tasks": 1,
+        "token_delta": 325327
+      },
+      "hybrid/graph": {
+        "baseline": "hybrid",
+        "wins": 3,
+        "losses": 2,
+        "ties": 4,
+        "improved_tasks": 3,
+        "worse_tasks": 2,
+        "token_delta": -638849
+      },
+      "hybrid/explorer": {
+        "baseline": "hybrid",
+        "wins": 0,
+        "losses": 2,
+        "ties": 7,
+        "improved_tasks": 0,
+        "worse_tasks": 2,
+        "token_delta": -608745
+      },
+      "hybrid/cited": {
+        "baseline": "hybrid",
+        "wins": 2,
+        "losses": 0,
+        "ties": 7,
+        "improved_tasks": 2,
+        "worse_tasks": 0,
+        "token_delta": -505432
+      },
+      "graph/explorer": {
+        "baseline": "graph",
+        "wins": 0,
+        "losses": 3,
+        "ties": 6,
+        "improved_tasks": 0,
+        "worse_tasks": 3,
+        "token_delta": 30104
+      },
+      "graph/cited": {
+        "baseline": "graph",
+        "wins": 2,
+        "losses": 1,
+        "ties": 6,
+        "improved_tasks": 2,
+        "worse_tasks": 1,
+        "token_delta": 133417
+      },
+      "explorer/cited": {
+        "baseline": "explorer",
+        "wins": 4,
+        "losses": 0,
+        "ties": 5,
+        "improved_tasks": 4,
+        "worse_tasks": 0,
+        "token_delta": 103313
+      }
+    },
+    "trials": [
+      {
+        "task": "task_real_01",
+        "variant": "off",
+        "repeat": 1,
+        "passed": true,
+        "completed": true,
+        "public": true,
+        "observation": "PASS",
+        "tokens": 326892,
+        "generated": 2675,
+        "estimate": 0.09048109,
+        "seconds": 96.952,
+        "steps": 25,
+        "first_edit": 9,
+        "calls": {
+          "list_files": 1,
+          "grep": 4,
+          "read_file": 12,
+          "edit_file": 2,
+          "run_pytest": 9
+        },
+        "failures": {
+          "run_pytest": 4
+        },
+        "child_tokens": 0,
+        "child_calls": 0,
+        "child_steps": 0,
+        "edit_tokens": 504,
+        "repeat_edit_tokens": 213,
+        "reminders": 0,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "patch": true
+      },
+      {
+        "task": "task_real_01",
+        "variant": "hybrid",
+        "repeat": 1,
+        "passed": false,
+        "completed": false,
+        "public": true,
+        "observation": "HIDDEN_TESTS_FAILED",
+        "tokens": 310566,
+        "generated": 2408,
+        "estimate": 0.08585146,
+        "seconds": 17.658,
+        "steps": 25,
+        "first_edit": 13,
+        "calls": {
+          "grep": 3,
+          "list_files": 1,
+          "read_file": 16,
+          "edit_file": 5,
+          "run_pytest": 1
+        },
+        "failures": {
+          "run_pytest": 1
+        },
+        "child_tokens": 0,
+        "child_calls": 0,
+        "child_steps": 0,
+        "edit_tokens": 869,
+        "repeat_edit_tokens": 657,
+        "reminders": 1,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 2,
+        "patch": true
+      },
+      {
+        "task": "task_real_01",
+        "variant": "graph",
+        "repeat": 1,
+        "passed": true,
+        "completed": true,
+        "public": true,
+        "observation": "PASS",
+        "tokens": 202655,
+        "generated": 2598,
+        "estimate": 0.05687319,
+        "seconds": 50.636,
+        "steps": 18,
+        "first_edit": 9,
+        "calls": {
+          "list_files": 1,
+          "read_file": 13,
+          "grep": 3,
+          "edit_file": 2,
+          "run_pytest": 5
+        },
+        "failures": {
+          "run_pytest": 2
+        },
+        "child_tokens": 0,
+        "child_calls": 0,
+        "child_steps": 0,
+        "edit_tokens": 714,
+        "repeat_edit_tokens": 236,
+        "reminders": 0,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 2,
+        "patch": true
+      },
+      {
+        "task": "task_real_01",
+        "variant": "explorer",
+        "repeat": 1,
+        "passed": false,
+        "completed": false,
+        "public": true,
+        "observation": "HIDDEN_TESTS_FAILED",
+        "tokens": 242218,
+        "generated": 3587,
+        "estimate": 0.06837607,
+        "seconds": 19.647,
+        "steps": 25,
+        "first_edit": 12,
+        "calls": {
+          "read_file": 14,
+          "list_files": 1,
+          "grep": 3,
+          "edit_file": 4,
+          "run_pytest": 3
+        },
+        "failures": {
+          "run_pytest": 2
+        },
+        "child_tokens": 13110,
+        "child_calls": 5,
+        "child_steps": 4,
+        "edit_tokens": 1162,
+        "repeat_edit_tokens": 841,
+        "reminders": 0,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 2,
+        "patch": true
+      },
+      {
+        "task": "task_real_01",
+        "variant": "cited",
+        "repeat": 1,
+        "passed": true,
+        "completed": false,
+        "public": true,
+        "observation": "MAX_STEPS_EXHAUSTED",
+        "tokens": 246388,
+        "generated": 2745,
+        "estimate": 0.06880311,
+        "seconds": 83.621,
+        "steps": 25,
+        "first_edit": 13,
+        "calls": {
+          "read_file": 7,
+          "grep": 10,
+          "edit_file": 2,
+          "run_pytest": 8
+        },
+        "failures": {
+          "run_pytest": 4
+        },
+        "child_tokens": 12589,
+        "child_calls": 4,
+        "child_steps": 4,
+        "edit_tokens": 433,
+        "repeat_edit_tokens": 166,
+        "reminders": 1,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 2,
+        "patch": true,
+        "handoff": {
+          "count": 2,
+          "fallback": "",
+          "rejected": 0,
+          "locations": 2,
+          "reference_hit": true
+        }
+      },
+      {
+        "task": "task_real_03",
+        "variant": "off",
+        "repeat": 1,
+        "passed": false,
+        "completed": false,
+        "public": false,
+        "observation": "LOOP_THRASHING",
+        "tokens": 59585,
+        "generated": 2117,
+        "estimate": 0.01784506,
+        "seconds": 7.948,
+        "steps": 9,
+        "first_edit": 4,
+        "calls": {
+          "list_files": 1,
+          "grep": 1,
+          "read_file": 4,
+          "edit_file": 3,
+          "run_pytest": 1
+        },
+        "failures": {
+          "run_pytest": 1,
+          "edit_file": 2
+        },
+        "child_tokens": 0,
+        "child_calls": 0,
+        "child_steps": 0,
+        "edit_tokens": 1274,
+        "repeat_edit_tokens": 884,
+        "reminders": 0,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "patch": true
+      },
+      {
+        "task": "task_real_03",
+        "variant": "hybrid",
+        "repeat": 1,
+        "passed": false,
+        "completed": false,
+        "public": false,
+        "observation": "MAX_STEPS_EXHAUSTED",
+        "tokens": 229495,
+        "generated": 2449,
+        "estimate": 0.06399632,
+        "seconds": 26.709,
+        "steps": 25,
+        "first_edit": 9,
+        "calls": {
+          "list_files": 1,
+          "grep": 7,
+          "read_file": 12,
+          "edit_file": 1,
+          "run_pytest": 8
+        },
+        "failures": {
+          "run_pytest": 8
+        },
+        "child_tokens": 0,
+        "child_calls": 0,
+        "child_steps": 0,
+        "edit_tokens": 683,
+        "repeat_edit_tokens": 0,
+        "reminders": 0,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 2,
+        "patch": true
+      },
+      {
+        "task": "task_real_03",
+        "variant": "graph",
+        "repeat": 1,
+        "passed": true,
+        "completed": true,
+        "public": true,
+        "observation": "PASS",
+        "tokens": 98884,
+        "generated": 2458,
+        "estimate": 0.02873882,
+        "seconds": 75.909,
+        "steps": 13,
+        "first_edit": 3,
+        "calls": {
+          "read_file": 4,
+          "grep": 1,
+          "edit_file": 3,
+          "run_pytest": 5
+        },
+        "failures": {
+          "run_pytest": 2
+        },
+        "child_tokens": 0,
+        "child_calls": 0,
+        "child_steps": 0,
+        "edit_tokens": 1314,
+        "repeat_edit_tokens": 898,
+        "reminders": 0,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 3,
+        "patch": true
+      },
+      {
+        "task": "task_real_03",
+        "variant": "explorer",
+        "repeat": 1,
+        "passed": false,
+        "completed": false,
+        "public": false,
+        "observation": "MAX_STEPS_EXHAUSTED",
+        "tokens": 198544,
+        "generated": 2712,
+        "estimate": 0.05585784,
+        "seconds": 24.739,
+        "steps": 25,
+        "first_edit": 10,
+        "calls": {
+          "read_file": 8,
+          "grep": 4,
+          "edit_file": 2,
+          "run_pytest": 8
+        },
+        "failures": {
+          "run_pytest": 4
+        },
+        "child_tokens": 12756,
+        "child_calls": 5,
+        "child_steps": 4,
+        "edit_tokens": 747,
+        "repeat_edit_tokens": 310,
+        "reminders": 0,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 3,
+        "patch": true
+      },
+      {
+        "task": "task_real_03",
+        "variant": "cited",
+        "repeat": 1,
+        "passed": true,
+        "completed": true,
+        "public": true,
+        "observation": "PASS",
+        "tokens": 183895,
+        "generated": 2878,
+        "estimate": 0.05204039,
+        "seconds": 91.343,
+        "steps": 24,
+        "first_edit": 12,
+        "calls": {
+          "read_file": 6,
+          "list_files": 1,
+          "grep": 5,
+          "edit_file": 1,
+          "run_pytest": 10
+        },
+        "failures": {
+          "run_pytest": 3
+        },
+        "child_tokens": 9353,
+        "child_calls": 4,
+        "child_steps": 4,
+        "edit_tokens": 403,
+        "repeat_edit_tokens": 0,
+        "reminders": 0,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 3,
+        "patch": true,
+        "handoff": {
+          "count": 1,
+          "fallback": "",
+          "rejected": 0,
+          "locations": 1,
+          "reference_hit": true
+        }
+      },
+      {
+        "task": "task_real_05",
+        "variant": "off",
+        "repeat": 1,
+        "passed": false,
+        "completed": false,
+        "public": true,
+        "observation": "HIDDEN_TESTS_FAILED",
+        "tokens": 128645,
+        "generated": 1697,
+        "estimate": 0.03614266,
+        "seconds": 30.915,
+        "steps": 14,
+        "first_edit": 7,
+        "calls": {
+          "list_files": 1,
+          "grep": 4,
+          "read_file": 6,
+          "run_pytest": 6,
+          "edit_file": 1
+        },
+        "failures": {
+          "run_pytest": 3
+        },
+        "child_tokens": 0,
+        "child_calls": 0,
+        "child_steps": 0,
+        "edit_tokens": 238,
+        "repeat_edit_tokens": 0,
+        "reminders": 0,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "patch": true
+      },
+      {
+        "task": "task_real_05",
+        "variant": "hybrid",
+        "repeat": 1,
+        "passed": true,
+        "completed": true,
+        "public": true,
+        "observation": "PASS",
+        "tokens": 266422,
+        "generated": 2250,
+        "estimate": 0.07380144,
+        "seconds": 31.652,
+        "steps": 18,
+        "first_edit": 12,
+        "calls": {
+          "list_files": 1,
+          "grep": 5,
+          "read_file": 9,
+          "run_pytest": 5,
+          "edit_file": 2
+        },
+        "failures": {
+          "run_pytest": 3
+        },
+        "child_tokens": 0,
+        "child_calls": 0,
+        "child_steps": 0,
+        "edit_tokens": 617,
+        "repeat_edit_tokens": 239,
+        "reminders": 0,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 3,
+        "patch": true
+      },
+      {
+        "task": "task_real_05",
+        "variant": "graph",
+        "repeat": 1,
+        "passed": false,
+        "completed": false,
+        "public": true,
+        "observation": "HIDDEN_TESTS_FAILED",
+        "tokens": 139539,
+        "generated": 1487,
+        "estimate": 0.03890974,
+        "seconds": 38.215,
+        "steps": 14,
+        "first_edit": 8,
+        "calls": {
+          "grep": 4,
+          "read_file": 5,
+          "run_pytest": 6,
+          "edit_file": 1
+        },
+        "failures": {
+          "run_pytest": 3
+        },
+        "child_tokens": 0,
+        "child_calls": 0,
+        "child_steps": 0,
+        "edit_tokens": 238,
+        "repeat_edit_tokens": 0,
+        "reminders": 0,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 3,
+        "patch": true
+      },
+      {
+        "task": "task_real_05",
+        "variant": "explorer",
+        "repeat": 1,
+        "passed": false,
+        "completed": false,
+        "public": true,
+        "observation": "HIDDEN_TESTS_FAILED",
+        "tokens": 143851,
+        "generated": 2572,
+        "estimate": 0.04097453,
+        "seconds": 32.778,
+        "steps": 17,
+        "first_edit": 8,
+        "calls": {
+          "read_file": 6,
+          "list_files": 1,
+          "grep": 1,
+          "edit_file": 1,
+          "run_pytest": 6
+        },
+        "failures": {
+          "run_pytest": 2
+        },
+        "child_tokens": 16153,
+        "child_calls": 5,
+        "child_steps": 4,
+        "edit_tokens": 271,
+        "repeat_edit_tokens": 0,
+        "reminders": 0,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 3,
+        "patch": true
+      },
+      {
+        "task": "task_real_05",
+        "variant": "cited",
+        "repeat": 1,
+        "passed": true,
+        "completed": true,
+        "public": true,
+        "observation": "PASS",
+        "tokens": 181769,
+        "generated": 2532,
+        "estimate": 0.05117919,
+        "seconds": 33.561,
+        "steps": 19,
+        "first_edit": 9,
+        "calls": {
+          "read_file": 8,
+          "grep": 2,
+          "edit_file": 1,
+          "run_pytest": 5,
+          "list_files": 1
+        },
+        "failures": {
+          "run_pytest": 1
+        },
+        "child_tokens": 19206,
+        "child_calls": 6,
+        "child_steps": 4,
+        "edit_tokens": 263,
+        "repeat_edit_tokens": 0,
+        "reminders": 0,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 3,
+        "patch": true,
+        "handoff": {
+          "count": 3,
+          "fallback": "",
+          "rejected": 0,
+          "locations": 3,
+          "reference_hit": true
+        }
+      },
+      {
+        "task": "task_real_07",
+        "variant": "off",
+        "repeat": 1,
+        "passed": false,
+        "completed": false,
+        "public": false,
+        "observation": "LOOP_THRASHING",
+        "tokens": 197374,
+        "generated": 913,
+        "estimate": 0.05404877,
+        "seconds": 42.707,
+        "steps": 14,
+        "first_edit": null,
+        "calls": {
+          "list_files": 1,
+          "read_file": 11,
+          "run_pytest": 5
+        },
+        "failures": {
+          "run_pytest": 4
+        },
+        "child_tokens": 0,
+        "child_calls": 0,
+        "child_steps": 0,
+        "edit_tokens": 0,
+        "repeat_edit_tokens": 0,
+        "reminders": 1,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "patch": false
+      },
+      {
+        "task": "task_real_07",
+        "variant": "hybrid",
+        "repeat": 1,
+        "passed": true,
+        "completed": false,
+        "public": true,
+        "observation": "MAX_STEPS_EXHAUSTED",
+        "tokens": 428734,
+        "generated": 1775,
+        "estimate": 0.11723143,
+        "seconds": 62.363,
+        "steps": 25,
+        "first_edit": 24,
+        "calls": {
+          "list_files": 2,
+          "repo_map": 1,
+          "read_file": 11,
+          "grep": 4,
+          "run_pytest": 12,
+          "edit_file": 1
+        },
+        "failures": {
+          "run_pytest": 6
+        },
+        "child_tokens": 0,
+        "child_calls": 0,
+        "child_steps": 0,
+        "edit_tokens": 224,
+        "repeat_edit_tokens": 0,
+        "reminders": 1,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "patch": true
+      },
+      {
+        "task": "task_real_07",
+        "variant": "graph",
+        "repeat": 1,
+        "passed": false,
+        "completed": false,
+        "public": false,
+        "observation": "LOOP_THRASHING",
+        "tokens": 221330,
+        "generated": 1086,
+        "estimate": 0.06066048,
+        "seconds": 47.136,
+        "steps": 15,
+        "first_edit": null,
+        "calls": {
+          "list_files": 1,
+          "grep": 2,
+          "read_file": 10,
+          "run_pytest": 5
+        },
+        "failures": {
+          "run_pytest": 4
+        },
+        "child_tokens": 0,
+        "child_calls": 0,
+        "child_steps": 0,
+        "edit_tokens": 0,
+        "repeat_edit_tokens": 0,
+        "reminders": 1,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "patch": false
+      },
+      {
+        "task": "task_real_07",
+        "variant": "explorer",
+        "repeat": 1,
+        "passed": false,
+        "completed": false,
+        "public": false,
+        "observation": "MAX_STEPS_EXHAUSTED",
+        "tokens": 360079,
+        "generated": 3236,
+        "estimate": 0.09990721,
+        "seconds": 39.186,
+        "steps": 25,
+        "first_edit": 14,
+        "calls": {
+          "list_files": 1,
+          "read_file": 16,
+          "grep": 2,
+          "run_pytest": 5,
+          "edit_file": 4
+        },
+        "failures": {
+          "run_pytest": 4
+        },
+        "child_tokens": 14259,
+        "child_calls": 6,
+        "child_steps": 4,
+        "edit_tokens": 1023,
+        "repeat_edit_tokens": 566,
+        "reminders": 1,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "patch": true
+      },
+      {
+        "task": "task_real_07",
+        "variant": "cited",
+        "repeat": 1,
+        "passed": true,
+        "completed": false,
+        "public": true,
+        "observation": "LOOP_THRASHING",
+        "tokens": 256535,
+        "generated": 1975,
+        "estimate": 0.0709037,
+        "seconds": 51.796,
+        "steps": 19,
+        "first_edit": 13,
+        "calls": {
+          "list_files": 1,
+          "read_file": 13,
+          "grep": 1,
+          "edit_file": 1,
+          "run_pytest": 5
+        },
+        "failures": {
+          "run_pytest": 3
+        },
+        "child_tokens": 17263,
+        "child_calls": 6,
+        "child_steps": 4,
+        "edit_tokens": 217,
+        "repeat_edit_tokens": 0,
+        "reminders": 1,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "patch": true,
+        "handoff": {
+          "count": 3,
+          "fallback": "",
+          "rejected": 0,
+          "locations": 3,
+          "reference_hit": true
+        }
+      },
+      {
+        "task": "task_real_08",
+        "variant": "off",
+        "repeat": 1,
+        "passed": false,
+        "completed": false,
+        "public": false,
+        "observation": "LOOP_THRASHING",
+        "tokens": 354694,
+        "generated": 2665,
+        "estimate": 0.09797933,
+        "seconds": 14.427,
+        "steps": 20,
+        "first_edit": null,
+        "calls": {
+          "list_files": 1,
+          "read_file": 20,
+          "grep": 12
+        },
+        "failures": {},
+        "child_tokens": 0,
+        "child_calls": 0,
+        "child_steps": 0,
+        "edit_tokens": 0,
+        "repeat_edit_tokens": 0,
+        "reminders": 1,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "patch": false
+      },
+      {
+        "task": "task_real_08",
+        "variant": "hybrid",
+        "repeat": 1,
+        "passed": false,
+        "completed": false,
+        "public": false,
+        "observation": "MAX_STEPS_EXHAUSTED",
+        "tokens": 393353,
+        "generated": 3136,
+        "estimate": 0.10880819,
+        "seconds": 19.408,
+        "steps": 25,
+        "first_edit": null,
+        "calls": {
+          "list_files": 1,
+          "grep": 25,
+          "read_file": 12
+        },
+        "failures": {},
+        "child_tokens": 0,
+        "child_calls": 0,
+        "child_steps": 0,
+        "edit_tokens": 0,
+        "repeat_edit_tokens": 0,
+        "reminders": 1,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 3,
+        "patch": false
+      },
+      {
+        "task": "task_real_08",
+        "variant": "graph",
+        "repeat": 1,
+        "passed": false,
+        "completed": false,
+        "public": false,
+        "observation": "MAX_STEPS_EXHAUSTED",
+        "tokens": 470613,
+        "generated": 2574,
+        "estimate": 0.12920193,
+        "seconds": 19.268,
+        "steps": 25,
+        "first_edit": null,
+        "calls": {
+          "list_files": 1,
+          "grep": 14,
+          "read_file": 17
+        },
+        "failures": {},
+        "child_tokens": 0,
+        "child_calls": 0,
+        "child_steps": 0,
+        "edit_tokens": 0,
+        "repeat_edit_tokens": 0,
+        "reminders": 1,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 3,
+        "patch": false
+      },
+      {
+        "task": "task_real_08",
+        "variant": "explorer",
+        "repeat": 1,
+        "passed": false,
+        "completed": false,
+        "public": false,
+        "observation": "MAX_STEPS_EXHAUSTED",
+        "tokens": 429232,
+        "generated": 3106,
+        "estimate": 0.11847062,
+        "seconds": 22.149,
+        "steps": 25,
+        "first_edit": null,
+        "calls": {
+          "list_files": 1,
+          "read_file": 21,
+          "grep": 9
+        },
+        "failures": {},
+        "child_tokens": 9791,
+        "child_calls": 6,
+        "child_steps": 4,
+        "edit_tokens": 0,
+        "repeat_edit_tokens": 0,
+        "reminders": 1,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 3,
+        "patch": false
+      },
+      {
+        "task": "task_real_08",
+        "variant": "cited",
+        "repeat": 1,
+        "passed": false,
+        "completed": false,
+        "public": false,
+        "observation": "MAX_STEPS_EXHAUSTED",
+        "tokens": 403063,
+        "generated": 3202,
+        "estimate": 0.11148467,
+        "seconds": 22.723,
+        "steps": 25,
+        "first_edit": null,
+        "calls": {
+          "read_file": 19,
+          "grep": 11,
+          "list_files": 1,
+          "run_pytest": 1
+        },
+        "failures": {},
+        "child_tokens": 10926,
+        "child_calls": 6,
+        "child_steps": 4,
+        "edit_tokens": 0,
+        "repeat_edit_tokens": 0,
+        "reminders": 1,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 3,
+        "patch": false,
+        "handoff": {
+          "count": 0,
+          "fallback": "invalid_brief",
+          "rejected": 0,
+          "locations": 3,
+          "reference_hit": true
+        }
+      },
+      {
+        "task": "task_real_10",
+        "variant": "off",
+        "repeat": 1,
+        "passed": true,
+        "completed": true,
+        "public": true,
+        "observation": "PASS",
+        "tokens": 381845,
+        "generated": 2837,
+        "estimate": 0.10545286,
+        "seconds": 37.109,
+        "steps": 22,
+        "first_edit": 18,
+        "calls": {
+          "list_files": 2,
+          "grep": 9,
+          "read_file": 17,
+          "edit_file": 4,
+          "run_pytest": 4
+        },
+        "failures": {},
+        "child_tokens": 0,
+        "child_calls": 0,
+        "child_steps": 0,
+        "edit_tokens": 747,
+        "repeat_edit_tokens": 0,
+        "reminders": 1,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "patch": true
+      },
+      {
+        "task": "task_real_10",
+        "variant": "hybrid",
+        "repeat": 1,
+        "passed": false,
+        "completed": false,
+        "public": false,
+        "observation": "MAX_STEPS_EXHAUSTED",
+        "tokens": 463055,
+        "generated": 2601,
+        "estimate": 0.12718368,
+        "seconds": 17.753,
+        "steps": 25,
+        "first_edit": null,
+        "calls": {
+          "read_file": 24,
+          "grep": 14,
+          "list_files": 1
+        },
+        "failures": {},
+        "child_tokens": 0,
+        "child_calls": 0,
+        "child_steps": 0,
+        "edit_tokens": 0,
+        "repeat_edit_tokens": 0,
+        "reminders": 1,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 3,
+        "patch": false
+      },
+      {
+        "task": "task_real_10",
+        "variant": "graph",
+        "repeat": 1,
+        "passed": true,
+        "completed": false,
+        "public": true,
+        "observation": "MAX_STEPS_EXHAUSTED",
+        "tokens": 475510,
+        "generated": 4084,
+        "estimate": 0.13177742,
+        "seconds": 24.096,
+        "steps": 25,
+        "first_edit": 14,
+        "calls": {
+          "list_files": 1,
+          "read_file": 26,
+          "grep": 7,
+          "edit_file": 6
+        },
+        "failures": {},
+        "child_tokens": 0,
+        "child_calls": 0,
+        "child_steps": 0,
+        "edit_tokens": 1684,
+        "repeat_edit_tokens": 473,
+        "reminders": 1,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 3,
+        "patch": true
+      },
+      {
+        "task": "task_real_10",
+        "variant": "explorer",
+        "repeat": 1,
+        "passed": false,
+        "completed": false,
+        "public": false,
+        "observation": "MAX_STEPS_EXHAUSTED",
+        "tokens": 394638,
+        "generated": 3566,
+        "estimate": 0.10951204,
+        "seconds": 20.443,
+        "steps": 25,
+        "first_edit": 18,
+        "calls": {
+          "list_files": 1,
+          "read_file": 19,
+          "grep": 4,
+          "edit_file": 6
+        },
+        "failures": {},
+        "child_tokens": 9269,
+        "child_calls": 6,
+        "child_steps": 4,
+        "edit_tokens": 1493,
+        "repeat_edit_tokens": 643,
+        "reminders": 1,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 3,
+        "patch": true
+      },
+      {
+        "task": "task_real_10",
+        "variant": "cited",
+        "repeat": 1,
+        "passed": false,
+        "completed": false,
+        "public": false,
+        "observation": "LOOP_THRASHING",
+        "tokens": 366405,
+        "generated": 3145,
+        "estimate": 0.1015397,
+        "seconds": 17.45,
+        "steps": 23,
+        "first_edit": null,
+        "calls": {
+          "list_files": 2,
+          "read_file": 18,
+          "grep": 10
+        },
+        "failures": {},
+        "child_tokens": 15109,
+        "child_calls": 8,
+        "child_steps": 4,
+        "edit_tokens": 0,
+        "repeat_edit_tokens": 0,
+        "reminders": 1,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 3,
+        "patch": false,
+        "handoff": {
+          "count": 3,
+          "fallback": "",
+          "rejected": 0,
+          "locations": 3,
+          "reference_hit": true
+        }
+      },
+      {
+        "task": "task_real_11",
+        "variant": "off",
+        "repeat": 1,
+        "passed": true,
+        "completed": false,
+        "public": true,
+        "observation": "MAX_STEPS_EXHAUSTED",
+        "tokens": 277584,
+        "generated": 2190,
+        "estimate": 0.07676538,
+        "seconds": 42.535,
+        "steps": 25,
+        "first_edit": 13,
+        "calls": {
+          "list_files": 1,
+          "grep": 5,
+          "read_file": 11,
+          "edit_file": 4,
+          "run_pytest": 7
+        },
+        "failures": {
+          "run_pytest": 4
+        },
+        "child_tokens": 0,
+        "child_calls": 0,
+        "child_steps": 0,
+        "edit_tokens": 756,
+        "repeat_edit_tokens": 607,
+        "reminders": 1,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "patch": true
+      },
+      {
+        "task": "task_real_11",
+        "variant": "hybrid",
+        "repeat": 1,
+        "passed": true,
+        "completed": false,
+        "public": true,
+        "observation": "MAX_STEPS_EXHAUSTED",
+        "tokens": 279616,
+        "generated": 2811,
+        "estimate": 0.07782945,
+        "seconds": 32.704,
+        "steps": 25,
+        "first_edit": 12,
+        "calls": {
+          "read_file": 16,
+          "grep": 6,
+          "list_files": 1,
+          "edit_file": 5,
+          "run_pytest": 5
+        },
+        "failures": {
+          "run_pytest": 2
+        },
+        "child_tokens": 0,
+        "child_calls": 0,
+        "child_steps": 0,
+        "edit_tokens": 946,
+        "repeat_edit_tokens": 788,
+        "reminders": 0,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 3,
+        "patch": true
+      },
+      {
+        "task": "task_real_11",
+        "variant": "graph",
+        "repeat": 1,
+        "passed": true,
+        "completed": false,
+        "public": true,
+        "observation": "MAX_STEPS_EXHAUSTED",
+        "tokens": 355276,
+        "generated": 3292,
+        "estimate": 0.09865688,
+        "seconds": 17.689,
+        "steps": 25,
+        "first_edit": 20,
+        "calls": {
+          "read_file": 14,
+          "grep": 17,
+          "edit_file": 4
+        },
+        "failures": {},
+        "child_tokens": 0,
+        "child_calls": 0,
+        "child_steps": 0,
+        "edit_tokens": 919,
+        "repeat_edit_tokens": 416,
+        "reminders": 1,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 3,
+        "patch": true
+      },
+      {
+        "task": "task_real_11",
+        "variant": "explorer",
+        "repeat": 1,
+        "passed": true,
+        "completed": false,
+        "public": true,
+        "observation": "MAX_STEPS_EXHAUSTED",
+        "tokens": 205833,
+        "generated": 3225,
+        "estimate": 0.05825166,
+        "seconds": 40.506,
+        "steps": 25,
+        "first_edit": 13,
+        "calls": {
+          "read_file": 10,
+          "grep": 6,
+          "list_files": 1,
+          "edit_file": 3,
+          "run_pytest": 6
+        },
+        "failures": {
+          "run_pytest": 2
+        },
+        "child_tokens": 11868,
+        "child_calls": 6,
+        "child_steps": 4,
+        "edit_tokens": 571,
+        "repeat_edit_tokens": 422,
+        "reminders": 1,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 3,
+        "patch": true
+      },
+      {
+        "task": "task_real_11",
+        "variant": "cited",
+        "repeat": 1,
+        "passed": true,
+        "completed": false,
+        "public": true,
+        "observation": "MAX_STEPS_EXHAUSTED",
+        "tokens": 265371,
+        "generated": 2846,
+        "estimate": 0.07401235,
+        "seconds": 19.727,
+        "steps": 25,
+        "first_edit": 20,
+        "calls": {
+          "read_file": 13,
+          "grep": 10,
+          "edit_file": 3
+        },
+        "failures": {},
+        "child_tokens": 14118,
+        "child_calls": 6,
+        "child_steps": 4,
+        "edit_tokens": 551,
+        "repeat_edit_tokens": 393,
+        "reminders": 1,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 3,
+        "patch": true,
+        "handoff": {
+          "count": 3,
+          "fallback": "",
+          "rejected": 0,
+          "locations": 3,
+          "reference_hit": true
+        }
+      },
+      {
+        "task": "task_real_15",
+        "variant": "off",
+        "repeat": 1,
+        "passed": false,
+        "completed": false,
+        "public": true,
+        "observation": "HIDDEN_TESTS_FAILED",
+        "tokens": 91284,
+        "generated": 1893,
+        "estimate": 0.02621787,
+        "seconds": 51.198,
+        "steps": 16,
+        "first_edit": 5,
+        "calls": {
+          "list_files": 1,
+          "read_file": 10,
+          "run_pytest": 6,
+          "edit_file": 4
+        },
+        "failures": {
+          "run_pytest": 3,
+          "edit_file": 1
+        },
+        "child_tokens": 0,
+        "child_calls": 0,
+        "child_steps": 0,
+        "edit_tokens": 889,
+        "repeat_edit_tokens": 476,
+        "reminders": 0,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "patch": true
+      },
+      {
+        "task": "task_real_15",
+        "variant": "hybrid",
+        "repeat": 1,
+        "passed": false,
+        "completed": false,
+        "public": true,
+        "observation": "HIDDEN_TESTS_FAILED",
+        "tokens": 127527,
+        "generated": 1764,
+        "estimate": 0.03589641,
+        "seconds": 22.218,
+        "steps": 16,
+        "first_edit": 13,
+        "calls": {
+          "list_files": 1,
+          "repo_map": 1,
+          "read_file": 17,
+          "run_pytest": 7,
+          "grep": 2,
+          "edit_file": 1
+        },
+        "failures": {
+          "run_pytest": 6
+        },
+        "child_tokens": 0,
+        "child_calls": 0,
+        "child_steps": 0,
+        "edit_tokens": 179,
+        "repeat_edit_tokens": 0,
+        "reminders": 1,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "patch": true
+      },
+      {
+        "task": "task_real_15",
+        "variant": "graph",
+        "repeat": 1,
+        "passed": false,
+        "completed": false,
+        "public": false,
+        "observation": "LOOP_THRASHING",
+        "tokens": 56749,
+        "generated": 793,
+        "estimate": 0.01598042,
+        "seconds": 15.258,
+        "steps": 10,
+        "first_edit": null,
+        "calls": {
+          "list_files": 1,
+          "repo_map": 1,
+          "read_file": 12,
+          "run_pytest": 6
+        },
+        "failures": {
+          "run_pytest": 6
+        },
+        "child_tokens": 0,
+        "child_calls": 0,
+        "child_steps": 0,
+        "edit_tokens": 0,
+        "repeat_edit_tokens": 0,
+        "reminders": 0,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "patch": false
+      },
+      {
+        "task": "task_real_15",
+        "variant": "explorer",
+        "repeat": 1,
+        "passed": false,
+        "completed": false,
+        "public": false,
+        "observation": "LOOP_THRASHING",
+        "tokens": 47436,
+        "generated": 1410,
+        "estimate": 0.01397802,
+        "seconds": 19.623,
+        "steps": 12,
+        "first_edit": null,
+        "calls": {
+          "list_files": 1,
+          "read_file": 5,
+          "run_pytest": 6
+        },
+        "failures": {
+          "run_pytest": 6
+        },
+        "child_tokens": 9099,
+        "child_calls": 8,
+        "child_steps": 4,
+        "edit_tokens": 0,
+        "repeat_edit_tokens": 0,
+        "reminders": 0,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "patch": false
+      },
+      {
+        "task": "task_real_15",
+        "variant": "cited",
+        "repeat": 1,
+        "passed": false,
+        "completed": false,
+        "public": true,
+        "observation": "HIDDEN_TESTS_TIMEOUT",
+        "tokens": 130994,
+        "generated": 2337,
+        "estimate": 0.03730809,
+        "seconds": 94.871,
+        "steps": 23,
+        "first_edit": 15,
+        "calls": {
+          "list_files": 1,
+          "read_file": 9,
+          "run_pytest": 11,
+          "edit_file": 2
+        },
+        "failures": {
+          "run_pytest": 7
+        },
+        "child_tokens": 10667,
+        "child_calls": 8,
+        "child_steps": 4,
+        "edit_tokens": 397,
+        "repeat_edit_tokens": 0,
+        "reminders": 1,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "patch": true,
+        "handoff": {
+          "count": 3,
+          "fallback": "",
+          "rejected": 0,
+          "locations": 3,
+          "reference_hit": true
+        }
+      },
+      {
+        "task": "task_real_16",
+        "variant": "off",
+        "repeat": 1,
+        "passed": true,
+        "completed": true,
+        "public": true,
+        "observation": "PASS",
+        "tokens": 43783,
+        "generated": 702,
+        "estimate": 0.01240407,
+        "seconds": 18.151,
+        "steps": 9,
+        "first_edit": 5,
+        "calls": {
+          "list_files": 1,
+          "read_file": 5,
+          "grep": 1,
+          "edit_file": 1,
+          "run_pytest": 2
+        },
+        "failures": {},
+        "child_tokens": 0,
+        "child_calls": 0,
+        "child_steps": 0,
+        "edit_tokens": 88,
+        "repeat_edit_tokens": 0,
+        "reminders": 0,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "patch": true
+      },
+      {
+        "task": "task_real_16",
+        "variant": "hybrid",
+        "repeat": 1,
+        "passed": true,
+        "completed": false,
+        "public": true,
+        "observation": "LOOP_THRASHING",
+        "tokens": 193677,
+        "generated": 1220,
+        "estimate": 0.05330539,
+        "seconds": 56.867,
+        "steps": 20,
+        "first_edit": 4,
+        "calls": {
+          "list_files": 1,
+          "repo_map": 1,
+          "read_file": 6,
+          "grep": 1,
+          "edit_file": 1,
+          "run_pytest": 12
+        },
+        "failures": {
+          "run_pytest": 9
+        },
+        "child_tokens": 0,
+        "child_calls": 0,
+        "child_steps": 0,
+        "edit_tokens": 88,
+        "repeat_edit_tokens": 0,
+        "reminders": 0,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "patch": true
+      },
+      {
+        "task": "task_real_16",
+        "variant": "graph",
+        "repeat": 1,
+        "passed": true,
+        "completed": true,
+        "public": true,
+        "observation": "PASS",
+        "tokens": 33040,
+        "generated": 775,
+        "estimate": 0.00956405,
+        "seconds": 16.873,
+        "steps": 7,
+        "first_edit": 3,
+        "calls": {
+          "list_files": 1,
+          "grep": 1,
+          "read_file": 4,
+          "edit_file": 2,
+          "run_pytest": 2
+        },
+        "failures": {},
+        "child_tokens": 0,
+        "child_calls": 0,
+        "child_steps": 0,
+        "edit_tokens": 266,
+        "repeat_edit_tokens": 0,
+        "reminders": 0,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "patch": true
+      },
+      {
+        "task": "task_real_16",
+        "variant": "explorer",
+        "repeat": 1,
+        "passed": true,
+        "completed": true,
+        "public": true,
+        "observation": "PASS",
+        "tokens": 61869,
+        "generated": 1897,
+        "estimate": 0.01827914,
+        "seconds": 23.988,
+        "steps": 13,
+        "first_edit": 8,
+        "calls": {
+          "list_files": 1,
+          "read_file": 5,
+          "grep": 2,
+          "edit_file": 1,
+          "run_pytest": 2
+        },
+        "failures": {},
+        "child_tokens": 10682,
+        "child_calls": 6,
+        "child_steps": 4,
+        "edit_tokens": 97,
+        "repeat_edit_tokens": 0,
+        "reminders": 0,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "patch": true
+      },
+      {
+        "task": "task_real_16",
+        "variant": "cited",
+        "repeat": 1,
+        "passed": true,
+        "completed": false,
+        "public": true,
+        "observation": "LOOP_THRASHING",
+        "tokens": 152593,
+        "generated": 1455,
+        "estimate": 0.04240776,
+        "seconds": 51.165,
+        "steps": 20,
+        "first_edit": 6,
+        "calls": {
+          "list_files": 1,
+          "grep": 3,
+          "read_file": 7,
+          "edit_file": 1,
+          "run_pytest": 9
+        },
+        "failures": {
+          "run_pytest": 7
+        },
+        "child_tokens": 8603,
+        "child_calls": 4,
+        "child_steps": 3,
+        "edit_tokens": 122,
+        "repeat_edit_tokens": 0,
+        "reminders": 0,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "patch": true,
+        "handoff": {
+          "count": 2,
+          "fallback": "",
+          "rejected": 0,
+          "locations": 2,
+          "reference_hit": true
+        }
+      }
+    ],
+    "strict_pairs": {
+      "off": {
+        "passed": 4,
+        "failed": 4
+      },
+      "hybrid": {
+        "failed": 4,
+        "passed": 4
+      },
+      "graph": {
+        "passed": 5,
+        "failed": 3
+      },
+      "explorer": {
+        "failed": 6,
+        "passed": 2
+      },
+      "cited": {
+        "passed": 6,
+        "failed": 2
+      }
+    }
+  },
+  "memory_lifecycle": {
+    "code_sha256": "b71d5d75841f7ac84d1bf0de25149e8bd00fd985f535bdf2859f17692860182a",
+    "study": "memory_lifecycle",
+    "planned": 54,
+    "attempted": 17,
+    "valid": 15,
+    "complete": 15,
+    "interrupted": [
+      {
+        "task": "task_real_02",
+        "variant": "active",
+        "repeat": 1,
+        "reason": "balance"
+      },
+      {
+        "task": "task_real_02",
+        "variant": "none",
+        "repeat": 1,
+        "reason": "balance"
+      }
+    ],
+    "remaining_groups": [
+      [
+        "task_real_02",
+        1
+      ],
+      [
+        "task_real_02",
+        2
+      ],
+      [
+        "task_real_02",
+        3
+      ],
+      [
+        "task_real_06",
+        2
+      ],
+      [
+        "task_real_06",
+        3
+      ],
+      [
+        "task_real_10",
+        2
+      ],
+      [
+        "task_real_10",
+        3
+      ],
+      [
+        "task_real_12",
+        2
+      ],
+      [
+        "task_real_12",
+        3
+      ],
+      [
+        "task_real_16",
+        2
+      ],
+      [
+        "task_real_16",
+        3
+      ],
+      [
+        "task_real_20",
+        2
+      ],
+      [
+        "task_real_20",
+        3
+      ]
+    ],
+    "unpaired": 0,
+    "rechecked": 16,
+    "drift": [],
+    "observed_tokens": 4336153,
+    "estimated_usd": 1.200577,
+    "by_arm": {
+      "none": {
+        "n": 5,
+        "passed": 4,
+        "completed": 3,
+        "public": 5,
+        "tokens": 1370881,
+        "steps": 100,
+        "generated": 10596,
+        "patch": 5,
+        "edit_tokens": 2388,
+        "repeat_edit_tokens": 629,
+        "reminders": 4,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "child_tokens": 0,
+        "child_steps": 0,
+        "child_calls": 0,
+        "no_edit": 0,
+        "median_first_edit": 13,
+        "estimated_usd": 0.378933,
+        "median_sec": 21.737,
+        "observations": {
+          "PASS": 3,
+          "HIDDEN_TESTS_FAILED": 1,
+          "LOOP_THRASHING": 1
+        },
+        "calls": {
+          "list_files": 5,
+          "read_file": 63,
+          "grep": 26,
+          "edit_file": 10,
+          "run_pytest": 18
+        },
+        "failures": {
+          "run_pytest": 8
+        }
+      },
+      "active": {
+        "n": 5,
+        "passed": 5,
+        "completed": 4,
+        "public": 5,
+        "tokens": 1417004,
+        "steps": 101,
+        "generated": 11144,
+        "patch": 5,
+        "edit_tokens": 2918,
+        "repeat_edit_tokens": 467,
+        "reminders": 3,
+        "memory": 5,
+        "loaded": 0,
+        "ranked": 0,
+        "child_tokens": 0,
+        "child_steps": 0,
+        "child_calls": 0,
+        "no_edit": 0,
+        "median_first_edit": 13,
+        "estimated_usd": 0.391841,
+        "median_sec": 25.683,
+        "observations": {
+          "PASS": 4,
+          "MAX_STEPS_EXHAUSTED": 1
+        },
+        "calls": {
+          "list_files": 6,
+          "read_file": 53,
+          "grep": 30,
+          "edit_file": 10,
+          "run_pytest": 21
+        },
+        "failures": {
+          "run_pytest": 6
+        }
+      },
+      "retired": {
+        "n": 5,
+        "passed": 4,
+        "completed": 3,
+        "public": 4,
+        "tokens": 1377852,
+        "steps": 99,
+        "generated": 10690,
+        "patch": 4,
+        "edit_tokens": 1972,
+        "repeat_edit_tokens": 477,
+        "reminders": 3,
+        "memory": 4,
+        "loaded": 0,
+        "ranked": 0,
+        "child_tokens": 0,
+        "child_steps": 0,
+        "child_calls": 0,
+        "no_edit": 1,
+        "median_first_edit": 10.0,
+        "estimated_usd": 0.380893,
+        "median_sec": 20.306,
+        "observations": {
+          "PASS": 3,
+          "MAX_STEPS_EXHAUSTED": 2
+        },
+        "calls": {
+          "list_files": 6,
+          "grep": 31,
+          "read_file": 68,
+          "edit_file": 10,
+          "run_pytest": 14
+        },
+        "failures": {
+          "run_pytest": 4,
+          "edit_file": 1
+        }
+      }
+    },
+    "pairs": {
+      "none/active": {
+        "baseline": "none",
+        "wins": 1,
+        "losses": 0,
+        "ties": 4,
+        "improved_tasks": 1,
+        "worse_tasks": 0,
+        "token_delta": 46123
+      },
+      "none/retired": {
+        "baseline": "none",
+        "wins": 1,
+        "losses": 1,
+        "ties": 3,
+        "improved_tasks": 1,
+        "worse_tasks": 1,
+        "token_delta": 6971
+      },
+      "active/retired": {
+        "baseline": "active",
+        "wins": 0,
+        "losses": 1,
+        "ties": 4,
+        "improved_tasks": 0,
+        "worse_tasks": 1,
+        "token_delta": -39152
+      }
+    },
+    "trials": [
+      {
+        "task": "task_real_06",
+        "variant": "none",
+        "repeat": 1,
+        "passed": true,
+        "completed": true,
+        "public": true,
+        "observation": "PASS",
+        "tokens": 191104,
+        "generated": 1881,
+        "estimate": 0.05315931,
+        "seconds": 21.737,
+        "steps": 18,
+        "first_edit": 13,
+        "calls": {
+          "list_files": 1,
+          "read_file": 10,
+          "grep": 7,
+          "edit_file": 2,
+          "run_pytest": 3
+        },
+        "failures": {
+          "run_pytest": 1
+        },
+        "child_tokens": 0,
+        "child_calls": 0,
+        "child_steps": 0,
+        "edit_tokens": 351,
+        "repeat_edit_tokens": 0,
+        "reminders": 1,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "patch": true,
+        "lessons": []
+      },
+      {
+        "task": "task_real_06",
+        "variant": "active",
+        "repeat": 1,
+        "passed": true,
+        "completed": true,
+        "public": true,
+        "observation": "PASS",
+        "tokens": 206267,
+        "generated": 1722,
+        "estimate": 0.05712135,
+        "seconds": 25.683,
+        "steps": 19,
+        "first_edit": 12,
+        "calls": {
+          "list_files": 1,
+          "read_file": 9,
+          "grep": 5,
+          "edit_file": 2,
+          "run_pytest": 4
+        },
+        "failures": {
+          "run_pytest": 1
+        },
+        "child_tokens": 0,
+        "child_calls": 0,
+        "child_steps": 0,
+        "edit_tokens": 350,
+        "repeat_edit_tokens": 0,
+        "reminders": 0,
+        "memory": 1,
+        "loaded": 0,
+        "ranked": 0,
+        "patch": true,
+        "lessons": [
+          "tag-input-matrix"
+        ]
+      },
+      {
+        "task": "task_real_06",
+        "variant": "retired",
+        "repeat": 1,
+        "passed": true,
+        "completed": true,
+        "public": true,
+        "observation": "PASS",
+        "tokens": 110982,
+        "generated": 1520,
+        "estimate": 0.03122674,
+        "seconds": 21.724,
+        "steps": 11,
+        "first_edit": 7,
+        "calls": {
+          "list_files": 1,
+          "grep": 4,
+          "read_file": 7,
+          "edit_file": 1,
+          "run_pytest": 4
+        },
+        "failures": {
+          "run_pytest": 1
+        },
+        "child_tokens": 0,
+        "child_calls": 0,
+        "child_steps": 0,
+        "edit_tokens": 211,
+        "repeat_edit_tokens": 0,
+        "reminders": 0,
+        "memory": 1,
+        "loaded": 0,
+        "ranked": 0,
+        "patch": true,
+        "lessons": [
+          "tag-input-matrix"
+        ]
+      },
+      {
+        "task": "task_real_10",
+        "variant": "none",
+        "repeat": 1,
+        "passed": false,
+        "completed": false,
+        "public": true,
+        "observation": "HIDDEN_TESTS_FAILED",
+        "tokens": 465877,
+        "generated": 3020,
+        "estimate": 0.12829339,
+        "seconds": 18.221,
+        "steps": 25,
+        "first_edit": 16,
+        "calls": {
+          "list_files": 1,
+          "grep": 6,
+          "read_file": 25,
+          "edit_file": 3
+        },
+        "failures": {},
+        "child_tokens": 0,
+        "child_calls": 0,
+        "child_steps": 0,
+        "edit_tokens": 806,
+        "repeat_edit_tokens": 247,
+        "reminders": 1,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "patch": true,
+        "lessons": []
+      },
+      {
+        "task": "task_real_10",
+        "variant": "active",
+        "repeat": 1,
+        "passed": true,
+        "completed": false,
+        "public": true,
+        "observation": "MAX_STEPS_EXHAUSTED",
+        "tokens": 473438,
+        "generated": 2965,
+        "estimate": 0.13028921,
+        "seconds": 20.619,
+        "steps": 25,
+        "first_edit": 18,
+        "calls": {
+          "list_files": 2,
+          "grep": 8,
+          "read_file": 18,
+          "edit_file": 4,
+          "run_pytest": 2
+        },
+        "failures": {},
+        "child_tokens": 0,
+        "child_calls": 0,
+        "child_steps": 0,
+        "edit_tokens": 1125,
+        "repeat_edit_tokens": 246,
+        "reminders": 1,
+        "memory": 1,
+        "loaded": 0,
+        "ranked": 0,
+        "patch": true,
+        "lessons": [
+          "exception-display-cycle"
+        ]
+      },
+      {
+        "task": "task_real_10",
+        "variant": "retired",
+        "repeat": 1,
+        "passed": true,
+        "completed": false,
+        "public": true,
+        "observation": "MAX_STEPS_EXHAUSTED",
+        "tokens": 438384,
+        "generated": 2927,
+        "estimate": 0.12079309,
+        "seconds": 17.861,
+        "steps": 25,
+        "first_edit": 18,
+        "calls": {
+          "list_files": 1,
+          "grep": 9,
+          "read_file": 21,
+          "edit_file": 5
+        },
+        "failures": {},
+        "child_tokens": 0,
+        "child_calls": 0,
+        "child_steps": 0,
+        "edit_tokens": 1136,
+        "repeat_edit_tokens": 367,
+        "reminders": 1,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "patch": true,
+        "lessons": []
+      },
+      {
+        "task": "task_real_12",
+        "variant": "none",
+        "repeat": 1,
+        "passed": true,
+        "completed": true,
+        "public": true,
+        "observation": "PASS",
+        "tokens": 204037,
+        "generated": 2025,
+        "estimate": 0.05677074,
+        "seconds": 20.766,
+        "steps": 21,
+        "first_edit": 13,
+        "calls": {
+          "list_files": 1,
+          "read_file": 7,
+          "grep": 9,
+          "edit_file": 2,
+          "run_pytest": 4
+        },
+        "failures": {
+          "run_pytest": 1
+        },
+        "child_tokens": 0,
+        "child_calls": 0,
+        "child_steps": 0,
+        "edit_tokens": 389,
+        "repeat_edit_tokens": 131,
+        "reminders": 1,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "patch": true,
+        "lessons": []
+      },
+      {
+        "task": "task_real_12",
+        "variant": "active",
+        "repeat": 1,
+        "passed": true,
+        "completed": true,
+        "public": true,
+        "observation": "PASS",
+        "tokens": 343493,
+        "generated": 2986,
+        "estimate": 0.09522149,
+        "seconds": 21.041,
+        "steps": 25,
+        "first_edit": 17,
+        "calls": {
+          "list_files": 1,
+          "grep": 12,
+          "read_file": 11,
+          "edit_file": 2,
+          "run_pytest": 4
+        },
+        "failures": {
+          "run_pytest": 1
+        },
+        "child_tokens": 0,
+        "child_calls": 0,
+        "child_steps": 0,
+        "edit_tokens": 774,
+        "repeat_edit_tokens": 221,
+        "reminders": 1,
+        "memory": 1,
+        "loaded": 0,
+        "ranked": 0,
+        "patch": true,
+        "lessons": [
+          "iterator-sentinel-order"
+        ]
+      },
+      {
+        "task": "task_real_12",
+        "variant": "retired",
+        "repeat": 1,
+        "passed": true,
+        "completed": true,
+        "public": true,
+        "observation": "PASS",
+        "tokens": 233591,
+        "generated": 2195,
+        "estimate": 0.06489142,
+        "seconds": 20.306,
+        "steps": 23,
+        "first_edit": 13,
+        "calls": {
+          "list_files": 1,
+          "read_file": 9,
+          "grep": 10,
+          "edit_file": 1,
+          "run_pytest": 4
+        },
+        "failures": {
+          "run_pytest": 1
+        },
+        "child_tokens": 0,
+        "child_calls": 0,
+        "child_steps": 0,
+        "edit_tokens": 250,
+        "repeat_edit_tokens": 0,
+        "reminders": 1,
+        "memory": 1,
+        "loaded": 0,
+        "ranked": 0,
+        "patch": true,
+        "lessons": [
+          "iterator-sentinel-order"
+        ]
+      },
+      {
+        "task": "task_real_16",
+        "variant": "none",
+        "repeat": 1,
+        "passed": true,
+        "completed": false,
+        "public": true,
+        "observation": "LOOP_THRASHING",
+        "tokens": 86781,
+        "generated": 810,
+        "estimate": 0.02410317,
+        "seconds": 40.495,
+        "steps": 14,
+        "first_edit": 5,
+        "calls": {
+          "list_files": 1,
+          "read_file": 5,
+          "grep": 1,
+          "edit_file": 1,
+          "run_pytest": 7
+        },
+        "failures": {
+          "run_pytest": 5
+        },
+        "child_tokens": 0,
+        "child_calls": 0,
+        "child_steps": 0,
+        "edit_tokens": 88,
+        "repeat_edit_tokens": 0,
+        "reminders": 0,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "patch": true,
+        "lessons": []
+      },
+      {
+        "task": "task_real_16",
+        "variant": "active",
+        "repeat": 1,
+        "passed": true,
+        "completed": true,
+        "public": true,
+        "observation": "PASS",
+        "tokens": 85578,
+        "generated": 1383,
+        "estimate": 0.02425395,
+        "seconds": 43.035,
+        "steps": 14,
+        "first_edit": 4,
+        "calls": {
+          "list_files": 1,
+          "grep": 1,
+          "read_file": 6,
+          "edit_file": 1,
+          "run_pytest": 7
+        },
+        "failures": {
+          "run_pytest": 3
+        },
+        "child_tokens": 0,
+        "child_calls": 0,
+        "child_steps": 0,
+        "edit_tokens": 88,
+        "repeat_edit_tokens": 0,
+        "reminders": 0,
+        "memory": 1,
+        "loaded": 0,
+        "ranked": 0,
+        "patch": true,
+        "lessons": [
+          "sdist-content-check"
+        ]
+      },
+      {
+        "task": "task_real_16",
+        "variant": "retired",
+        "repeat": 1,
+        "passed": true,
+        "completed": true,
+        "public": true,
+        "observation": "PASS",
+        "tokens": 81633,
+        "generated": 1665,
+        "estimate": 0.02342286,
+        "seconds": 42.659,
+        "steps": 15,
+        "first_edit": 4,
+        "calls": {
+          "list_files": 2,
+          "grep": 2,
+          "read_file": 6,
+          "edit_file": 3,
+          "run_pytest": 6
+        },
+        "failures": {
+          "edit_file": 1,
+          "run_pytest": 2
+        },
+        "child_tokens": 0,
+        "child_calls": 0,
+        "child_steps": 0,
+        "edit_tokens": 375,
+        "repeat_edit_tokens": 110,
+        "reminders": 0,
+        "memory": 1,
+        "loaded": 0,
+        "ranked": 0,
+        "patch": true,
+        "lessons": [
+          "sdist-content-check"
+        ]
+      },
+      {
+        "task": "task_real_20",
+        "variant": "none",
+        "repeat": 1,
+        "passed": true,
+        "completed": true,
+        "public": true,
+        "observation": "PASS",
+        "tokens": 423082,
+        "generated": 2860,
+        "estimate": 0.11660594,
+        "seconds": 43.82,
+        "steps": 22,
+        "first_edit": 14,
+        "calls": {
+          "list_files": 1,
+          "grep": 3,
+          "read_file": 16,
+          "edit_file": 2,
+          "run_pytest": 4
+        },
+        "failures": {
+          "run_pytest": 1
+        },
+        "child_tokens": 0,
+        "child_calls": 0,
+        "child_steps": 0,
+        "edit_tokens": 754,
+        "repeat_edit_tokens": 251,
+        "reminders": 1,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "patch": true,
+        "lessons": []
+      },
+      {
+        "task": "task_real_20",
+        "variant": "active",
+        "repeat": 1,
+        "passed": true,
+        "completed": true,
+        "public": true,
+        "observation": "PASS",
+        "tokens": 308228,
+        "generated": 2088,
+        "estimate": 0.0849546,
+        "seconds": 32.083,
+        "steps": 18,
+        "first_edit": 13,
+        "calls": {
+          "list_files": 1,
+          "grep": 4,
+          "read_file": 9,
+          "edit_file": 1,
+          "run_pytest": 4
+        },
+        "failures": {
+          "run_pytest": 1
+        },
+        "child_tokens": 0,
+        "child_calls": 0,
+        "child_steps": 0,
+        "edit_tokens": 581,
+        "repeat_edit_tokens": 0,
+        "reminders": 1,
+        "memory": 1,
+        "loaded": 0,
+        "ranked": 0,
+        "patch": true,
+        "lessons": [
+          "roundtrip-state"
+        ]
+      },
+      {
+        "task": "task_real_20",
+        "variant": "retired",
+        "repeat": 1,
+        "passed": false,
+        "completed": false,
+        "public": false,
+        "observation": "MAX_STEPS_EXHAUSTED",
+        "tokens": 513262,
+        "generated": 2383,
+        "estimate": 0.14055863,
+        "seconds": 13.27,
+        "steps": 25,
+        "first_edit": null,
+        "calls": {
+          "list_files": 1,
+          "grep": 6,
+          "read_file": 25
+        },
+        "failures": {},
+        "child_tokens": 0,
+        "child_calls": 0,
+        "child_steps": 0,
+        "edit_tokens": 0,
+        "repeat_edit_tokens": 0,
+        "reminders": 1,
+        "memory": 1,
+        "loaded": 0,
+        "ranked": 0,
+        "patch": false,
+        "lessons": [
+          "roundtrip-state"
+        ]
+      }
+    ],
+    "strict_pairs": {
+      "none": {
+        "passed": 4,
+        "failed": 1
+      },
+      "active": {
+        "passed": 5
+      },
+      "retired": {
+        "passed": 4,
+        "failed": 1
+      }
+    }
+  }
+}

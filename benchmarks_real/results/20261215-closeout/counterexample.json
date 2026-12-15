@@ -1,0 +1,35 @@
+{
+  "task": "task_real_01",
+  "base": "08dca284ba5446a026afdc34067b658f9da989eb",
+  "fix": "c629214760c78c0a2235e896d335cccfb3a64466",
+  "cases": [
+    {
+      "revision": 1,
+      "public": true,
+      "accepted": false,
+      "reason": "requirement_failed",
+      "coverage_runs": 1,
+      "status": {
+        "equal": "verified",
+        "hash": "failed",
+        "length": "verified",
+        "space": "unverified"
+      },
+      "hidden": false
+    },
+    {
+      "revision": 2,
+      "public": true,
+      "accepted": true,
+      "reason": "pytest_passed",
+      "coverage_runs": 2,
+      "status": {
+        "equal": "verified",
+        "hash": "verified",
+        "length": "verified",
+        "space": "unverified"
+      },
+      "hidden": true
+    }
+  ]
+}

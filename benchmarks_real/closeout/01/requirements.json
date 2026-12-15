@@ -1,0 +1,6 @@
+[
+  {"id":"equal","text":"超长序列按实际元素判等","tests":["requirements_public/test_requirements.py::test_equal_sequences"]},
+  {"id":"hash","text":"等价序列的哈希与内置 range 一致","tests":["requirements_public/test_requirements.py::test_hash_contract"]},
+  {"id":"length","text":"len 保留溢出行为","tests":["requirements_public/test_requirements.py::test_length_still_overflows"]},
+  {"id":"space","text":"不展开整个序列","tests":[]}
+]

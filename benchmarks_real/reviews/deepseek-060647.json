@@ -1,0 +1,67 @@
+{
+  "eval-20261214-060647-b0be78-masking_off-task_real_10-t1": {
+    "cause": "budget",
+    "evidence": "第 4 至 5 步读到参考修复涉及的两个文件，第 25 步仍在搜索，未尝试编辑。"
+  },
+  "eval-20261214-060647-b0be78-masking_off-task_real_11-t1": {
+    "cause": "budget",
+    "evidence": "第 18 步片段匹配失败，之后有多次成功编辑。第 25 步仍在读文件，最终双测通过。"
+  },
+  "eval-20261214-060647-b0be78-masking_off-task_real_13-t1": {
+    "cause": "partial_fix",
+    "evidence": "两个异常类在读取 message 时调用 str(self)，子类的 __str__ 又读取 message。回放复现 RecursionError。",
+    "lesson": {
+      "id": "exception-display-cycle",
+      "topic": "异常字段与展示逻辑的相互调用",
+      "tags": ["message", "异常", "报错展示", "错误消息", "__str__"],
+      "lesson": "为异常类扩展结构化字段时，检查基类和子类的格式化调用链，保证属性读取与字符串展示不会互相递归。可用最小子类验证覆盖方法后的行为。",
+      "status": "active"
+    }
+  },
+  "eval-20261214-060647-b0be78-masking_off-task_real_15-t1": {
+    "cause": "partial_fix",
+    "evidence": "打包配置包含了文档和 CI 文件，实际生成的源码包仍遗漏 MANIFEST.in。题面只写构建辅助文件，后续宜明确范围。",
+    "lesson": {
+      "id": "sdist-content-check",
+      "topic": "核对源码包实际内容",
+      "tags": [
+        "源码包",
+        "发行配置",
+        "构建",
+        "打包",
+        "文档",
+        "锁文件",
+        "sdist"
+      ],
+      "lesson": "调整源码包发行配置时，先盘点根目录和构建辅助文件，再逐项核对实际压缩包的成员列表，留意旧名称及排除项。",
+      "status": "active"
+    }
+  },
+  "eval-20261214-060647-b0be78-masking_off-task_real_03-t1": {
+    "cause": "partial_fix",
+    "evidence": "第 9 步新增的 elif 位于 stop < 0 分支后。省略终点会先转成负数，目标分支仍不可达。第 10、15 步均报告 None != 7。"
+  },
+  "eval-20261214-060647-b0be78-masking_off-task_real_04-t1": {
+    "cause": "budget",
+    "evidence": "第 21 至 25 步又执行了 10 次测试。交付时双测均通过，循环未正常结束。"
+  },
+  "eval-20261214-060647-b0be78-masking_off-task_real_05-t1": {
+    "cause": "partial_fix",
+    "evidence": "补丁直接跳过 abi3t，单独传入该标签时缺少预期的兼容标签。隐藏断言已用补丁回放复现。",
+    "lesson": {
+      "id": "tag-input-matrix",
+      "topic": "标签参数的单项与组合边界",
+      "tags": ["标签", "解释器", "abi", "兼容标签"],
+      "lesson": "标签处理涉及组合输入时，同时验证单项、混合项和不同顺序，尤其留意只传特殊项时是否因去重或过滤丢失处理分支。",
+      "status": "active"
+    }
+  },
+  "eval-20261214-060647-b0be78-masking_off-task_real_08-t1": {
+    "cause": "budget",
+    "evidence": "第 6 步读到参考修复文件，此后仍在查看源码和运行测试，25 步内没有调用编辑工具。"
+  },
+  "eval-20261214-060647-b0be78-masking_off-task_real_09-t1": {
+    "cause": "partial_fix",
+    "evidence": "第 16、22 步编辑了枚举复制和序列化方法。第 23 步公开用例仍报 ValueError，未恢复原枚举成员。"
+  }
+}

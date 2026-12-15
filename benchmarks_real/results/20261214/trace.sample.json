@@ -1,0 +1,273 @@
+[
+  {
+    "step": 0,
+    "event": "run_started"
+  },
+  {
+    "step": 1,
+    "event": "llm_response",
+    "tokens": 2085,
+    "tool_calls": 2
+  },
+  {
+    "step": 1,
+    "event": "tool_result",
+    "tool": "list_files",
+    "ok": true
+  },
+  {
+    "step": 1,
+    "event": "tool_result",
+    "tool": "read_file",
+    "ok": true
+  },
+  {
+    "step": 2,
+    "event": "llm_response",
+    "tokens": 3566,
+    "tool_calls": 3
+  },
+  {
+    "step": 2,
+    "event": "tool_result",
+    "tool": "read_file",
+    "ok": true
+  },
+  {
+    "step": 2,
+    "event": "tool_result",
+    "tool": "read_file",
+    "ok": true
+  },
+  {
+    "step": 2,
+    "event": "tool_result",
+    "tool": "read_file",
+    "ok": true
+  },
+  {
+    "step": 3,
+    "event": "llm_response",
+    "tokens": 4905,
+    "tool_calls": 2
+  },
+  {
+    "step": 3,
+    "event": "tool_result",
+    "tool": "read_file",
+    "ok": true
+  },
+  {
+    "step": 3,
+    "event": "tool_result",
+    "tool": "run_pytest",
+    "ok": false
+  },
+  {
+    "step": 4,
+    "event": "llm_response",
+    "tokens": 6164,
+    "tool_calls": 1
+  },
+  {
+    "step": 4,
+    "event": "tool_result",
+    "tool": "edit_file",
+    "ok": true
+  },
+  {
+    "step": 5,
+    "event": "context_masked",
+    "masked": 1
+  },
+  {
+    "step": 5,
+    "event": "llm_response",
+    "tokens": 6016,
+    "tool_calls": 1
+  },
+  {
+    "step": 5,
+    "event": "tool_result",
+    "tool": "read_file",
+    "ok": true
+  },
+  {
+    "step": 6,
+    "event": "context_masked",
+    "masked": 2
+  },
+  {
+    "step": 6,
+    "event": "llm_response",
+    "tokens": 6200,
+    "tool_calls": 1
+  },
+  {
+    "step": 6,
+    "event": "tool_result",
+    "tool": "edit_file",
+    "ok": true
+  },
+  {
+    "step": 7,
+    "event": "context_masked",
+    "masked": 3
+  },
+  {
+    "step": 7,
+    "event": "llm_response",
+    "tokens": 5076,
+    "tool_calls": 1
+  },
+  {
+    "step": 7,
+    "event": "tool_result",
+    "tool": "read_file",
+    "ok": true
+  },
+  {
+    "step": 8,
+    "event": "context_masked",
+    "masked": 3
+  },
+  {
+    "step": 8,
+    "event": "llm_response",
+    "tokens": 6242,
+    "tool_calls": 1
+  },
+  {
+    "step": 8,
+    "event": "tool_result",
+    "tool": "edit_file",
+    "ok": true
+  },
+  {
+    "step": 9,
+    "event": "context_masked",
+    "masked": 4
+  },
+  {
+    "step": 9,
+    "event": "llm_response",
+    "tokens": 6457,
+    "tool_calls": 1
+  },
+  {
+    "step": 9,
+    "event": "tool_result",
+    "tool": "edit_file",
+    "ok": true
+  },
+  {
+    "step": 10,
+    "event": "context_masked",
+    "masked": 5
+  },
+  {
+    "step": 10,
+    "event": "llm_response",
+    "tokens": 5730,
+    "tool_calls": 1
+  },
+  {
+    "step": 10,
+    "event": "tool_result",
+    "tool": "read_file",
+    "ok": true
+  },
+  {
+    "step": 11,
+    "event": "context_masked",
+    "masked": 6
+  },
+  {
+    "step": 11,
+    "event": "llm_response",
+    "tokens": 6526,
+    "tool_calls": 1
+  },
+  {
+    "step": 11,
+    "event": "tool_result",
+    "tool": "run_pytest",
+    "ok": false
+  },
+  {
+    "step": 12,
+    "event": "context_masked",
+    "masked": 7
+  },
+  {
+    "step": 12,
+    "event": "llm_response",
+    "tokens": 6894,
+    "tool_calls": 1
+  },
+  {
+    "step": 12,
+    "event": "tool_result",
+    "tool": "read_file",
+    "ok": true
+  },
+  {
+    "step": 13,
+    "event": "context_masked",
+    "masked": 8
+  },
+  {
+    "step": 13,
+    "event": "llm_response",
+    "tokens": 6844,
+    "tool_calls": 1
+  },
+  {
+    "step": 13,
+    "event": "tool_result",
+    "tool": "read_file",
+    "ok": true
+  },
+  {
+    "step": 14,
+    "event": "context_masked",
+    "masked": 9
+  },
+  {
+    "step": 14,
+    "event": "llm_response",
+    "tokens": 7506,
+    "tool_calls": 1
+  },
+  {
+    "step": 14,
+    "event": "tool_result",
+    "tool": "run_pytest",
+    "ok": false
+  },
+  {
+    "step": 15,
+    "event": "context_masked",
+    "masked": 10
+  },
+  {
+    "step": 15,
+    "event": "llm_response",
+    "tokens": 7341,
+    "tool_calls": 1
+  },
+  {
+    "step": 15,
+    "event": "tool_result",
+    "tool": "read_file",
+    "ok": true
+  },
+  {
+    "step": 15,
+    "event": "guardrail_triggered"
+  },
+  {
+    "step": 15,
+    "event": "run_finished"
+  }
+]

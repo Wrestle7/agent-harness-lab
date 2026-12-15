@@ -1,0 +1,9904 @@
+{
+  "study": "retention",
+  "source_code_sha256": "2c890ef84a5e13c1314f4d3012d079caba85b4a65374e1052563d88e1824f5ab",
+  "verification_sha256": "34bce14dc446d1a5a41de0d6f49733bd7f28a9dd2b7e02c408a8d4c522a70df3",
+  "trials": [
+    {
+      "task": "task_real_01",
+      "variant": "compact",
+      "steps": 7,
+      "tokens": 32234,
+      "passed": false,
+      "completed": false,
+      "public": false,
+      "patch": false,
+      "checkpoints": [],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          1,
+          "grep",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "grep",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          7,
+          "read_file",
+          "ok"
+        ]
+      ],
+      "edit_steps": [],
+      "step_tokens": [
+        2049,
+        3794,
+        5173,
+        4177,
+        6421,
+        5985,
+        4635
+      ],
+      "first_public": null,
+      "first_pass": null,
+      "stable_pass": null,
+      "tail_tokens": null,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_02",
+      "variant": "compact",
+      "steps": 12,
+      "tokens": 54219,
+      "passed": false,
+      "completed": false,
+      "public": false,
+      "patch": false,
+      "checkpoints": [
+        {
+          "step": 3,
+          "edits": 1,
+          "public": true,
+          "hidden": false,
+          "reason": "hidden_tests_failed"
+        },
+        {
+          "step": 5,
+          "edits": 2,
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed"
+        }
+      ],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          1,
+          "grep",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "edit_file",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "edit_file",
+          "ok"
+        ],
+        [
+          6,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          7,
+          "grep",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          10,
+          "read_file",
+          "ok"
+        ],
+        [
+          11,
+          "read_file",
+          "ok"
+        ],
+        [
+          12,
+          "run_pytest",
+          "pytest_failed"
+        ]
+      ],
+      "edit_steps": [
+        3,
+        5
+      ],
+      "step_tokens": [
+        2057,
+        3874,
+        4473,
+        3334,
+        5049,
+        5141,
+        4259,
+        4322,
+        5375,
+        5610,
+        4805,
+        5920
+      ],
+      "first_public": 3,
+      "first_pass": null,
+      "stable_pass": null,
+      "tail_tokens": null,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_03",
+      "variant": "compact",
+      "steps": 17,
+      "tokens": 85954,
+      "passed": false,
+      "completed": false,
+      "public": false,
+      "patch": true,
+      "checkpoints": [
+        {
+          "step": 3,
+          "edits": 1,
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed"
+        },
+        {
+          "step": 7,
+          "edits": 2,
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed"
+        },
+        {
+          "step": 11,
+          "edits": 3,
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed"
+        }
+      ],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          1,
+          "grep",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "edit_file",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          6,
+          "edit_file",
+          "edit_error"
+        ],
+        [
+          7,
+          "edit_file",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          10,
+          "edit_file",
+          "edit_error"
+        ],
+        [
+          11,
+          "edit_file",
+          "ok"
+        ],
+        [
+          12,
+          "read_file",
+          "ok"
+        ],
+        [
+          13,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          14,
+          "read_file",
+          "ok"
+        ],
+        [
+          15,
+          "edit_file",
+          "edit_error"
+        ],
+        [
+          16,
+          "edit_file",
+          "edit_error"
+        ]
+      ],
+      "edit_steps": [
+        3,
+        7,
+        11
+      ],
+      "step_tokens": [
+        2030,
+        3706,
+        4933,
+        3036,
+        3988,
+        4517,
+        4959,
+        4123,
+        4886,
+        5416,
+        5858,
+        5210,
+        5805,
+        5988,
+        6819,
+        7119,
+        7561
+      ],
+      "first_public": null,
+      "first_pass": null,
+      "stable_pass": null,
+      "tail_tokens": null,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_04",
+      "variant": "compact",
+      "steps": 8,
+      "tokens": 34601,
+      "passed": false,
+      "completed": false,
+      "public": false,
+      "patch": false,
+      "checkpoints": [],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          1,
+          "grep",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "grep",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "grep",
+          "ok"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          7,
+          "grep",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ]
+      ],
+      "edit_steps": [],
+      "step_tokens": [
+        2081,
+        4149,
+        4934,
+        5341,
+        4161,
+        3899,
+        4588,
+        5448
+      ],
+      "first_public": null,
+      "first_pass": null,
+      "stable_pass": null,
+      "tail_tokens": null,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_05",
+      "variant": "compact",
+      "steps": 7,
+      "tokens": 28995,
+      "passed": false,
+      "completed": false,
+      "public": false,
+      "patch": false,
+      "checkpoints": [],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          1,
+          "grep",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "grep",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "grep",
+          "ok"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          7,
+          "read_file",
+          "ok"
+        ]
+      ],
+      "edit_steps": [],
+      "step_tokens": [
+        2099,
+        4308,
+        5116,
+        3503,
+        4632,
+        4073,
+        5264
+      ],
+      "first_public": null,
+      "first_pass": null,
+      "stable_pass": null,
+      "tail_tokens": null,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_06",
+      "variant": "compact",
+      "steps": 12,
+      "tokens": 71016,
+      "passed": false,
+      "completed": false,
+      "public": false,
+      "patch": false,
+      "checkpoints": [],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "grep",
+          "ok"
+        ],
+        [
+          4,
+          "grep",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "grep",
+          "ok"
+        ],
+        [
+          7,
+          "list_files",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ],
+        [
+          10,
+          "grep",
+          "ok"
+        ],
+        [
+          11,
+          "read_file",
+          "ok"
+        ],
+        [
+          12,
+          "read_file",
+          "ok"
+        ]
+      ],
+      "edit_steps": [],
+      "step_tokens": [
+        2019,
+        3356,
+        6759,
+        6175,
+        6340,
+        6105,
+        6145,
+        6713,
+        7022,
+        7044,
+        7147,
+        6191
+      ],
+      "first_public": null,
+      "first_pass": null,
+      "stable_pass": null,
+      "tail_tokens": null,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_07",
+      "variant": "compact",
+      "steps": 8,
+      "tokens": 44978,
+      "passed": false,
+      "completed": false,
+      "public": false,
+      "patch": false,
+      "checkpoints": [],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "grep",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "grep",
+          "ok"
+        ],
+        [
+          7,
+          "grep",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ]
+      ],
+      "edit_steps": [],
+      "step_tokens": [
+        2002,
+        3543,
+        6445,
+        5660,
+        6740,
+        8155,
+        6011,
+        6422
+      ],
+      "first_public": null,
+      "first_pass": null,
+      "stable_pass": null,
+      "tail_tokens": null,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_08",
+      "variant": "compact",
+      "steps": 13,
+      "tokens": 116508,
+      "passed": false,
+      "completed": false,
+      "public": false,
+      "patch": false,
+      "checkpoints": [],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "grep",
+          "ok"
+        ],
+        [
+          3,
+          "grep",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "grep",
+          "ok"
+        ],
+        [
+          5,
+          "grep",
+          "ok"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          7,
+          "grep",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "grep",
+          "ok"
+        ],
+        [
+          10,
+          "read_file",
+          "ok"
+        ],
+        [
+          10,
+          "read_file",
+          "ok"
+        ],
+        [
+          11,
+          "grep",
+          "ok"
+        ],
+        [
+          12,
+          "read_file",
+          "ok"
+        ],
+        [
+          13,
+          "read_file",
+          "ok"
+        ]
+      ],
+      "edit_steps": [],
+      "step_tokens": [
+        2020,
+        3375,
+        6770,
+        7786,
+        10958,
+        12307,
+        10403,
+        10598,
+        10528,
+        10786,
+        10738,
+        10052,
+        10187
+      ],
+      "first_public": null,
+      "first_pass": null,
+      "stable_pass": null,
+      "tail_tokens": null,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_09",
+      "variant": "compact",
+      "steps": 25,
+      "tokens": 164135,
+      "passed": false,
+      "completed": false,
+      "public": false,
+      "patch": true,
+      "checkpoints": [
+        {
+          "step": 8,
+          "edits": 1,
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed"
+        },
+        {
+          "step": 10,
+          "edits": 2,
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed"
+        },
+        {
+          "step": 13,
+          "edits": 3,
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed"
+        },
+        {
+          "step": 16,
+          "edits": 4,
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed"
+        },
+        {
+          "step": 19,
+          "edits": 5,
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed"
+        },
+        {
+          "step": 22,
+          "edits": 6,
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed"
+        },
+        {
+          "step": 25,
+          "edits": 7,
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed"
+        }
+      ],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "grep",
+          "ok"
+        ],
+        [
+          3,
+          "grep",
+          "ok"
+        ],
+        [
+          4,
+          "list_files",
+          "ok"
+        ],
+        [
+          5,
+          "list_files",
+          "ok"
+        ],
+        [
+          6,
+          "grep",
+          "ok"
+        ],
+        [
+          6,
+          "grep",
+          "ok"
+        ],
+        [
+          7,
+          "read_file",
+          "ok"
+        ],
+        [
+          7,
+          "read_file",
+          "ok"
+        ],
+        [
+          8,
+          "edit_file",
+          "ok"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ],
+        [
+          10,
+          "edit_file",
+          "ok"
+        ],
+        [
+          11,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          12,
+          "read_file",
+          "ok"
+        ],
+        [
+          13,
+          "edit_file",
+          "ok"
+        ],
+        [
+          14,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          15,
+          "read_file",
+          "ok"
+        ],
+        [
+          16,
+          "edit_file",
+          "ok"
+        ],
+        [
+          17,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          18,
+          "read_file",
+          "ok"
+        ],
+        [
+          19,
+          "edit_file",
+          "ok"
+        ],
+        [
+          20,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          21,
+          "read_file",
+          "ok"
+        ],
+        [
+          22,
+          "edit_file",
+          "ok"
+        ],
+        [
+          23,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          24,
+          "read_file",
+          "ok"
+        ],
+        [
+          25,
+          "edit_file",
+          "ok"
+        ]
+      ],
+      "edit_steps": [
+        8,
+        10,
+        13,
+        16,
+        19,
+        22,
+        25
+      ],
+      "step_tokens": [
+        2019,
+        3467,
+        3470,
+        3617,
+        4239,
+        4532,
+        5630,
+        7495,
+        5843,
+        6519,
+        6607,
+        6882,
+        7459,
+        6940,
+        7312,
+        7890,
+        7372,
+        7749,
+        8326,
+        7803,
+        8177,
+        8755,
+        8235,
+        8610,
+        9187
+      ],
+      "first_public": null,
+      "first_pass": null,
+      "stable_pass": null,
+      "tail_tokens": null,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_10",
+      "variant": "compact",
+      "steps": 12,
+      "tokens": 92258,
+      "passed": false,
+      "completed": false,
+      "public": false,
+      "patch": false,
+      "checkpoints": [],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          1,
+          "grep",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "grep",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "grep",
+          "ok"
+        ],
+        [
+          7,
+          "read_file",
+          "ok"
+        ],
+        [
+          7,
+          "grep",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "grep",
+          "ok"
+        ],
+        [
+          10,
+          "read_file",
+          "ok"
+        ],
+        [
+          10,
+          "read_file",
+          "ok"
+        ],
+        [
+          11,
+          "read_file",
+          "ok"
+        ],
+        [
+          12,
+          "read_file",
+          "ok"
+        ]
+      ],
+      "edit_steps": [],
+      "step_tokens": [
+        2044,
+        3430,
+        3446,
+        8144,
+        11063,
+        8378,
+        9054,
+        9598,
+        8638,
+        9109,
+        8389,
+        10965
+      ],
+      "first_public": null,
+      "first_pass": null,
+      "stable_pass": null,
+      "tail_tokens": null,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_11",
+      "variant": "compact",
+      "steps": 6,
+      "tokens": 22114,
+      "passed": false,
+      "completed": false,
+      "public": false,
+      "patch": false,
+      "checkpoints": [],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          1,
+          "grep",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "grep",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ]
+      ],
+      "edit_steps": [],
+      "step_tokens": [
+        2046,
+        3749,
+        4690,
+        3431,
+        4139,
+        4059
+      ],
+      "first_public": null,
+      "first_pass": null,
+      "stable_pass": null,
+      "tail_tokens": null,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_12",
+      "variant": "compact",
+      "steps": 8,
+      "tokens": 39318,
+      "passed": false,
+      "completed": false,
+      "public": false,
+      "patch": false,
+      "checkpoints": [],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "grep",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          7,
+          "read_file",
+          "ok"
+        ],
+        [
+          7,
+          "grep",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ]
+      ],
+      "edit_steps": [],
+      "step_tokens": [
+        2028,
+        3340,
+        2466,
+        4793,
+        7578,
+        7935,
+        7714,
+        3464
+      ],
+      "first_public": null,
+      "first_pass": null,
+      "stable_pass": null,
+      "tail_tokens": null,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_13",
+      "variant": "compact",
+      "steps": 14,
+      "tokens": 89360,
+      "passed": false,
+      "completed": false,
+      "public": false,
+      "patch": false,
+      "checkpoints": [],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          1,
+          "grep",
+          "ok"
+        ],
+        [
+          2,
+          "grep",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "grep",
+          "ok"
+        ],
+        [
+          4,
+          "list_files",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "grep",
+          "ok"
+        ],
+        [
+          7,
+          "read_file",
+          "ok"
+        ],
+        [
+          7,
+          "read_file",
+          "ok"
+        ],
+        [
+          8,
+          "grep",
+          "ok"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ],
+        [
+          10,
+          "grep",
+          "ok"
+        ],
+        [
+          11,
+          "read_file",
+          "ok"
+        ],
+        [
+          11,
+          "read_file",
+          "ok"
+        ],
+        [
+          12,
+          "grep",
+          "ok"
+        ],
+        [
+          13,
+          "read_file",
+          "ok"
+        ],
+        [
+          13,
+          "read_file",
+          "ok"
+        ],
+        [
+          14,
+          "read_file",
+          "ok"
+        ]
+      ],
+      "edit_steps": [],
+      "step_tokens": [
+        2048,
+        3448,
+        3674,
+        4932,
+        5629,
+        6807,
+        8612,
+        8012,
+        8268,
+        7079,
+        7253,
+        7635,
+        8146,
+        7817
+      ],
+      "first_public": null,
+      "first_pass": null,
+      "stable_pass": null,
+      "tail_tokens": null,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_14",
+      "variant": "compact",
+      "steps": 10,
+      "tokens": 49420,
+      "passed": false,
+      "completed": false,
+      "public": false,
+      "patch": false,
+      "checkpoints": [],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          1,
+          "grep",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "grep",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "grep",
+          "ok"
+        ],
+        [
+          5,
+          "grep",
+          "ok"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          7,
+          "grep",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "grep",
+          "ok"
+        ],
+        [
+          10,
+          "read_file",
+          "ok"
+        ]
+      ],
+      "edit_steps": [],
+      "step_tokens": [
+        2063,
+        4709,
+        2737,
+        5097,
+        7852,
+        7037,
+        5288,
+        4293,
+        4906,
+        5438
+      ],
+      "first_public": null,
+      "first_pass": null,
+      "stable_pass": null,
+      "tail_tokens": null,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_15",
+      "variant": "compact",
+      "steps": 21,
+      "tokens": 101078,
+      "passed": false,
+      "completed": false,
+      "public": true,
+      "patch": true,
+      "checkpoints": [
+        {
+          "step": 15,
+          "edits": 1,
+          "public": true,
+          "hidden": false,
+          "reason": "hidden_tests_failed"
+        },
+        {
+          "step": 19,
+          "edits": 2,
+          "public": true,
+          "hidden": false,
+          "reason": "hidden_tests_failed"
+        }
+      ],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "list_files",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "list_files",
+          "ok"
+        ],
+        [
+          5,
+          "list_files",
+          "ok"
+        ],
+        [
+          6,
+          "list_files",
+          "ok"
+        ],
+        [
+          6,
+          "list_files",
+          "ok"
+        ],
+        [
+          6,
+          "list_files",
+          "ok"
+        ],
+        [
+          7,
+          "list_files",
+          "ok"
+        ],
+        [
+          8,
+          "list_files",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ],
+        [
+          10,
+          "read_file",
+          "ok"
+        ],
+        [
+          11,
+          "read_file",
+          "ok"
+        ],
+        [
+          11,
+          "read_file",
+          "ok"
+        ],
+        [
+          12,
+          "list_files",
+          "ok"
+        ],
+        [
+          13,
+          "read_file",
+          "ok"
+        ],
+        [
+          14,
+          "read_file",
+          "ok"
+        ],
+        [
+          15,
+          "edit_file",
+          "ok"
+        ],
+        [
+          16,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          17,
+          "read_file",
+          "ok"
+        ],
+        [
+          18,
+          "read_file",
+          "ok"
+        ],
+        [
+          19,
+          "edit_file",
+          "ok"
+        ],
+        [
+          20,
+          "run_pytest",
+          "ok"
+        ]
+      ],
+      "edit_steps": [
+        15,
+        19
+      ],
+      "step_tokens": [
+        2019,
+        2489,
+        3627,
+        3976,
+        4024,
+        4243,
+        4392,
+        4548,
+        4993,
+        4643,
+        5148,
+        5289,
+        5427,
+        5459,
+        5842,
+        5272,
+        5374,
+        5964,
+        6382,
+        6007,
+        5960
+      ],
+      "first_public": 15,
+      "first_pass": null,
+      "stable_pass": null,
+      "tail_tokens": null,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_16",
+      "variant": "compact",
+      "steps": 11,
+      "tokens": 46555,
+      "passed": true,
+      "completed": true,
+      "public": true,
+      "patch": true,
+      "checkpoints": [
+        {
+          "step": 4,
+          "edits": 1,
+          "public": true,
+          "hidden": true,
+          "reason": "public_and_hidden_passed"
+        }
+      ],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          1,
+          "grep",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "list_files",
+          "ok"
+        ],
+        [
+          3,
+          "grep",
+          "ok"
+        ],
+        [
+          4,
+          "edit_file",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          7,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          10,
+          "run_pytest",
+          "ok"
+        ]
+      ],
+      "edit_steps": [
+        4
+      ],
+      "step_tokens": [
+        2061,
+        3586,
+        4630,
+        4944,
+        3343,
+        3764,
+        3847,
+        3914,
+        4069,
+        6016,
+        6381
+      ],
+      "first_public": 4,
+      "first_pass": 4,
+      "stable_pass": 4,
+      "tail_tokens": 31334,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_17",
+      "variant": "compact",
+      "steps": 9,
+      "tokens": 33762,
+      "passed": false,
+      "completed": false,
+      "public": false,
+      "patch": false,
+      "checkpoints": [],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          1,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "grep",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "grep",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          7,
+          "grep",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ]
+      ],
+      "edit_steps": [],
+      "step_tokens": [
+        2011,
+        2532,
+        2529,
+        4553,
+        3766,
+        5273,
+        5393,
+        3876,
+        3829
+      ],
+      "first_public": null,
+      "first_pass": null,
+      "stable_pass": null,
+      "tail_tokens": null,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_18",
+      "variant": "compact",
+      "steps": 8,
+      "tokens": 36938,
+      "passed": false,
+      "completed": false,
+      "public": false,
+      "patch": false,
+      "checkpoints": [],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          1,
+          "grep",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          7,
+          "read_file",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ]
+      ],
+      "edit_steps": [],
+      "step_tokens": [
+        2053,
+        3928,
+        4886,
+        4509,
+        6025,
+        5142,
+        5021,
+        5374
+      ],
+      "first_public": null,
+      "first_pass": null,
+      "stable_pass": null,
+      "tail_tokens": null,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_19",
+      "variant": "compact",
+      "steps": 12,
+      "tokens": 93900,
+      "passed": false,
+      "completed": false,
+      "public": false,
+      "patch": false,
+      "checkpoints": [],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          1,
+          "grep",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "grep",
+          "ok"
+        ],
+        [
+          4,
+          "grep",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          7,
+          "grep",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ],
+        [
+          10,
+          "read_file",
+          "ok"
+        ],
+        [
+          11,
+          "read_file",
+          "ok"
+        ],
+        [
+          12,
+          "read_file",
+          "ok"
+        ]
+      ],
+      "edit_steps": [],
+      "step_tokens": [
+        2059,
+        4517,
+        3855,
+        7611,
+        9223,
+        9504,
+        9516,
+        8142,
+        8650,
+        10302,
+        10083,
+        10438
+      ],
+      "first_public": null,
+      "first_pass": null,
+      "stable_pass": null,
+      "tail_tokens": null,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_20",
+      "variant": "compact",
+      "steps": 10,
+      "tokens": 50490,
+      "passed": false,
+      "completed": false,
+      "public": false,
+      "patch": false,
+      "checkpoints": [],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          1,
+          "grep",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "grep",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "grep",
+          "ok"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          7,
+          "grep",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "grep",
+          "ok"
+        ],
+        [
+          10,
+          "read_file",
+          "ok"
+        ]
+      ],
+      "edit_steps": [],
+      "step_tokens": [
+        2085,
+        5320,
+        4833,
+        5954,
+        6225,
+        5490,
+        4707,
+        4966,
+        5659,
+        5251
+      ],
+      "first_public": null,
+      "first_pass": null,
+      "stable_pass": null,
+      "tail_tokens": null,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_01",
+      "variant": "off",
+      "steps": 21,
+      "tokens": 326550,
+      "passed": true,
+      "completed": true,
+      "public": true,
+      "patch": true,
+      "checkpoints": [
+        {
+          "step": 9,
+          "edits": 1,
+          "public": true,
+          "hidden": false,
+          "reason": "hidden_tests_failed"
+        },
+        {
+          "step": 10,
+          "edits": 2,
+          "public": true,
+          "hidden": true,
+          "reason": "public_and_hidden_passed"
+        }
+      ],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          1,
+          "grep",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          7,
+          "grep",
+          "ok"
+        ],
+        [
+          7,
+          "read_file",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "edit_file",
+          "ok"
+        ],
+        [
+          10,
+          "edit_file",
+          "ok"
+        ],
+        [
+          11,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          12,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          13,
+          "read_file",
+          "ok"
+        ],
+        [
+          13,
+          "read_file",
+          "ok"
+        ],
+        [
+          14,
+          "run_pytest",
+          "pytest_error"
+        ],
+        [
+          15,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          16,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          17,
+          "run_pytest",
+          "pytest_error"
+        ],
+        [
+          18,
+          "grep",
+          "ok"
+        ],
+        [
+          19,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          20,
+          "run_pytest",
+          "ok"
+        ]
+      ],
+      "edit_steps": [
+        9,
+        10
+      ],
+      "step_tokens": [
+        2049,
+        3794,
+        6735,
+        7987,
+        10897,
+        13268,
+        15666,
+        16900,
+        17696,
+        18127,
+        18332,
+        18415,
+        18512,
+        18961,
+        19073,
+        19162,
+        19902,
+        20022,
+        20131,
+        20219,
+        20702
+      ],
+      "first_public": 9,
+      "first_pass": 10,
+      "stable_pass": 10,
+      "tail_tokens": 213431,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_02",
+      "variant": "off",
+      "steps": 20,
+      "tokens": 211275,
+      "passed": false,
+      "completed": false,
+      "public": false,
+      "patch": true,
+      "checkpoints": [
+        {
+          "step": 6,
+          "edits": 1,
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed"
+        }
+      ],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          1,
+          "grep",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "grep",
+          "ok"
+        ],
+        [
+          3,
+          "grep",
+          "ok"
+        ],
+        [
+          4,
+          "grep",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "edit_file",
+          "ok"
+        ],
+        [
+          7,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "grep",
+          "ok"
+        ],
+        [
+          9,
+          "grep",
+          "ok"
+        ],
+        [
+          10,
+          "read_file",
+          "ok"
+        ],
+        [
+          11,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          11,
+          "grep",
+          "ok"
+        ],
+        [
+          12,
+          "read_file",
+          "ok"
+        ],
+        [
+          12,
+          "read_file",
+          "ok"
+        ],
+        [
+          13,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          14,
+          "list_files",
+          "ok"
+        ],
+        [
+          14,
+          "grep",
+          "ok"
+        ],
+        [
+          15,
+          "read_file",
+          "ok"
+        ],
+        [
+          16,
+          "grep",
+          "ok"
+        ],
+        [
+          16,
+          "grep",
+          "ok"
+        ],
+        [
+          16,
+          "grep",
+          "ok"
+        ],
+        [
+          17,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          18,
+          "grep",
+          "ok"
+        ],
+        [
+          18,
+          "grep",
+          "ok"
+        ],
+        [
+          18,
+          "grep",
+          "ok"
+        ],
+        [
+          19,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          20,
+          "read_file",
+          "ok"
+        ]
+      ],
+      "edit_steps": [
+        6
+      ],
+      "step_tokens": [
+        2057,
+        3874,
+        5563,
+        6123,
+        6944,
+        8889,
+        9059,
+        9323,
+        10028,
+        10232,
+        11319,
+        11638,
+        12558,
+        12861,
+        13248,
+        14694,
+        14991,
+        15397,
+        16123,
+        16354
+      ],
+      "first_public": null,
+      "first_pass": null,
+      "stable_pass": null,
+      "tail_tokens": null,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_03",
+      "variant": "off",
+      "steps": 22,
+      "tokens": 207133,
+      "passed": false,
+      "completed": false,
+      "public": false,
+      "patch": true,
+      "checkpoints": [
+        {
+          "step": 3,
+          "edits": 1,
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed"
+        },
+        {
+          "step": 4,
+          "edits": 2,
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed"
+        },
+        {
+          "step": 7,
+          "edits": 3,
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed"
+        },
+        {
+          "step": 9,
+          "edits": 4,
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed"
+        },
+        {
+          "step": 11,
+          "edits": 5,
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed"
+        }
+      ],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          1,
+          "grep",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "edit_file",
+          "ok"
+        ],
+        [
+          4,
+          "edit_file",
+          "ok"
+        ],
+        [
+          5,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          7,
+          "edit_file",
+          "ok"
+        ],
+        [
+          8,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          9,
+          "edit_file",
+          "ok"
+        ],
+        [
+          10,
+          "read_file",
+          "ok"
+        ],
+        [
+          11,
+          "edit_file",
+          "ok"
+        ],
+        [
+          12,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          13,
+          "read_file",
+          "ok"
+        ],
+        [
+          14,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          15,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          16,
+          "grep",
+          "ok"
+        ],
+        [
+          16,
+          "grep",
+          "ok"
+        ],
+        [
+          17,
+          "grep",
+          "ok"
+        ],
+        [
+          17,
+          "grep",
+          "ok"
+        ],
+        [
+          18,
+          "read_file",
+          "ok"
+        ],
+        [
+          19,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          20,
+          "read_file",
+          "ok"
+        ],
+        [
+          20,
+          "read_file",
+          "ok"
+        ],
+        [
+          21,
+          "grep",
+          "ok"
+        ],
+        [
+          21,
+          "grep",
+          "ok"
+        ],
+        [
+          22,
+          "read_file",
+          "ok"
+        ]
+      ],
+      "edit_steps": [
+        3,
+        4,
+        7,
+        9,
+        11
+      ],
+      "step_tokens": [
+        2030,
+        3706,
+        6402,
+        6735,
+        6862,
+        7123,
+        8191,
+        8331,
+        8961,
+        9155,
+        9919,
+        10028,
+        10290,
+        10820,
+        11049,
+        11340,
+        11515,
+        11785,
+        12614,
+        12908,
+        13608,
+        13761
+      ],
+      "first_public": null,
+      "first_pass": null,
+      "stable_pass": null,
+      "tail_tokens": null,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_04",
+      "variant": "off",
+      "steps": 24,
+      "tokens": 389837,
+      "passed": true,
+      "completed": true,
+      "public": true,
+      "patch": true,
+      "checkpoints": [
+        {
+          "step": 14,
+          "edits": 1,
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed"
+        },
+        {
+          "step": 15,
+          "edits": 2,
+          "public": true,
+          "hidden": true,
+          "reason": "public_and_hidden_passed"
+        }
+      ],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          1,
+          "grep",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "grep",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "grep",
+          "ok"
+        ],
+        [
+          6,
+          "grep",
+          "ok"
+        ],
+        [
+          7,
+          "read_file",
+          "ok"
+        ],
+        [
+          7,
+          "read_file",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          8,
+          "grep",
+          "ok"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "grep",
+          "ok"
+        ],
+        [
+          10,
+          "read_file",
+          "ok"
+        ],
+        [
+          11,
+          "grep",
+          "ok"
+        ],
+        [
+          12,
+          "read_file",
+          "ok"
+        ],
+        [
+          13,
+          "read_file",
+          "ok"
+        ],
+        [
+          14,
+          "edit_file",
+          "ok"
+        ],
+        [
+          15,
+          "edit_file",
+          "ok"
+        ],
+        [
+          16,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          16,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          17,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          18,
+          "read_file",
+          "ok"
+        ],
+        [
+          19,
+          "run_pytest",
+          "pytest_error"
+        ],
+        [
+          20,
+          "run_pytest",
+          "pytest_error"
+        ],
+        [
+          21,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          22,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          22,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          23,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          23,
+          "run_pytest",
+          "ok"
+        ]
+      ],
+      "edit_steps": [
+        14,
+        15
+      ],
+      "step_tokens": [
+        2028,
+        4096,
+        6759,
+        9419,
+        10738,
+        12457,
+        12883,
+        14049,
+        15050,
+        15668,
+        16204,
+        17547,
+        18494,
+        20129,
+        20480,
+        20660,
+        20785,
+        20852,
+        21007,
+        21453,
+        21883,
+        22086,
+        22256,
+        22854
+      ],
+      "first_public": 15,
+      "first_pass": 15,
+      "stable_pass": 15,
+      "tail_tokens": 193836,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_05",
+      "variant": "off",
+      "steps": 14,
+      "tokens": 159469,
+      "passed": false,
+      "completed": false,
+      "public": true,
+      "patch": true,
+      "checkpoints": [
+        {
+          "step": 10,
+          "edits": 1,
+          "public": true,
+          "hidden": false,
+          "reason": "hidden_tests_failed"
+        }
+      ],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          1,
+          "grep",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "grep",
+          "ok"
+        ],
+        [
+          4,
+          "grep",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "run_pytest",
+          "pytest_error"
+        ],
+        [
+          7,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ],
+        [
+          10,
+          "edit_file",
+          "ok"
+        ],
+        [
+          11,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          12,
+          "run_pytest",
+          "pytest_error"
+        ],
+        [
+          13,
+          "run_pytest",
+          "ok"
+        ]
+      ],
+      "edit_steps": [
+        10
+      ],
+      "step_tokens": [
+        2099,
+        4308,
+        7151,
+        8133,
+        9823,
+        11362,
+        11588,
+        11845,
+        14238,
+        15420,
+        15557,
+        15642,
+        15881,
+        16422
+      ],
+      "first_public": 10,
+      "first_pass": null,
+      "stable_pass": null,
+      "tail_tokens": null,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_06",
+      "variant": "off",
+      "steps": 17,
+      "tokens": 211488,
+      "passed": true,
+      "completed": true,
+      "public": true,
+      "patch": true,
+      "checkpoints": [
+        {
+          "step": 13,
+          "edits": 1,
+          "public": true,
+          "hidden": true,
+          "reason": "public_and_hidden_passed"
+        },
+        {
+          "step": 14,
+          "edits": 2,
+          "public": true,
+          "hidden": true,
+          "reason": "public_and_hidden_passed"
+        }
+      ],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "grep",
+          "ok"
+        ],
+        [
+          4,
+          "grep",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "grep",
+          "ok"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          7,
+          "grep",
+          "ok"
+        ],
+        [
+          8,
+          "grep",
+          "ok"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ],
+        [
+          10,
+          "grep",
+          "ok"
+        ],
+        [
+          11,
+          "read_file",
+          "ok"
+        ],
+        [
+          12,
+          "read_file",
+          "ok"
+        ],
+        [
+          13,
+          "edit_file",
+          "ok"
+        ],
+        [
+          14,
+          "edit_file",
+          "ok"
+        ],
+        [
+          15,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          16,
+          "run_pytest",
+          "pytest_error"
+        ],
+        [
+          16,
+          "run_pytest",
+          "ok"
+        ]
+      ],
+      "edit_steps": [
+        13,
+        14
+      ],
+      "step_tokens": [
+        2019,
+        3356,
+        7910,
+        9641,
+        9758,
+        11581,
+        11917,
+        12023,
+        12421,
+        14220,
+        14410,
+        15942,
+        16840,
+        17081,
+        17234,
+        17373,
+        17762
+      ],
+      "first_public": 13,
+      "first_pass": 13,
+      "stable_pass": 13,
+      "tail_tokens": 69450,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_07",
+      "variant": "off",
+      "steps": 23,
+      "tokens": 370470,
+      "passed": true,
+      "completed": true,
+      "public": true,
+      "patch": true,
+      "checkpoints": [
+        {
+          "step": 13,
+          "edits": 1,
+          "public": true,
+          "hidden": true,
+          "reason": "public_and_hidden_passed"
+        }
+      ],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          1,
+          "grep",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "grep",
+          "ok"
+        ],
+        [
+          6,
+          "grep",
+          "ok"
+        ],
+        [
+          7,
+          "read_file",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ],
+        [
+          10,
+          "read_file",
+          "ok"
+        ],
+        [
+          11,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          12,
+          "read_file",
+          "ok"
+        ],
+        [
+          13,
+          "edit_file",
+          "ok"
+        ],
+        [
+          14,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          15,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          16,
+          "run_pytest",
+          "pytest_error"
+        ],
+        [
+          17,
+          "run_pytest",
+          "pytest_error"
+        ],
+        [
+          18,
+          "run_pytest",
+          "pytest_error"
+        ],
+        [
+          19,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          20,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          21,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          22,
+          "run_pytest",
+          "ok"
+        ]
+      ],
+      "edit_steps": [
+        13
+      ],
+      "step_tokens": [
+        2053,
+        4802,
+        7013,
+        9315,
+        10705,
+        11018,
+        11665,
+        14209,
+        16199,
+        18325,
+        18801,
+        19167,
+        19530,
+        19683,
+        19771,
+        19855,
+        20301,
+        20747,
+        21178,
+        21273,
+        21366,
+        21512,
+        21982
+      ],
+      "first_public": 13,
+      "first_pass": 13,
+      "stable_pass": 13,
+      "tail_tokens": 207668,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_08",
+      "variant": "off",
+      "steps": 25,
+      "tokens": 397962,
+      "passed": true,
+      "completed": false,
+      "public": true,
+      "patch": true,
+      "checkpoints": [
+        {
+          "step": 17,
+          "edits": 1,
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed"
+        },
+        {
+          "step": 19,
+          "edits": 2,
+          "public": true,
+          "hidden": true,
+          "reason": "public_and_hidden_passed"
+        },
+        {
+          "step": 23,
+          "edits": 3,
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed"
+        },
+        {
+          "step": 24,
+          "edits": 4,
+          "public": true,
+          "hidden": true,
+          "reason": "public_and_hidden_passed"
+        }
+      ],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "grep",
+          "ok"
+        ],
+        [
+          3,
+          "grep",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          7,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          8,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ],
+        [
+          10,
+          "read_file",
+          "ok"
+        ],
+        [
+          11,
+          "grep",
+          "ok"
+        ],
+        [
+          12,
+          "read_file",
+          "ok"
+        ],
+        [
+          13,
+          "grep",
+          "ok"
+        ],
+        [
+          13,
+          "grep",
+          "ok"
+        ],
+        [
+          14,
+          "grep",
+          "ok"
+        ],
+        [
+          15,
+          "grep",
+          "ok"
+        ],
+        [
+          16,
+          "read_file",
+          "ok"
+        ],
+        [
+          17,
+          "edit_file",
+          "ok"
+        ],
+        [
+          18,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          19,
+          "edit_file",
+          "ok"
+        ],
+        [
+          20,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          21,
+          "run_pytest",
+          "pytest_error"
+        ],
+        [
+          22,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          22,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          23,
+          "edit_file",
+          "ok"
+        ],
+        [
+          24,
+          "edit_file",
+          "ok"
+        ],
+        [
+          25,
+          "run_pytest",
+          "ok"
+        ]
+      ],
+      "edit_steps": [
+        17,
+        19,
+        23,
+        24
+      ],
+      "step_tokens": [
+        2020,
+        3375,
+        7964,
+        8237,
+        10742,
+        12378,
+        13791,
+        14098,
+        14275,
+        14579,
+        15916,
+        16420,
+        17187,
+        17351,
+        17995,
+        18370,
+        19036,
+        19191,
+        19553,
+        19708,
+        19792,
+        21882,
+        24392,
+        24782,
+        24928
+      ],
+      "first_public": 19,
+      "first_pass": 19,
+      "stable_pass": 24,
+      "tail_tokens": 24928,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_09",
+      "variant": "off",
+      "steps": 15,
+      "tokens": 105982,
+      "passed": true,
+      "completed": true,
+      "public": true,
+      "patch": true,
+      "checkpoints": [
+        {
+          "step": 6,
+          "edits": 1,
+          "public": true,
+          "hidden": true,
+          "reason": "public_and_hidden_passed"
+        }
+      ],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "grep",
+          "ok"
+        ],
+        [
+          4,
+          "grep",
+          "ok"
+        ],
+        [
+          5,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          6,
+          "edit_file",
+          "ok"
+        ],
+        [
+          7,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          8,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ],
+        [
+          10,
+          "run_pytest",
+          "pytest_error"
+        ],
+        [
+          11,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          11,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          12,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          12,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          13,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          13,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          14,
+          "run_pytest",
+          "ok"
+        ]
+      ],
+      "edit_steps": [
+        6
+      ],
+      "step_tokens": [
+        2019,
+        3467,
+        4686,
+        4795,
+        6762,
+        7703,
+        7841,
+        7924,
+        7991,
+        8146,
+        8595,
+        8718,
+        8906,
+        9006,
+        9423
+      ],
+      "first_public": 6,
+      "first_pass": 6,
+      "stable_pass": 6,
+      "tail_tokens": 76550,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_10",
+      "variant": "off",
+      "steps": 25,
+      "tokens": 750089,
+      "passed": false,
+      "completed": false,
+      "public": false,
+      "patch": false,
+      "checkpoints": [],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          1,
+          "grep",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "grep",
+          "ok"
+        ],
+        [
+          6,
+          "grep",
+          "ok"
+        ],
+        [
+          7,
+          "read_file",
+          "ok"
+        ],
+        [
+          7,
+          "read_file",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ],
+        [
+          10,
+          "read_file",
+          "ok"
+        ],
+        [
+          10,
+          "read_file",
+          "ok"
+        ],
+        [
+          11,
+          "read_file",
+          "ok"
+        ],
+        [
+          11,
+          "read_file",
+          "ok"
+        ],
+        [
+          12,
+          "grep",
+          "ok"
+        ],
+        [
+          13,
+          "read_file",
+          "ok"
+        ],
+        [
+          13,
+          "read_file",
+          "ok"
+        ],
+        [
+          14,
+          "read_file",
+          "ok"
+        ],
+        [
+          15,
+          "grep",
+          "ok"
+        ],
+        [
+          15,
+          "read_file",
+          "ok"
+        ],
+        [
+          16,
+          "read_file",
+          "ok"
+        ],
+        [
+          17,
+          "read_file",
+          "ok"
+        ],
+        [
+          18,
+          "read_file",
+          "ok"
+        ],
+        [
+          19,
+          "read_file",
+          "ok"
+        ],
+        [
+          20,
+          "read_file",
+          "ok"
+        ],
+        [
+          20,
+          "read_file",
+          "ok"
+        ],
+        [
+          21,
+          "read_file",
+          "ok"
+        ],
+        [
+          22,
+          "grep",
+          "ok"
+        ],
+        [
+          23,
+          "read_file",
+          "ok"
+        ],
+        [
+          24,
+          "grep",
+          "ok"
+        ],
+        [
+          25,
+          "read_file",
+          "ok"
+        ]
+      ],
+      "edit_steps": [],
+      "step_tokens": [
+        2111,
+        5203,
+        7899,
+        11610,
+        13575,
+        16409,
+        19386,
+        21390,
+        23963,
+        26800,
+        28700,
+        31905,
+        33729,
+        35004,
+        37127,
+        38595,
+        39531,
+        40867,
+        42053,
+        43878,
+        44824,
+        45602,
+        45704,
+        46247,
+        47977
+      ],
+      "first_public": null,
+      "first_pass": null,
+      "stable_pass": null,
+      "tail_tokens": null,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_11",
+      "variant": "off",
+      "steps": 24,
+      "tokens": 302047,
+      "passed": true,
+      "completed": true,
+      "public": true,
+      "patch": true,
+      "checkpoints": [
+        {
+          "step": 13,
+          "edits": 1,
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed"
+        },
+        {
+          "step": 14,
+          "edits": 2,
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed"
+        },
+        {
+          "step": 15,
+          "edits": 3,
+          "public": true,
+          "hidden": true,
+          "reason": "public_and_hidden_passed"
+        }
+      ],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          1,
+          "grep",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "grep",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "grep",
+          "ok"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          7,
+          "grep",
+          "ok"
+        ],
+        [
+          7,
+          "grep",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          8,
+          "grep",
+          "ok"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ],
+        [
+          10,
+          "read_file",
+          "ok"
+        ],
+        [
+          10,
+          "grep",
+          "ok"
+        ],
+        [
+          11,
+          "grep",
+          "ok"
+        ],
+        [
+          12,
+          "read_file",
+          "ok"
+        ],
+        [
+          13,
+          "edit_file",
+          "ok"
+        ],
+        [
+          14,
+          "edit_file",
+          "ok"
+        ],
+        [
+          15,
+          "edit_file",
+          "ok"
+        ],
+        [
+          16,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          17,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          18,
+          "read_file",
+          "ok"
+        ],
+        [
+          19,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          20,
+          "run_pytest",
+          "pytest_error"
+        ],
+        [
+          21,
+          "run_pytest",
+          "pytest_error"
+        ],
+        [
+          22,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          23,
+          "run_pytest",
+          "ok"
+        ]
+      ],
+      "edit_steps": [
+        13,
+        14,
+        15
+      ],
+      "step_tokens": [
+        2046,
+        3749,
+        6223,
+        7703,
+        7991,
+        8556,
+        10108,
+        10632,
+        11426,
+        12662,
+        13755,
+        13993,
+        14921,
+        15237,
+        15560,
+        15707,
+        15790,
+        15857,
+        16016,
+        16107,
+        16553,
+        16983,
+        17065,
+        17407
+      ],
+      "first_public": 15,
+      "first_pass": 15,
+      "stable_pass": 15,
+      "tail_tokens": 147485,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_12",
+      "variant": "off",
+      "steps": 20,
+      "tokens": 199139,
+      "passed": true,
+      "completed": true,
+      "public": true,
+      "patch": true,
+      "checkpoints": [
+        {
+          "step": 15,
+          "edits": 1,
+          "public": true,
+          "hidden": true,
+          "reason": "public_and_hidden_passed"
+        }
+      ],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "grep",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "grep",
+          "ok"
+        ],
+        [
+          5,
+          "grep",
+          "ok"
+        ],
+        [
+          6,
+          "grep",
+          "ok"
+        ],
+        [
+          7,
+          "read_file",
+          "ok"
+        ],
+        [
+          8,
+          "grep",
+          "ok"
+        ],
+        [
+          9,
+          "grep",
+          "ok"
+        ],
+        [
+          10,
+          "read_file",
+          "ok"
+        ],
+        [
+          11,
+          "grep",
+          "ok"
+        ],
+        [
+          12,
+          "grep",
+          "ok"
+        ],
+        [
+          13,
+          "grep",
+          "ok"
+        ],
+        [
+          14,
+          "read_file",
+          "ok"
+        ],
+        [
+          15,
+          "edit_file",
+          "ok"
+        ],
+        [
+          16,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          17,
+          "run_pytest",
+          "pytest_error"
+        ],
+        [
+          18,
+          "run_pytest",
+          "pytest_error"
+        ],
+        [
+          19,
+          "run_pytest",
+          "ok"
+        ]
+      ],
+      "edit_steps": [
+        15
+      ],
+      "step_tokens": [
+        2028,
+        3340,
+        3640,
+        5980,
+        6863,
+        7052,
+        7541,
+        8978,
+        9089,
+        9875,
+        10502,
+        10696,
+        10876,
+        13511,
+        14368,
+        14552,
+        14641,
+        14935,
+        15203,
+        15469
+      ],
+      "first_public": 15,
+      "first_pass": 15,
+      "stable_pass": 15,
+      "tail_tokens": 74800,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_13",
+      "variant": "off",
+      "steps": 25,
+      "tokens": 455711,
+      "passed": false,
+      "completed": false,
+      "public": true,
+      "patch": true,
+      "checkpoints": [
+        {
+          "step": 15,
+          "edits": 1,
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed"
+        },
+        {
+          "step": 16,
+          "edits": 2,
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed"
+        },
+        {
+          "step": 18,
+          "edits": 3,
+          "public": true,
+          "hidden": false,
+          "reason": "hidden_tests_failed"
+        },
+        {
+          "step": 19,
+          "edits": 4,
+          "public": true,
+          "hidden": false,
+          "reason": "hidden_tests_failed"
+        }
+      ],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          1,
+          "grep",
+          "ok"
+        ],
+        [
+          2,
+          "grep",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "grep",
+          "ok"
+        ],
+        [
+          7,
+          "read_file",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          8,
+          "grep",
+          "ok"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ],
+        [
+          10,
+          "read_file",
+          "ok"
+        ],
+        [
+          11,
+          "grep",
+          "ok"
+        ],
+        [
+          11,
+          "grep",
+          "ok"
+        ],
+        [
+          12,
+          "read_file",
+          "ok"
+        ],
+        [
+          13,
+          "grep",
+          "ok"
+        ],
+        [
+          13,
+          "grep",
+          "ok"
+        ],
+        [
+          14,
+          "read_file",
+          "ok"
+        ],
+        [
+          15,
+          "edit_file",
+          "ok"
+        ],
+        [
+          16,
+          "edit_file",
+          "ok"
+        ],
+        [
+          17,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          18,
+          "edit_file",
+          "ok"
+        ],
+        [
+          19,
+          "edit_file",
+          "ok"
+        ],
+        [
+          20,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          21,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          21,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          22,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          23,
+          "read_file",
+          "ok"
+        ],
+        [
+          24,
+          "run_pytest",
+          "pytest_error"
+        ],
+        [
+          25,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          25,
+          "run_pytest",
+          "ok"
+        ]
+      ],
+      "edit_steps": [
+        15,
+        16,
+        18,
+        19
+      ],
+      "step_tokens": [
+        2048,
+        3448,
+        4917,
+        8928,
+        10841,
+        14478,
+        15209,
+        16086,
+        17245,
+        17810,
+        19403,
+        19575,
+        20619,
+        20787,
+        22013,
+        22633,
+        22761,
+        23355,
+        23748,
+        23881,
+        23983,
+        24859,
+        24926,
+        25052,
+        27106
+      ],
+      "first_public": 18,
+      "first_pass": null,
+      "stable_pass": null,
+      "tail_tokens": null,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_14",
+      "variant": "off",
+      "steps": 21,
+      "tokens": 401889,
+      "passed": true,
+      "completed": true,
+      "public": true,
+      "patch": true,
+      "checkpoints": [
+        {
+          "step": 13,
+          "edits": 1,
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed"
+        },
+        {
+          "step": 14,
+          "edits": 3,
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_error"
+        },
+        {
+          "step": 15,
+          "edits": 5,
+          "public": true,
+          "hidden": true,
+          "reason": "public_and_hidden_passed"
+        }
+      ],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          1,
+          "grep",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "grep",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          7,
+          "read_file",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          8,
+          "grep",
+          "ok"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ],
+        [
+          10,
+          "read_file",
+          "ok"
+        ],
+        [
+          10,
+          "read_file",
+          "ok"
+        ],
+        [
+          11,
+          "read_file",
+          "ok"
+        ],
+        [
+          11,
+          "read_file",
+          "ok"
+        ],
+        [
+          12,
+          "grep",
+          "ok"
+        ],
+        [
+          12,
+          "grep",
+          "ok"
+        ],
+        [
+          13,
+          "edit_file",
+          "ok"
+        ],
+        [
+          14,
+          "edit_file",
+          "ok"
+        ],
+        [
+          14,
+          "edit_file",
+          "ok"
+        ],
+        [
+          15,
+          "edit_file",
+          "ok"
+        ],
+        [
+          15,
+          "edit_file",
+          "ok"
+        ],
+        [
+          16,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          17,
+          "run_pytest",
+          "pytest_error"
+        ],
+        [
+          17,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          18,
+          "run_pytest",
+          "pytest_error"
+        ],
+        [
+          19,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          20,
+          "run_pytest",
+          "ok"
+        ]
+      ],
+      "edit_steps": [
+        13,
+        14,
+        14,
+        15,
+        15
+      ],
+      "step_tokens": [
+        2063,
+        4668,
+        7087,
+        8136,
+        10600,
+        12727,
+        14957,
+        17443,
+        19872,
+        22734,
+        23249,
+        24133,
+        24709,
+        25291,
+        25683,
+        25889,
+        26007,
+        26282,
+        26555,
+        26724,
+        27080
+      ],
+      "first_public": 15,
+      "first_pass": 15,
+      "stable_pass": 15,
+      "tail_tokens": 158537,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_15",
+      "variant": "off",
+      "steps": 10,
+      "tokens": 50155,
+      "passed": false,
+      "completed": false,
+      "public": false,
+      "patch": true,
+      "checkpoints": [
+        {
+          "step": 5,
+          "edits": 1,
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed"
+        }
+      ],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          5,
+          "edit_file",
+          "ok"
+        ],
+        [
+          6,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          7,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          8,
+          "grep",
+          "ok"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ],
+        [
+          10,
+          "run_pytest",
+          "pytest_failed"
+        ]
+      ],
+      "edit_steps": [
+        5
+      ],
+      "step_tokens": [
+        2019,
+        2489,
+        4009,
+        5040,
+        5462,
+        5570,
+        5794,
+        6075,
+        6767,
+        6930
+      ],
+      "first_public": null,
+      "first_pass": null,
+      "stable_pass": null,
+      "tail_tokens": null,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_16",
+      "variant": "off",
+      "steps": 14,
+      "tokens": 122522,
+      "passed": true,
+      "completed": false,
+      "public": true,
+      "patch": true,
+      "checkpoints": [
+        {
+          "step": 5,
+          "edits": 1,
+          "public": true,
+          "hidden": true,
+          "reason": "public_and_hidden_passed"
+        }
+      ],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "grep",
+          "ok"
+        ],
+        [
+          5,
+          "edit_file",
+          "ok"
+        ],
+        [
+          6,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          7,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          8,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          9,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          10,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          11,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          12,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          13,
+          "run_pytest",
+          "pytest_failed"
+        ]
+      ],
+      "edit_steps": [
+        5
+      ],
+      "step_tokens": [
+        2001,
+        3410,
+        5795,
+        6445,
+        6653,
+        6770,
+        6854,
+        8794,
+        9442,
+        9949,
+        11560,
+        13174,
+        14948,
+        16727
+      ],
+      "first_public": 5,
+      "first_pass": 5,
+      "stable_pass": 5,
+      "tail_tokens": 98218,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_17",
+      "variant": "off",
+      "steps": 21,
+      "tokens": 233471,
+      "passed": true,
+      "completed": true,
+      "public": true,
+      "patch": true,
+      "checkpoints": [
+        {
+          "step": 14,
+          "edits": 1,
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed"
+        },
+        {
+          "step": 15,
+          "edits": 2,
+          "public": true,
+          "hidden": true,
+          "reason": "public_and_hidden_passed"
+        },
+        {
+          "step": 16,
+          "edits": 3,
+          "public": true,
+          "hidden": true,
+          "reason": "public_and_hidden_passed"
+        }
+      ],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          1,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "grep",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "grep",
+          "ok"
+        ],
+        [
+          5,
+          "grep",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "grep",
+          "ok"
+        ],
+        [
+          7,
+          "grep",
+          "ok"
+        ],
+        [
+          8,
+          "grep",
+          "ok"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ],
+        [
+          10,
+          "read_file",
+          "ok"
+        ],
+        [
+          11,
+          "read_file",
+          "ok"
+        ],
+        [
+          11,
+          "read_file",
+          "ok"
+        ],
+        [
+          12,
+          "read_file",
+          "ok"
+        ],
+        [
+          13,
+          "read_file",
+          "ok"
+        ],
+        [
+          14,
+          "edit_file",
+          "ok"
+        ],
+        [
+          15,
+          "edit_file",
+          "ok"
+        ],
+        [
+          16,
+          "edit_file",
+          "ok"
+        ],
+        [
+          17,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          18,
+          "run_pytest",
+          "timeout"
+        ],
+        [
+          19,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          20,
+          "run_pytest",
+          "ok"
+        ]
+      ],
+      "edit_steps": [
+        14,
+        15,
+        16
+      ],
+      "step_tokens": [
+        2011,
+        2532,
+        2948,
+        4887,
+        6140,
+        7524,
+        8339,
+        8446,
+        8806,
+        10035,
+        11555,
+        13189,
+        14788,
+        15712,
+        15917,
+        16123,
+        16263,
+        16347,
+        17106,
+        17160,
+        17643
+      ],
+      "first_public": 15,
+      "first_pass": 15,
+      "stable_pass": 15,
+      "tail_tokens": 100642,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_18",
+      "variant": "off",
+      "steps": 22,
+      "tokens": 345360,
+      "passed": false,
+      "completed": false,
+      "public": true,
+      "patch": true,
+      "checkpoints": [
+        {
+          "step": 10,
+          "edits": 1,
+          "public": true,
+          "hidden": false,
+          "reason": "hidden_tests_failed"
+        },
+        {
+          "step": 11,
+          "edits": 2,
+          "public": true,
+          "hidden": false,
+          "reason": "hidden_tests_failed"
+        },
+        {
+          "step": 12,
+          "edits": 3,
+          "public": true,
+          "hidden": false,
+          "reason": "hidden_tests_failed"
+        }
+      ],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          1,
+          "grep",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "grep",
+          "ok"
+        ],
+        [
+          5,
+          "grep",
+          "ok"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          7,
+          "grep",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ],
+        [
+          10,
+          "edit_file",
+          "ok"
+        ],
+        [
+          11,
+          "edit_file",
+          "ok"
+        ],
+        [
+          12,
+          "edit_file",
+          "ok"
+        ],
+        [
+          13,
+          "read_file",
+          "ok"
+        ],
+        [
+          14,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          15,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          16,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          17,
+          "read_file",
+          "ok"
+        ],
+        [
+          18,
+          "run_pytest",
+          "pytest_error"
+        ],
+        [
+          19,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          20,
+          "run_pytest",
+          "pytest_error"
+        ],
+        [
+          21,
+          "run_pytest",
+          "pytest_error"
+        ]
+      ],
+      "edit_steps": [
+        10,
+        11,
+        12
+      ],
+      "step_tokens": [
+        2053,
+        3928,
+        6569,
+        8790,
+        12675,
+        13067,
+        13723,
+        14658,
+        15963,
+        17646,
+        18051,
+        18370,
+        18538,
+        19512,
+        19598,
+        19651,
+        19718,
+        19873,
+        20304,
+        20445,
+        20891,
+        21337
+      ],
+      "first_public": 10,
+      "first_pass": null,
+      "stable_pass": null,
+      "tail_tokens": null,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_19",
+      "variant": "off",
+      "steps": 21,
+      "tokens": 340950,
+      "passed": false,
+      "completed": false,
+      "public": false,
+      "patch": false,
+      "checkpoints": [],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          1,
+          "grep",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "grep",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          7,
+          "grep",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "grep",
+          "ok"
+        ],
+        [
+          10,
+          "read_file",
+          "ok"
+        ],
+        [
+          11,
+          "read_file",
+          "ok"
+        ],
+        [
+          12,
+          "read_file",
+          "ok"
+        ],
+        [
+          13,
+          "read_file",
+          "ok"
+        ],
+        [
+          14,
+          "read_file",
+          "ok"
+        ],
+        [
+          15,
+          "read_file",
+          "ok"
+        ],
+        [
+          16,
+          "grep",
+          "ok"
+        ],
+        [
+          17,
+          "read_file",
+          "ok"
+        ],
+        [
+          18,
+          "read_file",
+          "ok"
+        ],
+        [
+          19,
+          "grep",
+          "ok"
+        ],
+        [
+          20,
+          "grep",
+          "ok"
+        ]
+      ],
+      "edit_steps": [],
+      "step_tokens": [
+        2059,
+        4517,
+        6054,
+        8389,
+        8540,
+        10143,
+        11578,
+        11687,
+        13521,
+        14017,
+        15946,
+        16609,
+        17326,
+        18659,
+        20031,
+        22462,
+        24543,
+        25442,
+        26629,
+        29809,
+        32989
+      ],
+      "first_public": null,
+      "first_pass": null,
+      "stable_pass": null,
+      "tail_tokens": null,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_20",
+      "variant": "off",
+      "steps": 25,
+      "tokens": 583903,
+      "passed": false,
+      "completed": false,
+      "public": false,
+      "patch": false,
+      "checkpoints": [],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          1,
+          "grep",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "grep",
+          "ok"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          7,
+          "grep",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ],
+        [
+          10,
+          "read_file",
+          "ok"
+        ],
+        [
+          11,
+          "read_file",
+          "ok"
+        ],
+        [
+          12,
+          "read_file",
+          "ok"
+        ],
+        [
+          13,
+          "read_file",
+          "ok"
+        ],
+        [
+          14,
+          "grep",
+          "ok"
+        ],
+        [
+          15,
+          "read_file",
+          "ok"
+        ],
+        [
+          16,
+          "read_file",
+          "ok"
+        ],
+        [
+          17,
+          "read_file",
+          "ok"
+        ],
+        [
+          18,
+          "grep",
+          "ok"
+        ],
+        [
+          19,
+          "read_file",
+          "ok"
+        ],
+        [
+          20,
+          "grep",
+          "ok"
+        ],
+        [
+          21,
+          "grep",
+          "ok"
+        ],
+        [
+          22,
+          "grep",
+          "ok"
+        ],
+        [
+          23,
+          "grep",
+          "ok"
+        ],
+        [
+          24,
+          "grep",
+          "ok"
+        ],
+        [
+          25,
+          "read_file",
+          "ok"
+        ]
+      ],
+      "edit_steps": [],
+      "step_tokens": [
+        2053,
+        5253,
+        7068,
+        9389,
+        11122,
+        11944,
+        14362,
+        16099,
+        19087,
+        22199,
+        22872,
+        24070,
+        25751,
+        27197,
+        28132,
+        29567,
+        31270,
+        32825,
+        32932,
+        34145,
+        34288,
+        35332,
+        35468,
+        35596,
+        35882
+      ],
+      "first_public": null,
+      "first_pass": null,
+      "stable_pass": null,
+      "tail_tokens": null,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_01",
+      "variant": "retained",
+      "steps": 25,
+      "tokens": 339657,
+      "passed": true,
+      "completed": false,
+      "public": true,
+      "patch": true,
+      "checkpoints": [
+        {
+          "step": 10,
+          "edits": 1,
+          "public": true,
+          "hidden": false,
+          "reason": "hidden_tests_failed"
+        },
+        {
+          "step": 12,
+          "edits": 2,
+          "public": true,
+          "hidden": true,
+          "reason": "public_and_hidden_passed"
+        }
+      ],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          1,
+          "grep",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          7,
+          "grep",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "grep",
+          "ok"
+        ],
+        [
+          10,
+          "edit_file",
+          "ok"
+        ],
+        [
+          11,
+          "read_file",
+          "ok"
+        ],
+        [
+          12,
+          "edit_file",
+          "ok"
+        ],
+        [
+          13,
+          "read_file",
+          "ok"
+        ],
+        [
+          14,
+          "grep",
+          "ok"
+        ],
+        [
+          15,
+          "read_file",
+          "ok"
+        ],
+        [
+          16,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          17,
+          "run_pytest",
+          "pytest_error"
+        ],
+        [
+          18,
+          "grep",
+          "ok"
+        ],
+        [
+          19,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          20,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          21,
+          "read_file",
+          "ok"
+        ],
+        [
+          22,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          23,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          24,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          25,
+          "run_pytest",
+          "ok"
+        ]
+      ],
+      "edit_steps": [
+        10,
+        12
+      ],
+      "step_tokens": [
+        2049,
+        3794,
+        6735,
+        7987,
+        10897,
+        13233,
+        15562,
+        15792,
+        16384,
+        16774,
+        12815,
+        14112,
+        14295,
+        13876,
+        14673,
+        15357,
+        15443,
+        15578,
+        15654,
+        15713,
+        15780,
+        15906,
+        16633,
+        17283,
+        17332
+      ],
+      "first_public": 10,
+      "first_pass": 12,
+      "stable_pass": 12,
+      "tail_tokens": 203523,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_02",
+      "variant": "retained",
+      "steps": 24,
+      "tokens": 251365,
+      "passed": false,
+      "completed": false,
+      "public": false,
+      "patch": true,
+      "checkpoints": [
+        {
+          "step": 7,
+          "edits": 1,
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed"
+        }
+      ],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          1,
+          "grep",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "grep",
+          "ok"
+        ],
+        [
+          3,
+          "grep",
+          "ok"
+        ],
+        [
+          4,
+          "grep",
+          "ok"
+        ],
+        [
+          5,
+          "grep",
+          "ok"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          7,
+          "edit_file",
+          "ok"
+        ],
+        [
+          8,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ],
+        [
+          10,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          11,
+          "grep",
+          "ok"
+        ],
+        [
+          11,
+          "grep",
+          "ok"
+        ],
+        [
+          12,
+          "read_file",
+          "ok"
+        ],
+        [
+          13,
+          "read_file",
+          "ok"
+        ],
+        [
+          14,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          15,
+          "grep",
+          "ok"
+        ],
+        [
+          15,
+          "read_file",
+          "ok"
+        ],
+        [
+          15,
+          "read_file",
+          "ok"
+        ],
+        [
+          16,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          17,
+          "read_file",
+          "ok"
+        ],
+        [
+          17,
+          "read_file",
+          "ok"
+        ],
+        [
+          18,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          19,
+          "grep",
+          "ok"
+        ],
+        [
+          19,
+          "list_files",
+          "ok"
+        ],
+        [
+          20,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          21,
+          "grep",
+          "ok"
+        ],
+        [
+          21,
+          "grep",
+          "ok"
+        ],
+        [
+          21,
+          "grep",
+          "ok"
+        ],
+        [
+          22,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          23,
+          "grep",
+          "ok"
+        ],
+        [
+          23,
+          "grep",
+          "ok"
+        ],
+        [
+          23,
+          "grep",
+          "ok"
+        ],
+        [
+          24,
+          "run_pytest",
+          "pytest_failed"
+        ]
+      ],
+      "edit_steps": [
+        7
+      ],
+      "step_tokens": [
+        2057,
+        3874,
+        5563,
+        6124,
+        6225,
+        7046,
+        8991,
+        7830,
+        8065,
+        9451,
+        9750,
+        9954,
+        10798,
+        11352,
+        11642,
+        12620,
+        12890,
+        14311,
+        14614,
+        14979,
+        15347,
+        15644,
+        16038,
+        16200
+      ],
+      "first_public": null,
+      "first_pass": null,
+      "stable_pass": null,
+      "tail_tokens": null,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_03",
+      "variant": "retained",
+      "steps": 9,
+      "tokens": 62739,
+      "passed": false,
+      "completed": false,
+      "public": false,
+      "patch": true,
+      "checkpoints": [
+        {
+          "step": 4,
+          "edits": 1,
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed"
+        }
+      ],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          1,
+          "grep",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "edit_file",
+          "ok"
+        ],
+        [
+          5,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          7,
+          "edit_file",
+          "edit_error"
+        ],
+        [
+          8,
+          "edit_file",
+          "edit_error"
+        ]
+      ],
+      "edit_steps": [
+        4
+      ],
+      "step_tokens": [
+        2030,
+        3706,
+        6116,
+        8939,
+        7022,
+        7281,
+        8667,
+        9215,
+        9763
+      ],
+      "first_public": null,
+      "first_pass": null,
+      "stable_pass": null,
+      "tail_tokens": null,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_04",
+      "variant": "retained",
+      "steps": 22,
+      "tokens": 308295,
+      "passed": true,
+      "completed": true,
+      "public": true,
+      "patch": true,
+      "checkpoints": [
+        {
+          "step": 16,
+          "edits": 2,
+          "public": true,
+          "hidden": true,
+          "reason": "public_and_hidden_passed"
+        }
+      ],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          1,
+          "grep",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "grep",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          7,
+          "grep",
+          "ok"
+        ],
+        [
+          7,
+          "grep",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "grep",
+          "ok"
+        ],
+        [
+          10,
+          "read_file",
+          "ok"
+        ],
+        [
+          10,
+          "grep",
+          "ok"
+        ],
+        [
+          11,
+          "read_file",
+          "ok"
+        ],
+        [
+          12,
+          "grep",
+          "ok"
+        ],
+        [
+          13,
+          "read_file",
+          "ok"
+        ],
+        [
+          13,
+          "read_file",
+          "ok"
+        ],
+        [
+          14,
+          "grep",
+          "ok"
+        ],
+        [
+          15,
+          "read_file",
+          "ok"
+        ],
+        [
+          16,
+          "edit_file",
+          "ok"
+        ],
+        [
+          16,
+          "edit_file",
+          "ok"
+        ],
+        [
+          17,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          18,
+          "run_pytest",
+          "pytest_error"
+        ],
+        [
+          19,
+          "read_file",
+          "ok"
+        ],
+        [
+          20,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          21,
+          "run_pytest",
+          "ok"
+        ]
+      ],
+      "edit_steps": [
+        16,
+        16
+      ],
+      "step_tokens": [
+        2081,
+        4149,
+        6746,
+        7869,
+        9485,
+        11012,
+        13521,
+        13947,
+        15130,
+        16147,
+        16738,
+        17655,
+        19357,
+        21765,
+        21888,
+        22629,
+        14243,
+        14256,
+        14666,
+        14841,
+        14943,
+        15227
+      ],
+      "first_public": 16,
+      "first_pass": 16,
+      "stable_pass": 16,
+      "tail_tokens": 88176,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_05",
+      "variant": "retained",
+      "steps": 14,
+      "tokens": 132770,
+      "passed": false,
+      "completed": false,
+      "public": true,
+      "patch": true,
+      "checkpoints": [
+        {
+          "step": 7,
+          "edits": 1,
+          "public": true,
+          "hidden": false,
+          "reason": "hidden_tests_failed"
+        }
+      ],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          1,
+          "grep",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "grep",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "grep",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          7,
+          "edit_file",
+          "ok"
+        ],
+        [
+          8,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          9,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          10,
+          "read_file",
+          "ok"
+        ],
+        [
+          11,
+          "run_pytest",
+          "pytest_error"
+        ],
+        [
+          12,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          13,
+          "read_file",
+          "ok"
+        ]
+      ],
+      "edit_steps": [
+        7
+      ],
+      "step_tokens": [
+        2099,
+        4308,
+        7160,
+        9360,
+        11478,
+        13380,
+        13824,
+        9751,
+        9834,
+        9901,
+        10030,
+        10269,
+        10373,
+        11003
+      ],
+      "first_public": 7,
+      "first_pass": null,
+      "stable_pass": null,
+      "tail_tokens": null,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_06",
+      "variant": "retained",
+      "steps": 20,
+      "tokens": 213184,
+      "passed": true,
+      "completed": true,
+      "public": true,
+      "patch": true,
+      "checkpoints": [
+        {
+          "step": 13,
+          "edits": 1,
+          "public": true,
+          "hidden": true,
+          "reason": "public_and_hidden_passed"
+        },
+        {
+          "step": 15,
+          "edits": 2,
+          "public": true,
+          "hidden": true,
+          "reason": "public_and_hidden_passed"
+        }
+      ],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "grep",
+          "ok"
+        ],
+        [
+          4,
+          "grep",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "grep",
+          "ok"
+        ],
+        [
+          7,
+          "grep",
+          "ok"
+        ],
+        [
+          8,
+          "grep",
+          "ok"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ],
+        [
+          10,
+          "grep",
+          "ok"
+        ],
+        [
+          11,
+          "read_file",
+          "ok"
+        ],
+        [
+          12,
+          "grep",
+          "ok"
+        ],
+        [
+          13,
+          "edit_file",
+          "ok"
+        ],
+        [
+          14,
+          "read_file",
+          "ok"
+        ],
+        [
+          15,
+          "edit_file",
+          "ok"
+        ],
+        [
+          16,
+          "read_file",
+          "ok"
+        ],
+        [
+          17,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          18,
+          "run_pytest",
+          "pytest_error"
+        ],
+        [
+          18,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          19,
+          "run_pytest",
+          "ok"
+        ]
+      ],
+      "edit_steps": [
+        13,
+        15
+      ],
+      "step_tokens": [
+        2019,
+        3356,
+        7910,
+        9641,
+        9758,
+        11288,
+        11653,
+        11755,
+        12167,
+        13531,
+        13721,
+        15234,
+        15525,
+        12117,
+        13003,
+        9272,
+        10010,
+        10149,
+        10418,
+        10657
+      ],
+      "first_public": 13,
+      "first_pass": 13,
+      "stable_pass": 13,
+      "tail_tokens": 75626,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_07",
+      "variant": "retained",
+      "steps": 10,
+      "tokens": 66705,
+      "passed": true,
+      "completed": true,
+      "public": true,
+      "patch": true,
+      "checkpoints": [
+        {
+          "step": 5,
+          "edits": 1,
+          "public": true,
+          "hidden": true,
+          "reason": "public_and_hidden_passed"
+        }
+      ],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "grep",
+          "ok"
+        ],
+        [
+          4,
+          "grep",
+          "ok"
+        ],
+        [
+          5,
+          "edit_file",
+          "ok"
+        ],
+        [
+          6,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          7,
+          "run_pytest",
+          "pytest_error"
+        ],
+        [
+          8,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          9,
+          "run_pytest",
+          "ok"
+        ]
+      ],
+      "edit_steps": [
+        5
+      ],
+      "step_tokens": [
+        2015,
+        3556,
+        7860,
+        9484,
+        9720,
+        6406,
+        6490,
+        6921,
+        7009,
+        7244
+      ],
+      "first_public": 5,
+      "first_pass": 5,
+      "stable_pass": 5,
+      "tail_tokens": 34070,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_08",
+      "variant": "retained",
+      "steps": 19,
+      "tokens": 319394,
+      "passed": false,
+      "completed": false,
+      "public": false,
+      "patch": false,
+      "checkpoints": [],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "grep",
+          "ok"
+        ],
+        [
+          3,
+          "grep",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          7,
+          "read_file",
+          "ok"
+        ],
+        [
+          7,
+          "read_file",
+          "ok"
+        ],
+        [
+          8,
+          "grep",
+          "ok"
+        ],
+        [
+          8,
+          "grep",
+          "ok"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ],
+        [
+          10,
+          "grep",
+          "ok"
+        ],
+        [
+          10,
+          "grep",
+          "ok"
+        ],
+        [
+          11,
+          "read_file",
+          "ok"
+        ],
+        [
+          12,
+          "grep",
+          "ok"
+        ],
+        [
+          12,
+          "grep",
+          "ok"
+        ],
+        [
+          13,
+          "read_file",
+          "ok"
+        ],
+        [
+          13,
+          "grep",
+          "ok"
+        ],
+        [
+          14,
+          "read_file",
+          "ok"
+        ],
+        [
+          15,
+          "read_file",
+          "ok"
+        ],
+        [
+          16,
+          "grep",
+          "ok"
+        ],
+        [
+          16,
+          "grep",
+          "ok"
+        ],
+        [
+          17,
+          "grep",
+          "ok"
+        ],
+        [
+          17,
+          "grep",
+          "ok"
+        ],
+        [
+          18,
+          "grep",
+          "ok"
+        ],
+        [
+          18,
+          "grep",
+          "ok"
+        ]
+      ],
+      "edit_steps": [],
+      "step_tokens": [
+        2020,
+        3375,
+        8010,
+        9248,
+        12918,
+        15704,
+        16041,
+        16590,
+        17187,
+        19424,
+        19757,
+        21153,
+        21800,
+        22046,
+        22340,
+        22665,
+        22991,
+        22848,
+        23277
+      ],
+      "first_public": null,
+      "first_pass": null,
+      "stable_pass": null,
+      "tail_tokens": null,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_09",
+      "variant": "retained",
+      "steps": 18,
+      "tokens": 205273,
+      "passed": false,
+      "completed": false,
+      "public": false,
+      "patch": true,
+      "checkpoints": [
+        {
+          "step": 7,
+          "edits": 1,
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed"
+        }
+      ],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "grep",
+          "ok"
+        ],
+        [
+          4,
+          "grep",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          7,
+          "edit_file",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          10,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          11,
+          "read_file",
+          "ok"
+        ],
+        [
+          11,
+          "read_file",
+          "ok"
+        ],
+        [
+          12,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          13,
+          "grep",
+          "ok"
+        ],
+        [
+          14,
+          "grep",
+          "ok"
+        ],
+        [
+          15,
+          "grep",
+          "ok"
+        ],
+        [
+          16,
+          "grep",
+          "ok"
+        ],
+        [
+          17,
+          "grep",
+          "ok"
+        ]
+      ],
+      "edit_steps": [
+        7
+      ],
+      "step_tokens": [
+        2019,
+        3467,
+        4686,
+        4795,
+        6864,
+        10336,
+        11234,
+        10959,
+        11549,
+        12317,
+        13100,
+        15246,
+        16048,
+        16218,
+        16413,
+        16566,
+        16674,
+        16782
+      ],
+      "first_public": null,
+      "first_pass": null,
+      "stable_pass": null,
+      "tail_tokens": null,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_10",
+      "variant": "retained",
+      "steps": 22,
+      "tokens": 381786,
+      "passed": true,
+      "completed": true,
+      "public": true,
+      "patch": true,
+      "checkpoints": [
+        {
+          "step": 18,
+          "edits": 4,
+          "public": true,
+          "hidden": true,
+          "reason": "public_and_hidden_passed"
+        }
+      ],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          1,
+          "grep",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "grep",
+          "ok"
+        ],
+        [
+          4,
+          "grep",
+          "ok"
+        ],
+        [
+          5,
+          "grep",
+          "ok"
+        ],
+        [
+          5,
+          "grep",
+          "ok"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          7,
+          "read_file",
+          "ok"
+        ],
+        [
+          7,
+          "read_file",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ],
+        [
+          10,
+          "read_file",
+          "ok"
+        ],
+        [
+          11,
+          "grep",
+          "ok"
+        ],
+        [
+          11,
+          "grep",
+          "ok"
+        ],
+        [
+          12,
+          "list_files",
+          "ok"
+        ],
+        [
+          13,
+          "grep",
+          "ok"
+        ],
+        [
+          13,
+          "grep",
+          "ok"
+        ],
+        [
+          14,
+          "read_file",
+          "ok"
+        ],
+        [
+          14,
+          "read_file",
+          "ok"
+        ],
+        [
+          15,
+          "read_file",
+          "ok"
+        ],
+        [
+          16,
+          "read_file",
+          "ok"
+        ],
+        [
+          17,
+          "read_file",
+          "ok"
+        ],
+        [
+          18,
+          "edit_file",
+          "ok"
+        ],
+        [
+          18,
+          "edit_file",
+          "ok"
+        ],
+        [
+          18,
+          "edit_file",
+          "ok"
+        ],
+        [
+          18,
+          "edit_file",
+          "ok"
+        ],
+        [
+          19,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          20,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          20,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          21,
+          "run_pytest",
+          "ok"
+        ]
+      ],
+      "edit_steps": [
+        18,
+        18,
+        18,
+        18
+      ],
+      "step_tokens": [
+        2074,
+        3462,
+        6810,
+        11960,
+        12164,
+        12554,
+        15671,
+        16111,
+        18290,
+        20593,
+        22098,
+        20994,
+        21787,
+        21198,
+        21967,
+        22060,
+        22361,
+        23310,
+        21660,
+        21740,
+        21359,
+        21563
+      ],
+      "first_public": 18,
+      "first_pass": 18,
+      "stable_pass": 18,
+      "tail_tokens": 86322,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_11",
+      "variant": "retained",
+      "steps": 25,
+      "tokens": 312538,
+      "passed": true,
+      "completed": false,
+      "public": true,
+      "patch": true,
+      "checkpoints": [
+        {
+          "step": 14,
+          "edits": 1,
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed"
+        },
+        {
+          "step": 16,
+          "edits": 2,
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed"
+        },
+        {
+          "step": 17,
+          "edits": 3,
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_error"
+        },
+        {
+          "step": 19,
+          "edits": 4,
+          "public": true,
+          "hidden": false,
+          "reason": "hidden_tests_failed"
+        },
+        {
+          "step": 20,
+          "edits": 5,
+          "public": true,
+          "hidden": true,
+          "reason": "public_and_hidden_passed"
+        }
+      ],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          1,
+          "grep",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "grep",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "grep",
+          "ok"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          7,
+          "grep",
+          "ok"
+        ],
+        [
+          7,
+          "grep",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "grep",
+          "ok"
+        ],
+        [
+          10,
+          "grep",
+          "ok"
+        ],
+        [
+          10,
+          "grep",
+          "ok"
+        ],
+        [
+          11,
+          "grep",
+          "ok"
+        ],
+        [
+          12,
+          "read_file",
+          "ok"
+        ],
+        [
+          13,
+          "read_file",
+          "ok"
+        ],
+        [
+          14,
+          "edit_file",
+          "ok"
+        ],
+        [
+          15,
+          "read_file",
+          "ok"
+        ],
+        [
+          16,
+          "edit_file",
+          "ok"
+        ],
+        [
+          17,
+          "edit_file",
+          "ok"
+        ],
+        [
+          18,
+          "read_file",
+          "ok"
+        ],
+        [
+          19,
+          "edit_file",
+          "ok"
+        ],
+        [
+          20,
+          "edit_file",
+          "ok"
+        ],
+        [
+          21,
+          "read_file",
+          "ok"
+        ],
+        [
+          22,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          23,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          24,
+          "read_file",
+          "ok"
+        ],
+        [
+          25,
+          "run_pytest",
+          "ok"
+        ]
+      ],
+      "edit_steps": [
+        14,
+        16,
+        17,
+        19,
+        20
+      ],
+      "step_tokens": [
+        2046,
+        3749,
+        6206,
+        7137,
+        9133,
+        9258,
+        10849,
+        11390,
+        13009,
+        13997,
+        14195,
+        14378,
+        15795,
+        17045,
+        13156,
+        14838,
+        15127,
+        13851,
+        15130,
+        15293,
+        14482,
+        15483,
+        15566,
+        15633,
+        15792
+      ],
+      "first_public": 19,
+      "first_pass": 20,
+      "stable_pass": 20,
+      "tail_tokens": 76956,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_12",
+      "variant": "retained",
+      "steps": 21,
+      "tokens": 195012,
+      "passed": true,
+      "completed": true,
+      "public": true,
+      "patch": true,
+      "checkpoints": [
+        {
+          "step": 14,
+          "edits": 1,
+          "public": true,
+          "hidden": true,
+          "reason": "public_and_hidden_passed"
+        },
+        {
+          "step": 19,
+          "edits": 2,
+          "public": true,
+          "hidden": true,
+          "reason": "public_and_hidden_passed"
+        }
+      ],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "grep",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "grep",
+          "ok"
+        ],
+        [
+          5,
+          "grep",
+          "ok"
+        ],
+        [
+          6,
+          "grep",
+          "ok"
+        ],
+        [
+          7,
+          "grep",
+          "ok"
+        ],
+        [
+          7,
+          "grep",
+          "ok"
+        ],
+        [
+          8,
+          "grep",
+          "ok"
+        ],
+        [
+          9,
+          "grep",
+          "ok"
+        ],
+        [
+          10,
+          "read_file",
+          "ok"
+        ],
+        [
+          11,
+          "grep",
+          "ok"
+        ],
+        [
+          12,
+          "grep",
+          "ok"
+        ],
+        [
+          13,
+          "read_file",
+          "ok"
+        ],
+        [
+          14,
+          "edit_file",
+          "ok"
+        ],
+        [
+          15,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          16,
+          "run_pytest",
+          "pytest_error"
+        ],
+        [
+          17,
+          "read_file",
+          "ok"
+        ],
+        [
+          18,
+          "read_file",
+          "ok"
+        ],
+        [
+          19,
+          "edit_file",
+          "ok"
+        ],
+        [
+          20,
+          "run_pytest",
+          "ok"
+        ]
+      ],
+      "edit_steps": [
+        14,
+        19
+      ],
+      "step_tokens": [
+        2028,
+        3340,
+        3640,
+        5980,
+        6845,
+        6977,
+        8721,
+        8880,
+        8991,
+        11593,
+        12218,
+        12353,
+        12586,
+        13987,
+        11248,
+        10259,
+        10511,
+        10658,
+        11438,
+        11553,
+        11206
+      ],
+      "first_public": 14,
+      "first_pass": 14,
+      "stable_pass": 14,
+      "tail_tokens": 76873,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_13",
+      "variant": "retained",
+      "steps": 20,
+      "tokens": 256849,
+      "passed": false,
+      "completed": false,
+      "public": true,
+      "patch": true,
+      "checkpoints": [
+        {
+          "step": 15,
+          "edits": 2,
+          "public": true,
+          "hidden": false,
+          "reason": "hidden_tests_failed"
+        }
+      ],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          1,
+          "grep",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "grep",
+          "ok"
+        ],
+        [
+          4,
+          "grep",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "grep",
+          "ok"
+        ],
+        [
+          6,
+          "grep",
+          "ok"
+        ],
+        [
+          7,
+          "read_file",
+          "ok"
+        ],
+        [
+          7,
+          "read_file",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "grep",
+          "ok"
+        ],
+        [
+          9,
+          "grep",
+          "ok"
+        ],
+        [
+          10,
+          "grep",
+          "ok"
+        ],
+        [
+          10,
+          "grep",
+          "ok"
+        ],
+        [
+          11,
+          "grep",
+          "ok"
+        ],
+        [
+          12,
+          "read_file",
+          "ok"
+        ],
+        [
+          13,
+          "grep",
+          "ok"
+        ],
+        [
+          14,
+          "read_file",
+          "ok"
+        ],
+        [
+          15,
+          "edit_file",
+          "ok"
+        ],
+        [
+          15,
+          "edit_file",
+          "ok"
+        ],
+        [
+          16,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          17,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          17,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          18,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          18,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          19,
+          "run_pytest",
+          "ok"
+        ]
+      ],
+      "edit_steps": [
+        15,
+        15
+      ],
+      "step_tokens": [
+        2048,
+        3434,
+        4655,
+        9396,
+        9934,
+        11416,
+        11904,
+        13624,
+        14031,
+        14687,
+        15259,
+        15906,
+        16898,
+        18047,
+        19760,
+        14490,
+        14670,
+        14845,
+        15687,
+        16158
+      ],
+      "first_public": 15,
+      "first_pass": null,
+      "stable_pass": null,
+      "tail_tokens": null,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_14",
+      "variant": "retained",
+      "steps": 24,
+      "tokens": 264144,
+      "passed": true,
+      "completed": true,
+      "public": true,
+      "patch": true,
+      "checkpoints": [
+        {
+          "step": 13,
+          "edits": 1,
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed"
+        },
+        {
+          "step": 15,
+          "edits": 2,
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_error"
+        },
+        {
+          "step": 16,
+          "edits": 4,
+          "public": true,
+          "hidden": true,
+          "reason": "public_and_hidden_passed"
+        },
+        {
+          "step": 19,
+          "edits": 5,
+          "public": true,
+          "hidden": true,
+          "reason": "public_and_hidden_passed"
+        }
+      ],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          1,
+          "grep",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "grep",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "grep",
+          "ok"
+        ],
+        [
+          5,
+          "grep",
+          "ok"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          7,
+          "read_file",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ],
+        [
+          10,
+          "read_file",
+          "ok"
+        ],
+        [
+          10,
+          "grep",
+          "ok"
+        ],
+        [
+          11,
+          "grep",
+          "ok"
+        ],
+        [
+          11,
+          "read_file",
+          "ok"
+        ],
+        [
+          12,
+          "read_file",
+          "ok"
+        ],
+        [
+          13,
+          "edit_file",
+          "ok"
+        ],
+        [
+          14,
+          "read_file",
+          "ok"
+        ],
+        [
+          15,
+          "edit_file",
+          "ok"
+        ],
+        [
+          16,
+          "edit_file",
+          "ok"
+        ],
+        [
+          16,
+          "edit_file",
+          "ok"
+        ],
+        [
+          17,
+          "read_file",
+          "ok"
+        ],
+        [
+          18,
+          "read_file",
+          "ok"
+        ],
+        [
+          19,
+          "edit_file",
+          "ok"
+        ],
+        [
+          20,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          21,
+          "run_pytest",
+          "pytest_error"
+        ],
+        [
+          22,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          23,
+          "run_pytest",
+          "ok"
+        ]
+      ],
+      "edit_steps": [
+        13,
+        15,
+        16,
+        16,
+        19
+      ],
+      "step_tokens": [
+        2063,
+        4709,
+        5186,
+        7568,
+        10286,
+        10809,
+        11969,
+        14442,
+        16186,
+        17506,
+        18005,
+        18255,
+        18958,
+        9181,
+        10233,
+        10473,
+        9221,
+        9638,
+        10191,
+        9883,
+        9576,
+        9801,
+        9857,
+        10148
+      ],
+      "first_public": 16,
+      "first_pass": 16,
+      "stable_pass": 16,
+      "tail_tokens": 78315,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_15",
+      "variant": "retained",
+      "steps": 13,
+      "tokens": 67943,
+      "passed": false,
+      "completed": false,
+      "public": true,
+      "patch": true,
+      "checkpoints": [
+        {
+          "step": 5,
+          "edits": 1,
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed"
+        },
+        {
+          "step": 8,
+          "edits": 2,
+          "public": true,
+          "hidden": false,
+          "reason": "hidden_tests_failed"
+        },
+        {
+          "step": 11,
+          "edits": 3,
+          "public": true,
+          "hidden": false,
+          "reason": "hidden_tests_failed"
+        }
+      ],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          5,
+          "edit_file",
+          "ok"
+        ],
+        [
+          6,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          7,
+          "read_file",
+          "ok"
+        ],
+        [
+          8,
+          "edit_file",
+          "ok"
+        ],
+        [
+          9,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          10,
+          "read_file",
+          "ok"
+        ],
+        [
+          11,
+          "edit_file",
+          "ok"
+        ],
+        [
+          12,
+          "run_pytest",
+          "ok"
+        ]
+      ],
+      "edit_steps": [
+        5,
+        8,
+        11
+      ],
+      "step_tokens": [
+        2019,
+        2489,
+        4009,
+        5040,
+        5462,
+        5501,
+        5728,
+        6118,
+        5608,
+        5676,
+        6710,
+        6650,
+        6933
+      ],
+      "first_public": 8,
+      "first_pass": null,
+      "stable_pass": null,
+      "tail_tokens": null,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_16",
+      "variant": "retained",
+      "steps": 16,
+      "tokens": 114095,
+      "passed": true,
+      "completed": false,
+      "public": true,
+      "patch": true,
+      "checkpoints": [
+        {
+          "step": 5,
+          "edits": 1,
+          "public": true,
+          "hidden": true,
+          "reason": "public_and_hidden_passed"
+        }
+      ],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "grep",
+          "ok"
+        ],
+        [
+          5,
+          "edit_file",
+          "ok"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          7,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          8,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          9,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          10,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          11,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          12,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          13,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          14,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          15,
+          "read_file",
+          "ok"
+        ],
+        [
+          16,
+          "run_pytest",
+          "pytest_failed"
+        ]
+      ],
+      "edit_steps": [
+        5
+      ],
+      "step_tokens": [
+        2001,
+        3410,
+        5795,
+        6445,
+        6653,
+        4439,
+        4860,
+        4928,
+        5012,
+        6955,
+        7604,
+        8111,
+        9723,
+        11497,
+        13250,
+        13412
+      ],
+      "first_public": 5,
+      "first_pass": 5,
+      "stable_pass": 5,
+      "tail_tokens": 89791,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_17",
+      "variant": "retained",
+      "steps": 16,
+      "tokens": 126855,
+      "passed": true,
+      "completed": true,
+      "public": true,
+      "patch": true,
+      "checkpoints": [
+        {
+          "step": 7,
+          "edits": 1,
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed"
+        },
+        {
+          "step": 9,
+          "edits": 2,
+          "public": true,
+          "hidden": true,
+          "reason": "public_and_hidden_passed"
+        }
+      ],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          1,
+          "grep",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "grep",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          7,
+          "edit_file",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "edit_file",
+          "ok"
+        ],
+        [
+          10,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          11,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          12,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          13,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          14,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          15,
+          "run_pytest",
+          "ok"
+        ]
+      ],
+      "edit_steps": [
+        7,
+        9
+      ],
+      "step_tokens": [
+        2045,
+        3927,
+        6510,
+        8581,
+        10435,
+        11173,
+        11470,
+        7146,
+        7760,
+        7870,
+        7525,
+        7636,
+        7730,
+        8450,
+        9061,
+        9536
+      ],
+      "first_public": 9,
+      "first_pass": 9,
+      "stable_pass": 9,
+      "tail_tokens": 57808,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_18",
+      "variant": "retained",
+      "steps": 25,
+      "tokens": 335904,
+      "passed": false,
+      "completed": false,
+      "public": true,
+      "patch": true,
+      "checkpoints": [
+        {
+          "step": 11,
+          "edits": 1,
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed"
+        },
+        {
+          "step": 15,
+          "edits": 3,
+          "public": true,
+          "hidden": false,
+          "reason": "hidden_tests_failed"
+        }
+      ],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          1,
+          "grep",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "grep",
+          "ok"
+        ],
+        [
+          5,
+          "grep",
+          "ok"
+        ],
+        [
+          6,
+          "grep",
+          "ok"
+        ],
+        [
+          6,
+          "grep",
+          "ok"
+        ],
+        [
+          7,
+          "read_file",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ],
+        [
+          10,
+          "update_plan",
+          "ok"
+        ],
+        [
+          11,
+          "edit_file",
+          "ok"
+        ],
+        [
+          12,
+          "read_file",
+          "ok"
+        ],
+        [
+          13,
+          "read_file",
+          "ok"
+        ],
+        [
+          14,
+          "read_file",
+          "ok"
+        ],
+        [
+          15,
+          "edit_file",
+          "ok"
+        ],
+        [
+          15,
+          "edit_file",
+          "ok"
+        ],
+        [
+          16,
+          "read_file",
+          "ok"
+        ],
+        [
+          16,
+          "read_file",
+          "ok"
+        ],
+        [
+          17,
+          "read_file",
+          "ok"
+        ],
+        [
+          18,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          19,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          20,
+          "read_file",
+          "ok"
+        ],
+        [
+          21,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          22,
+          "run_pytest",
+          "pytest_error"
+        ],
+        [
+          23,
+          "run_pytest",
+          "pytest_error"
+        ],
+        [
+          24,
+          "run_pytest",
+          "pytest_error"
+        ],
+        [
+          25,
+          "run_pytest",
+          "ok"
+        ]
+      ],
+      "edit_steps": [
+        11,
+        15,
+        15
+      ],
+      "step_tokens": [
+        2053,
+        3928,
+        6569,
+        8722,
+        10302,
+        10507,
+        11320,
+        13656,
+        14132,
+        16607,
+        16994,
+        12968,
+        13820,
+        15537,
+        17424,
+        13806,
+        15367,
+        15894,
+        15977,
+        16044,
+        16223,
+        16345,
+        16791,
+        17235,
+        17683
+      ],
+      "first_public": 15,
+      "first_pass": null,
+      "stable_pass": null,
+      "tail_tokens": null,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_19",
+      "variant": "retained",
+      "steps": 25,
+      "tokens": 411030,
+      "passed": true,
+      "completed": true,
+      "public": true,
+      "patch": true,
+      "checkpoints": [
+        {
+          "step": 16,
+          "edits": 1,
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed"
+        },
+        {
+          "step": 18,
+          "edits": 2,
+          "public": true,
+          "hidden": true,
+          "reason": "public_and_hidden_passed"
+        }
+      ],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          1,
+          "grep",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "grep",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          7,
+          "grep",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ],
+        [
+          10,
+          "read_file",
+          "ok"
+        ],
+        [
+          11,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          12,
+          "read_file",
+          "ok"
+        ],
+        [
+          13,
+          "grep",
+          "ok"
+        ],
+        [
+          14,
+          "read_file",
+          "ok"
+        ],
+        [
+          15,
+          "read_file",
+          "ok"
+        ],
+        [
+          16,
+          "edit_file",
+          "ok"
+        ],
+        [
+          17,
+          "read_file",
+          "ok"
+        ],
+        [
+          18,
+          "edit_file",
+          "ok"
+        ],
+        [
+          19,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          20,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          21,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          22,
+          "read_file",
+          "ok"
+        ],
+        [
+          23,
+          "run_pytest",
+          "pytest_error"
+        ],
+        [
+          24,
+          "run_pytest",
+          "ok"
+        ]
+      ],
+      "edit_steps": [
+        16,
+        18
+      ],
+      "step_tokens": [
+        2059,
+        4517,
+        6054,
+        8389,
+        8540,
+        10142,
+        12315,
+        12877,
+        15390,
+        16023,
+        18422,
+        19359,
+        20844,
+        20954,
+        21351,
+        22466,
+        20527,
+        21042,
+        21136,
+        20834,
+        21448,
+        21515,
+        21641,
+        21387,
+        21798
+      ],
+      "first_public": 18,
+      "first_pass": 18,
+      "stable_pass": 18,
+      "tail_tokens": 149759,
+      "tail_cny": null
+    },
+    {
+      "task": "task_real_20",
+      "variant": "retained",
+      "steps": 25,
+      "tokens": 524133,
+      "passed": true,
+      "completed": false,
+      "public": true,
+      "patch": true,
+      "checkpoints": [
+        {
+          "step": 14,
+          "edits": 1,
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed"
+        },
+        {
+          "step": 18,
+          "edits": 2,
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed"
+        },
+        {
+          "step": 19,
+          "edits": 3,
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed"
+        },
+        {
+          "step": 21,
+          "edits": 4,
+          "public": true,
+          "hidden": true,
+          "reason": "public_and_hidden_passed"
+        }
+      ],
+      "sequence": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          1,
+          "grep",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          2,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          3,
+          "grep",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "grep",
+          "ok"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          7,
+          "read_file",
+          "ok"
+        ],
+        [
+          7,
+          "read_file",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ],
+        [
+          10,
+          "read_file",
+          "ok"
+        ],
+        [
+          11,
+          "grep",
+          "ok"
+        ],
+        [
+          12,
+          "read_file",
+          "ok"
+        ],
+        [
+          12,
+          "read_file",
+          "ok"
+        ],
+        [
+          13,
+          "read_file",
+          "ok"
+        ],
+        [
+          13,
+          "grep",
+          "ok"
+        ],
+        [
+          14,
+          "edit_file",
+          "ok"
+        ],
+        [
+          15,
+          "read_file",
+          "ok"
+        ],
+        [
+          16,
+          "read_file",
+          "ok"
+        ],
+        [
+          17,
+          "read_file",
+          "ok"
+        ],
+        [
+          18,
+          "edit_file",
+          "ok"
+        ],
+        [
+          19,
+          "edit_file",
+          "ok"
+        ],
+        [
+          20,
+          "read_file",
+          "ok"
+        ],
+        [
+          21,
+          "edit_file",
+          "ok"
+        ],
+        [
+          22,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          23,
+          "run_pytest",
+          "ok"
+        ],
+        [
+          24,
+          "read_file",
+          "ok"
+        ],
+        [
+          25,
+          "run_pytest",
+          "pytest_error"
+        ],
+        [
+          25,
+          "run_pytest",
+          "ok"
+        ]
+      ],
+      "edit_steps": [
+        14,
+        18,
+        19,
+        21
+      ],
+      "step_tokens": [
+        2070,
+        5305,
+        7955,
+        10012,
+        12402,
+        14017,
+        18080,
+        22940,
+        23914,
+        24783,
+        24983,
+        25253,
+        24356,
+        24921,
+        23933,
+        24299,
+        24969,
+        26536,
+        26966,
+        26228,
+        26988,
+        25667,
+        25735,
+        25802,
+        26019
+      ],
+      "first_public": 21,
+      "first_pass": 21,
+      "stable_pass": 21,
+      "tail_tokens": 103223,
+      "tail_cny": null
+    }
+  ],
+  "policies": {
+    "any_green": {
+      "checks": 0,
+      "before": 24,
+      "after": 24,
+      "public_false": 0,
+      "hidden_false": 8,
+      "tail_tokens": 2746309,
+      "n": 60,
+      "tokens": 12342906,
+      "triggers": 32,
+      "wins": 0,
+      "losses": 0
+    },
+    "check_green": {
+      "checks": 32,
+      "before": 24,
+      "after": 24,
+      "public_false": 0,
+      "hidden_false": 8,
+      "tail_tokens": 2746309,
+      "n": 60,
+      "tokens": 12342906,
+      "triggers": 32,
+      "wins": 0,
+      "losses": 0
+    },
+    "first_edit": {
+      "checks": 41,
+      "before": 24,
+      "after": 22,
+      "public_false": 0,
+      "hidden_false": 8,
+      "tail_tokens": 1996461,
+      "n": 60,
+      "tokens": 12342906,
+      "triggers": 20,
+      "wins": 0,
+      "losses": 2
+    },
+    "every_edit": {
+      "checks": 74,
+      "before": 24,
+      "after": 21,
+      "public_false": 0,
+      "hidden_false": 12,
+      "tail_tokens": 3580296,
+      "n": 60,
+      "tokens": 12342906,
+      "triggers": 33,
+      "wins": 0,
+      "losses": 3
+    }
+  }
+}

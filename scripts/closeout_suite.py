@@ -1,0 +1,125 @@
+"""只使用本地上游镜像和断网 Docker，在模型请求前验证公开检测能力。"""
+from __future__ import annotations
+
+import argparse
+import asyncio
+from hashlib import sha256
+import json
+from pathlib import Path
+import shutil
+from tempfile import TemporaryDirectory
+
+from agent_harness.closeout import CloseoutConfig
+from agent_harness.evals.runner import load_benchmark_tasks, run_hidden_tests_holdout
+from agent_harness.loop.coverage import verify_requirements
+from agent_harness.loop.verifier import PytestCompletionVerifier
+from agent_harness.sandbox import SandboxWorkspace
+from agent_harness.tools import AutoApprovePolicy
+from scripts.real_suite import CACHE, DATA, git, prepare, unpack
+from scripts.study_report import require, write_json
+
+OUT = Path("runs/closeout-1215")
+TASKS = ("task_real_01", "task_real_06", "task_real_11")
+PUBLIC = DATA / "closeout"
+
+
+def hash_tree(root: Path) -> str:
+    digest = sha256()
+    for path in sorted(root.rglob("*")):
+        if path.is_file():
+            digest.update(path.relative_to(root).as_posix().encode("utf8") + b"\0")
+            digest.update(sha256(path.read_bytes()).digest())
+    return digest.hexdigest()
+
+
+def load_tasks(out: Path = OUT, *, task_ids=TASKS):
+    meta = json.loads((out / "suite.json").read_text(encoding="utf8"))
+    suite = out / "suite"
+    require(hash_tree(suite) == meta["sha256"], "验收集已改变")
+    tasks = {task.task_id: task for task in load_benchmark_tasks(suite)}
+    require(tuple(tasks) == tuple(task_ids), "实验题目不完整")
+    return tasks
+
+
+async def check_variant(folder, mapping, row, changed, *, fixed):
+    with SandboxWorkspace(folder, mode="docker") as box:
+        require(not (box.root / "hidden_tests").exists() and not (box.root / ".git").exists(),
+                "沙盒不应包含终审或上游提交")
+        verifier = PytestCompletionVerifier(box, timeout_sec=60)
+        if fixed:
+            unpack(row["repo"], row["commit"], box.root, *changed)
+        public = await verifier.verify()
+        require(public.exit_code == (0 if fixed else 1) and not public.tampered_files
+                and ("2 passed" if fixed else "1 failed, 1 passed") in public.output,
+                f"{row['id']} 默认测试结果异常 {public.output[-400:]}")
+        evidence, ran = await verify_requirements(box, mapping, int(fixed), 0, AutoApprovePolicy(), 60)
+        status = {key: ev.status for key, ev in evidence.items()}
+        checked = [e for e in evidence.values() if e.tests]
+        print(row["id"], "reference" if fixed else "original", status, flush=True)
+        if fixed and any(e.status != "verified" for e in checked):
+            details = await box.run_pytest(["-q", "--tb=short", "requirements_public"], timeout_sec=60)
+            raise ValueError(f"{row['id']} 参考版本未通过逐项检查\n{details.stdout[-1400:]}")
+        require(ran and all(ev.status in {"verified", "failed"} for ev in checked),
+                f"未获取可执行证据 {evidence}")
+        require(all(ev.status == "verified" for ev in checked) == fixed, "公开检查不能区分上游两版")
+        require(not verifier.snapshot.detect_tampering(box), "测试文件已改变")
+        hidden = None
+        if fixed:
+            hidden, _ = await run_hidden_tests_holdout(folder, box.root, sandbox=box, timeout_sec=60)
+            require(hidden, "上游修复未通过独立终审")
+        return dict(public=public.passed, requirements=status, hidden=hidden)
+
+
+async def prepare_suite(out: Path = OUT, *, task_ids=TASKS):
+    rows = json.loads((DATA / "manifest.json").read_text(encoding="utf8"))
+    require(tuple(task_ids) == tuple(sorted(set(task_ids))) and task_ids
+            and set(task_ids) <= {r["id"] for r in rows}, "题号需要唯一、有序并来自真实仓库清单")
+    out.mkdir(parents=True, exist_ok=True)
+    seeds = {}
+    with TemporaryDirectory(dir=out, prefix="preflight-") as work:
+        suite = Path(work)
+        for key in task_ids:
+            row = next(r for r in rows if r["id"] == key)
+            repo, fix = row["repo"], row["commit"]
+            require((CACHE / "source" / (repo + ".git")).is_dir(), f"请先准备本地上游镜像 {repo}")
+            base = git(repo, "rev-parse", "--verify", fix + "^1").decode().strip()
+            src = "more_itertools" if repo == "more-itertools" else "src"
+            changed = git(repo, "diff", "--name-only", base, fix, "--", src).decode().splitlines()
+            require(changed, "未找到上游实现变更")
+            folder = suite / key
+            folder.mkdir()
+            prepare(row, base, folder)
+            overlay = PUBLIC / key[-2:]
+            target = folder / "requirements_public"
+            target.mkdir()
+            shutil.copyfile(overlay / "test_requirements.py", target / "test_requirements.py")
+            items = json.loads((overlay / "requirements.json").read_text(encoding="utf8"))
+            mapping = CloseoutConfig(coverage=True, requirements=items).requirements
+            # 所有组看到完全相同的文件，只有开启覆盖策略的组会自动展示和执行映射。
+            meta_path = folder / "task.json"
+            meta = json.loads(meta_path.read_text(encoding="utf8"))
+            meta["requirements"] = items
+            meta_path.write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf8")
+            checks = {}
+            for fixed in (False, True):
+                checks["reference" if fixed else "original"] = await check_variant(
+                    folder, mapping, row, changed, fixed=fixed)
+            seeds[key] = dict(base=base, fix=fix, **checks)
+        result = dict(sha256=hash_tree(suite), tasks=seeds)
+        if not (out / "suite").exists():
+            shutil.copytree(suite, out / "suite")
+        require(hash_tree(out / "suite") == result["sha256"], "现有任务与新任务不一致，拒绝覆盖")
+        if not (out / "suite.json").exists():
+            write_json(out / "suite.json", result)
+        require(result == json.loads((out / "suite.json").read_text(encoding="utf8")), "已有校验记录不一致")
+    load_tasks(out, task_ids=task_ids)
+    print("Verified", result["sha256"])
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, default=OUT)
+    parser.add_argument("--only", nargs="+", help="按升序提供带逐项检查的两位题号")
+    args = parser.parse_args()
+    selected = tuple(f"task_real_{n}" for n in args.only) if args.only else TASKS
+    asyncio.run(prepare_suite(args.out, task_ids=selected))

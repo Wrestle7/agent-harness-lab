@@ -1,0 +1,5 @@
+[
+  {"id":"alias","text":"运行时别名支持 origin 与参数反射","tests":["requirements_public/test_requirements.py::test_alias"]},
+  {"id":"iterate","text":"从别名实例化可正常 peek 和迭代","tests":["requirements_public/test_requirements.py::test_iterate"]},
+  {"id":"subclass","text":"子类订阅、实例化和方法均保留","tests":["requirements_public/test_requirements.py::test_subclass"]}
+]

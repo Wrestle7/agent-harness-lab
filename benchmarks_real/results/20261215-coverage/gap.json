@@ -1,0 +1,65 @@
+{
+  "task_id": "task_real_03",
+  "node": "requirements_public/test_upstream.py::test_slicing_reset",
+  "adapter_sha256": "b0eb48d7b8cc884761324ca40ba2391459b5d51d6e9cb7809e3e958f4081c2e0",
+  "original": [
+    {
+      "step": 5,
+      "version_key": "e44c840742a7b584102e66dddb089e2bfdc2afef430754c89ff6cd2fcf931e5f",
+      "checks_before_submit": 1,
+      "checks_after_submit": 1,
+      "public": true,
+      "status": {
+        "bounded": "verified",
+        "slice": "verified",
+        "next_item": "verified"
+      },
+      "accepted": true,
+      "reason": "pytest_passed"
+    },
+    {
+      "step": 10,
+      "version_key": "5013947770afda0797e6233989e6e95344c446556236c63eb993cf7efcd02566",
+      "checks_before_submit": 1,
+      "checks_after_submit": 2,
+      "public": true,
+      "status": {
+        "bounded": "verified",
+        "slice": "verified",
+        "next_item": "verified"
+      },
+      "accepted": true,
+      "reason": "pytest_passed"
+    }
+  ],
+  "extended": [
+    {
+      "step": 5,
+      "version_key": "e44c840742a7b584102e66dddb089e2bfdc2afef430754c89ff6cd2fcf931e5f",
+      "checks_before_submit": 1,
+      "checks_after_submit": 1,
+      "public": true,
+      "status": {
+        "bounded": "verified",
+        "slice": "failed",
+        "next_item": "verified"
+      },
+      "accepted": false,
+      "reason": "requirement_failed"
+    },
+    {
+      "step": 10,
+      "version_key": "5013947770afda0797e6233989e6e95344c446556236c63eb993cf7efcd02566",
+      "checks_before_submit": 1,
+      "checks_after_submit": 2,
+      "public": true,
+      "status": {
+        "bounded": "verified",
+        "slice": "verified",
+        "next_item": "verified"
+      },
+      "accepted": true,
+      "reason": "pytest_passed"
+    }
+  ]
+}

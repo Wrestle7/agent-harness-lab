@@ -1,0 +1,5 @@
+[
+  {"id":"threaded","text":"通用 ABI 在前也要排除 abi3","tests":["requirements_public/test_requirements.py::test_threaded"]},
+  {"id":"stable","text":"自由线程标签包含 abi3t 且与排列顺序无关","tests":["requirements_public/test_requirements.py::test_stable"]},
+  {"id":"regular","text":"普通 CPython 不使用自由线程稳定 ABI","tests":["requirements_public/test_requirements.py::test_regular"]}
+]

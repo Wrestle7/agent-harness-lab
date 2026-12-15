@@ -1,0 +1,5 @@
+[
+  {"id":"mixed","text":"混合约束与字符串构造在过滤、判等和哈希上一致","tests":["requirements_public/test_requirements.py::test_mixed"]},
+  {"id":"invalid","text":"单个元素含多个约束或非法字符串时拒绝构造","tests":["requirements_public/test_requirements.py::test_invalid"]},
+  {"id":"types","text":"不支持的元素类型应在构造时抛 TypeError","tests":["requirements_public/test_requirements.py::test_types"]}
+]

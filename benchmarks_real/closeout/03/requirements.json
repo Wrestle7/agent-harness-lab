@@ -1,0 +1,5 @@
+[
+  {"id":"bounded","text":"倒序切片最多读取到给定起点","tests":["requirements_public/test_requirements.py::test_bounded"]},
+  {"id":"slice","text":"负步长结果与列表一致","tests":["requirements_public/test_requirements.py::test_slice"]},
+  {"id":"next_item","text":"切片后对原迭代器仍可顺序取值","tests":["requirements_public/test_requirements.py::test_next_item"]}
+]

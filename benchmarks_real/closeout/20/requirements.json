@@ -1,0 +1,5 @@
+[
+  {"id":"override","text":"显式允许和禁止预发布版本在序列化后仍然生效","tests":["requirements_public/test_requirements.py::test_override"]},
+  {"id":"automatic","text":"默认自动判断与其他依赖字段均保留","tests":["requirements_public/test_requirements.py::test_automatic"]},
+  {"id":"legacy","text":"可读取原有的字符串及字典状态","tests":["requirements_public/test_requirements.py::test_legacy"]}
+]

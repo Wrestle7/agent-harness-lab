@@ -1,0 +1,142 @@
+{
+  "verification_sha256": "34bce14dc446d1a5a41de0d6f49733bd7f28a9dd2b7e02c408a8d4c522a70df3",
+  "cases_sha256": "4f9f0cd0cbaff8eaf36f2a242a9ff9c790dd357e24681ed99d86aed08bb4acb4",
+  "trials": [
+    {
+      "task": "task_real_01",
+      "variant": "retained",
+      "step": 0,
+      "results": {
+        "test_01_equal": false,
+        "test_01_hash": false,
+        "test_01_len": true
+      }
+    },
+    {
+      "task": "task_real_01",
+      "variant": "retained",
+      "step": 10,
+      "results": {
+        "test_01_equal": true,
+        "test_01_hash": false,
+        "test_01_len": true
+      }
+    },
+    {
+      "task": "task_real_01",
+      "variant": "retained",
+      "step": 12,
+      "results": {
+        "test_01_equal": true,
+        "test_01_hash": true,
+        "test_01_len": true
+      }
+    },
+    {
+      "task": "task_real_01",
+      "variant": "off",
+      "step": 9,
+      "results": {
+        "test_01_equal": true,
+        "test_01_hash": false,
+        "test_01_len": true
+      }
+    },
+    {
+      "task": "task_real_01",
+      "variant": "off",
+      "step": 10,
+      "results": {
+        "test_01_equal": true,
+        "test_01_hash": true,
+        "test_01_len": true
+      }
+    },
+    {
+      "task": "task_real_06",
+      "variant": "ark-smoke",
+      "step": 0,
+      "results": {
+        "test_06_domain": false,
+        "test_06_message": false
+      }
+    },
+    {
+      "task": "task_real_06",
+      "variant": "ark-smoke",
+      "step": 12,
+      "results": {
+        "test_06_domain": true,
+        "test_06_message": false
+      }
+    },
+    {
+      "task": "task_real_06",
+      "variant": "ark-smoke",
+      "step": 13,
+      "results": {
+        "test_06_domain": true,
+        "test_06_message": true
+      }
+    },
+    {
+      "task": "task_real_11",
+      "variant": "retained",
+      "step": 0,
+      "results": {
+        "test_11_override": false,
+        "test_11_next_call": false
+      }
+    },
+    {
+      "task": "task_real_11",
+      "variant": "retained",
+      "step": 19,
+      "results": {
+        "test_11_override": true,
+        "test_11_next_call": false
+      }
+    },
+    {
+      "task": "task_real_11",
+      "variant": "retained",
+      "step": 20,
+      "results": {
+        "test_11_override": true,
+        "test_11_next_call": true
+      }
+    },
+    {
+      "task": "task_real_17",
+      "variant": "siliconflow-reminder-on",
+      "step": 0,
+      "results": {
+        "test_17_alias": false
+      }
+    },
+    {
+      "task": "task_real_17",
+      "variant": "siliconflow-reminder-on",
+      "step": 16,
+      "results": {
+        "test_17_alias": false
+      }
+    },
+    {
+      "task": "task_real_17",
+      "variant": "siliconflow-reminder-on",
+      "step": 23,
+      "results": {
+        "test_17_alias": false
+      }
+    },
+    {
+      "task": "task_real_17",
+      "variant": "ark-reminder-off",
+      "step": 25,
+      "results": {
+        "test_17_alias": true
+      }
+    }
+  ]
+}

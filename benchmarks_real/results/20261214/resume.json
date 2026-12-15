@@ -1,0 +1,35 @@
+[
+  {
+    "phase": "pending",
+    "step": 4,
+    "exit": 71,
+    "tokens": 13966,
+    "plan": 1,
+    "files": []
+  },
+  {
+    "phase": "ready",
+    "step": 4,
+    "exit": 72,
+    "tokens": 13966,
+    "plan": 1,
+    "files": [
+      "src/parser.py"
+    ]
+  },
+  {
+    "phase": "finished",
+    "tokens": 57133,
+    "step": 12,
+    "files": [
+      "src/parser.py",
+      "tests/test_semicolon.py"
+    ],
+    "plan": 3,
+    "verifier": "public_and_hidden_passed",
+    "estimate": 0.01753577,
+    "added_test_passed": true,
+    "recovered_responses": 1,
+    "command_ok": true
+  }
+]

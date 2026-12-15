@@ -1,0 +1,2064 @@
+{
+  "design": {
+    "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+    "provider": "siliconflow",
+    "suite": "61ce2cdd60a28be4d38ca9a161b9768d3ed1e2fabc2671f2bdef4f91bd157573",
+    "tasks": [
+      "task_real_01",
+      "task_real_06",
+      "task_real_11"
+    ],
+    "runtime": "7d7f6c89e6c5eace8b931352ce7c5de2734e690ba4b6f0f881b5f0eb82c9bb8a",
+    "driver": "858a4a73e24b1fc9ce892d329200e2475e55b99c3cf4a08e87702f16277546d5",
+    "settings": {
+      "max_steps": 16,
+      "temperature": 0.0,
+      "enable_plan_tool": true,
+      "enable_memory": false,
+      "enable_observation_masking": true,
+      "keep_recent_tool_messages": 2,
+      "protect_unique_read_files": 6,
+      "max_tool_output_chars": 8000,
+      "edit_feedback": "preview",
+      "progress_reminder": true,
+      "retain_observation_chars": 64000,
+      "sandbox_mode": "docker",
+      "tool_timeout_sec": 60,
+      "max_cost_usd": 0.05,
+      "explore": false,
+      "retrieval": "off",
+      "skills": false
+    },
+    "max_output": 2048,
+    "thinking": false,
+    "token_cap": 2500000,
+    "cny_cap": 1.0,
+    "schedule": [
+      [
+        "task_real_01",
+        "baseline"
+      ],
+      [
+        "task_real_01",
+        "E"
+      ],
+      [
+        "task_real_06",
+        "E"
+      ],
+      [
+        "task_real_06",
+        "baseline"
+      ],
+      [
+        "task_real_11",
+        "baseline"
+      ],
+      [
+        "task_real_11",
+        "E"
+      ]
+    ],
+    "arms": {
+      "baseline": {
+        "hint": false,
+        "coverage": false,
+        "budget": "off",
+        "requirements": []
+      },
+      "E": {
+        "hint": true,
+        "coverage": true,
+        "budget": "adaptive",
+        "requirements": []
+      }
+    },
+    "pairing": "sha256(previous, task, model, settings, messages, tools), pytest duration removed"
+  },
+  "cost": {
+    "requests": 97,
+    "tokens": 678082,
+    "cny": 0.4842649,
+    "errors": 1
+  },
+  "entries": [
+    {
+      "trial": {
+        "eval_id": "qwen-a1",
+        "variant": "baseline",
+        "enable_observation_masking": true,
+        "task_id": "task_real_01",
+        "difficulty": "medium",
+        "trial_index": 1,
+        "run_id": "qwen-a1-baseline-task_real_01-t1",
+        "passed": false,
+        "public_passed": false,
+        "hidden_passed": null,
+        "stop_reason": "loop_detected",
+        "verifier_reason": "pytest_failed",
+        "tampered_files": [],
+        "steps_used": 16,
+        "prompt_tokens": 100694,
+        "completion_tokens": 631,
+        "total_tokens": 101325,
+        "cost_usd": 0.0103218,
+        "closeout": {
+          "revision": 0,
+          "last_edit": null,
+          "public": null,
+          "last_public_step": null,
+          "evidence": {},
+          "checked": false,
+          "review_done": false,
+          "announced": false,
+          "last_budget_phase": "",
+          "targeted_ok": false,
+          "last_test_failed": false,
+          "hint_count": 0,
+          "budget_count": 0,
+          "board_count": 0,
+          "coverage_runs": 0,
+          "proactive_runs": 0,
+          "public_runs": 1,
+          "verifier_ms": 1596.2365999585018,
+          "self_test_ms": 0.0,
+          "final_public": false,
+          "final_reason": "pytest_failed",
+          "tampered_files": [],
+          "submissions": 0,
+          "rejected": 0
+        },
+        "hidden_ms": 0.0
+      },
+      "has_patch": false,
+      "versions": [
+        {
+          "step": 0,
+          "edits": 0,
+          "net_files": 0,
+          "version_key": "7adf21ac0badc13abef6b20a0398ed981dae61fcdc830c51d78fd44f5fc5ef9a",
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed",
+          "syntax_error": false,
+          "checks": {
+            "equal": "failed",
+            "hash": "failed",
+            "length": "verified"
+          }
+        }
+      ],
+      "steps": [
+        2000,
+        2283,
+        2374,
+        3688,
+        5231,
+        6877,
+        6949,
+        7023,
+        7153,
+        7658,
+        7733,
+        8082,
+        8159,
+        8631,
+        8705,
+        8779
+      ],
+      "first_public": null,
+      "first_pass": null,
+      "stable_pass": null,
+      "tail_tokens": null,
+      "tail_steps": null,
+      "regressed": false,
+      "unsafe_first_public": false,
+      "incomplete_when_green": false,
+      "all_mapped": false,
+      "signals": {
+        "completion_hint": [],
+        "review_feedback": [],
+        "budget_hint": [],
+        "coverage_board": [],
+        "coverage_check": []
+      },
+      "new_tokens": 101325,
+      "request_chain": [
+        "f68de340849c0844ab23e5aab4a82f1377773fb559893d256fcd78ab73204f6e",
+        "9edd72b8f43ad7c8b94683d4e91b266add51e4ecbb277d13ac9ce93d8d8823d8",
+        "5fe993b71d2cefcea7315953b3cf5cd1611f0926cfc9f501acce6d08859dbc20",
+        "9280af563256e4c63071b0324f1ddb618f5c7f753fbef26e91e64adf96bc0b8d",
+        "20edfdf86b7bc638366e85d1a947622ade27396e160aa97ba63a482a16176221",
+        "27296446ff5daaffcbd97c1363f4bd897b7079d0a8f567e5eab37b34c88bddf9",
+        "00a06ecb2fa31952435913867a6bc770c41934397105bc944cfb35e3972d2469",
+        "1bfbb0370d4725fc0b8dec7209021137b4e9a8ff6dd8d777789dfdd4b859d721",
+        "96fed30ac82cce537ede1777ec07212d411ecce85799992ae6d603a1078487b7",
+        "235f16672a67136184e9466ff1a48e7c4bda719ce031d6943481b25871a5cee7",
+        "b93abfb363cdd88b56b847aa0016f21a8305835e6d008f43f2edb6d351a41719",
+        "2cacde66f9f5512619e47469c8749bc0f84b2b1355972c5c9e6bfd56449cd7c8",
+        "5adcce1ecd71f7b36e33608e6bf0003827cb0ccfea91ff24368a6687f57e086d",
+        "fda94da194acd7a3c7b730176df55caf2b42bb19fd70f347b67bda5f9328a776",
+        "fe2e5c2011a061cdb3ad0f1b9b572a4f790d5a59170aa751dd3e4757f373dacb",
+        "269c40a808bf7b713e987bbfb8c16f6e2340cea4f48132f4da3af11c8eb1c8d8"
+      ],
+      "tools": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          2,
+          "grep",
+          "ok"
+        ],
+        [
+          3,
+          "read_file",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "grep",
+          "ok"
+        ],
+        [
+          7,
+          "grep",
+          "ok"
+        ],
+        [
+          8,
+          "grep",
+          "ok"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ],
+        [
+          10,
+          "grep",
+          "ok"
+        ],
+        [
+          11,
+          "read_file",
+          "ok"
+        ],
+        [
+          12,
+          "grep",
+          "ok"
+        ],
+        [
+          13,
+          "read_file",
+          "ok"
+        ],
+        [
+          14,
+          "grep",
+          "ok"
+        ],
+        [
+          15,
+          "grep",
+          "ok"
+        ],
+        [
+          16,
+          "read_file",
+          "ok"
+        ]
+      ],
+      "empty_steps": [],
+      "empty_checks_ms": 0,
+      "budget_phases": [],
+      "decision_phases": []
+    },
+    {
+      "trial": {
+        "eval_id": "qwen-a1",
+        "variant": "E",
+        "enable_observation_masking": true,
+        "task_id": "task_real_01",
+        "difficulty": "medium",
+        "trial_index": 1,
+        "run_id": "qwen-a1-E-task_real_01-t1",
+        "passed": false,
+        "public_passed": false,
+        "hidden_passed": null,
+        "stop_reason": "max_steps",
+        "verifier_reason": "pytest_failed",
+        "tampered_files": [],
+        "steps_used": 16,
+        "prompt_tokens": 77734,
+        "completion_tokens": 735,
+        "total_tokens": 78469,
+        "cost_usd": 0.0080674,
+        "closeout": {
+          "revision": 1,
+          "last_edit": 12,
+          "public": false,
+          "last_public_step": 16,
+          "evidence": {
+            "equal": {
+              "revision": 1,
+              "step": 12,
+              "status": "pending",
+              "tests": [
+                "requirements_public/test_requirements.py::test_equal_sequences"
+              ],
+              "reason": "awaiting_test"
+            },
+            "hash": {
+              "revision": 1,
+              "step": 12,
+              "status": "pending",
+              "tests": [
+                "requirements_public/test_requirements.py::test_hash_contract"
+              ],
+              "reason": "awaiting_test"
+            },
+            "length": {
+              "revision": 1,
+              "step": 12,
+              "status": "pending",
+              "tests": [
+                "requirements_public/test_requirements.py::test_length_still_overflows"
+              ],
+              "reason": "awaiting_test"
+            },
+            "space": {
+              "revision": 1,
+              "step": 12,
+              "status": "unverified",
+              "tests": [],
+              "reason": "manual"
+            }
+          },
+          "checked": false,
+          "review_done": false,
+          "announced": false,
+          "last_budget_phase": "repair",
+          "targeted_ok": false,
+          "last_test_failed": true,
+          "hint_count": 0,
+          "budget_count": 1,
+          "board_count": 16,
+          "coverage_runs": 0,
+          "proactive_runs": 0,
+          "public_runs": 3,
+          "verifier_ms": 4816.123,
+          "self_test_ms": 1427.43,
+          "final_public": false,
+          "final_reason": "pytest_failed",
+          "tampered_files": [],
+          "submissions": 2,
+          "rejected": 2
+        },
+        "hidden_ms": 0.0
+      },
+      "has_patch": true,
+      "versions": [
+        {
+          "step": 12,
+          "edits": 1,
+          "net_files": 1,
+          "version_key": "83db1bbeafc64ab682b8b0dc17c6b379530ca4661181f1a9caff98192a9fd413",
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed",
+          "syntax_error": false,
+          "checks": {
+            "equal": "failed",
+            "hash": "failed",
+            "length": "verified"
+          }
+        }
+      ],
+      "steps": [
+        2135,
+        2558,
+        2971,
+        3265,
+        3647,
+        4567,
+        5537,
+        6014,
+        6938,
+        7013,
+        7604,
+        7936,
+        4396,
+        4582,
+        4612,
+        4694
+      ],
+      "first_public": null,
+      "first_pass": null,
+      "stable_pass": null,
+      "tail_tokens": null,
+      "tail_steps": null,
+      "regressed": false,
+      "unsafe_first_public": false,
+      "incomplete_when_green": false,
+      "all_mapped": false,
+      "signals": {
+        "completion_hint": [],
+        "review_feedback": [],
+        "budget_hint": [
+          14
+        ],
+        "coverage_board": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ],
+        "coverage_check": []
+      },
+      "new_tokens": 78469,
+      "request_chain": [
+        "5a0b5ea0e9e19cc44bac8c1bf7e836f01bf9e18156601345039329afe6fc777c",
+        "aaecaf55ebc7eb451533b0050caa74ba0de3580b57b4e6ab02a2ec2e3f7a0cf5",
+        "d42a154e4cd20c50b56123dfc1ac6984449a2750fea85da5ca96f97491a6b2b8",
+        "adc2d5ba54da6da9605bcade73b1cd83bf69b90d99208104d60888f77dfa120c",
+        "6684243da647c583c1f150d2e077ec3aacc41f09a51174cf1bf3713b5d823551",
+        "af31656b229f17ade47874dca2c5058fea75f3ecb4c410bcb56c118ceec7383b",
+        "01aeb01b75d401e219df895c3497a6495b431412b93a7199c9b4721bed6175e1",
+        "8ba315291897fa31c851edf3913b3b84d67907c51adc59de688007d28ca9b327",
+        "ac069ec6f7dc69c5fd0fe917ea2372a68aae1f6dd2ff34795dbeb3b9bd5977c2",
+        "1512802a855c74faf85ad49c60732d45a37a912ae0602debe368bd6884261cc4",
+        "a9b18be38c4838120b040d49a6f13527b4ab92c3b3946a28e0b1cf4b5aa8a015",
+        "abdca284d92129671ca53f226df799bcb4ab49fb4c507253ae68f4a371e28925",
+        "968703b9d5683ec2fca47dcd986090456e07fc8249320873f863d80431dc37cf",
+        "c96b26440da785a73df149b0da324c8d4ca31d8694b96298271a717cc367e70f",
+        "dfd477cc1c9d5fe5fa8d7eee257979eaf42b24a2fa1f00b1249131fc405eb749",
+        "a71ead3941f40b498f6ce4598c4be322c51418377648d6777fcdf91a7f09063b"
+      ],
+      "tools": [
+        [
+          3,
+          "list_files",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          7,
+          "read_file",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "grep",
+          "ok"
+        ],
+        [
+          10,
+          "read_file",
+          "ok"
+        ],
+        [
+          11,
+          "read_file",
+          "ok"
+        ],
+        [
+          12,
+          "edit_file",
+          "ok"
+        ],
+        [
+          13,
+          "run_pytest",
+          "pytest_failed"
+        ],
+        [
+          14,
+          "grep",
+          "ok"
+        ],
+        [
+          15,
+          "grep",
+          "ok"
+        ],
+        [
+          16,
+          "read_file",
+          "ok"
+        ]
+      ],
+      "empty_steps": [
+        1,
+        2
+      ],
+      "empty_checks_ms": 3499.676,
+      "budget_phases": [
+        [
+          14,
+          "repair"
+        ]
+      ],
+      "decision_phases": [
+        [
+          1,
+          "focus",
+          0
+        ],
+        [
+          2,
+          "repair",
+          0
+        ],
+        [
+          3,
+          "repair",
+          0
+        ],
+        [
+          4,
+          "repair",
+          0
+        ],
+        [
+          5,
+          "repair",
+          0
+        ],
+        [
+          6,
+          "repair",
+          0
+        ],
+        [
+          7,
+          "repair",
+          0
+        ],
+        [
+          8,
+          "repair",
+          0
+        ],
+        [
+          9,
+          "repair",
+          0
+        ],
+        [
+          10,
+          "repair",
+          0
+        ],
+        [
+          11,
+          "repair",
+          0
+        ],
+        [
+          12,
+          "repair",
+          0
+        ],
+        [
+          13,
+          "verify",
+          1
+        ],
+        [
+          14,
+          "repair",
+          1
+        ],
+        [
+          15,
+          "repair",
+          1
+        ],
+        [
+          16,
+          "repair",
+          1
+        ]
+      ]
+    },
+    {
+      "trial": {
+        "eval_id": "qwen-a1",
+        "variant": "E",
+        "enable_observation_masking": true,
+        "task_id": "task_real_06",
+        "difficulty": "hard",
+        "trial_index": 1,
+        "run_id": "qwen-a1-E-task_real_06-t1",
+        "passed": false,
+        "public_passed": false,
+        "hidden_passed": null,
+        "stop_reason": "loop_detected",
+        "verifier_reason": "pytest_failed",
+        "tampered_files": [],
+        "steps_used": 16,
+        "prompt_tokens": 126947,
+        "completion_tokens": 605,
+        "total_tokens": 127552,
+        "cost_usd": 0.0129367,
+        "closeout": {
+          "revision": 0,
+          "last_edit": null,
+          "public": false,
+          "last_public_step": 2,
+          "evidence": {
+            "tag": {
+              "revision": 0,
+              "step": 0,
+              "status": "pending",
+              "tests": [
+                "requirements_public/test_requirements.py::test_tag_domain_error"
+              ],
+              "reason": "awaiting_test"
+            },
+            "wheel": {
+              "revision": 0,
+              "step": 0,
+              "status": "pending",
+              "tests": [
+                "requirements_public/test_requirements.py::test_wheel_domain_error"
+              ],
+              "reason": "awaiting_test"
+            },
+            "valid": {
+              "revision": 0,
+              "step": 0,
+              "status": "pending",
+              "tests": [
+                "requirements_public/test_requirements.py::test_valid_custom_segments"
+              ],
+              "reason": "awaiting_test"
+            }
+          },
+          "checked": false,
+          "review_done": false,
+          "announced": false,
+          "last_budget_phase": "repair",
+          "targeted_ok": false,
+          "last_test_failed": true,
+          "hint_count": 0,
+          "budget_count": 1,
+          "board_count": 16,
+          "coverage_runs": 0,
+          "proactive_runs": 0,
+          "public_runs": 2,
+          "verifier_ms": 3594.151,
+          "self_test_ms": 0.0,
+          "final_public": false,
+          "final_reason": "pytest_failed",
+          "tampered_files": [],
+          "submissions": 2,
+          "rejected": 2
+        },
+        "hidden_ms": 0.0
+      },
+      "has_patch": false,
+      "versions": [
+        {
+          "step": 0,
+          "edits": 0,
+          "net_files": 0,
+          "version_key": "30f288d6cb010d597e78e063ba0bae535bb74d64fac5578b2551eb2065dc6117",
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed",
+          "syntax_error": false,
+          "checks": {
+            "tag": "failed",
+            "wheel": "failed",
+            "valid": "verified"
+          }
+        }
+      ],
+      "steps": [
+        2128,
+        2275,
+        2412,
+        2934,
+        3976,
+        5380,
+        6982,
+        8534,
+        10388,
+        10639,
+        10883,
+        11147,
+        11735,
+        11943,
+        13063,
+        13133
+      ],
+      "first_public": null,
+      "first_pass": null,
+      "stable_pass": null,
+      "tail_tokens": null,
+      "tail_steps": null,
+      "regressed": false,
+      "unsafe_first_public": false,
+      "incomplete_when_green": false,
+      "all_mapped": false,
+      "signals": {
+        "completion_hint": [],
+        "review_feedback": [],
+        "budget_hint": [
+          13
+        ],
+        "coverage_board": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ],
+        "coverage_check": []
+      },
+      "new_tokens": 127552,
+      "request_chain": [
+        "5d07ba39295cf51ba6d78e8dc419536ebd78aa628bdfa905f6ae84747a301cdb",
+        "c724d36b1c102b071e64a35b4bc7d9b1c7adde090ae7e64d3ef6c6dd16d85394",
+        "a879c822b9943289c4408df9a556fd5d03759cbcf9751c6a66cf065a8acf63e3",
+        "ac5345a38b1ef8fe55ab486486a8acad02a0a3d38327e0d56eba77eabac4eb58",
+        "64ac8d8d28fb65c397a955a7605fd8574d90b8182aed5db3735f2b6de5306536",
+        "34746b233691cc97b5c33e57bec7a4478e9ca7fe152384e2098114e3d87ac409",
+        "0c72461efd7f2b86bf8f4ec2ab38e5e23659bdbc1776ebd73828cfa47e09d6d2",
+        "c7e807b23a98d9398ad5653707cff95689c015e8926973d2d480cac45f7dfd44",
+        "dfce09701a90ccdaeb83c970c0cf3edd6739a0b25cd3c531bd36f643d25aab14",
+        "b6f1ae10a935eeeee87ffd82a909361420d3878de32310708a2ee76564bad3dc",
+        "21cc79b79b4e4f5ed9259575827f412bf69364d9d694d344d7fbbcc601268ecf",
+        "abf6d236df13e4dbd19f9ffd037acaeccefa18d49c2cad353f258d95c7f169f9",
+        "e74dc73f0d7d985b2784d17470eb0e6e2e586db074f4986675b726766dbdc9aa",
+        "8c2b7f95f4a8f30edcee5c1b5b7850d6e24f5aa5ab1f1a6c1b37f2cb1b4b14fc",
+        "4edbba7f80b4c273c6f1978c00df9fa1b44459b272704a4c18128e4dcf71b723",
+        "5be0013f641c60d73c5a8df4b1fdc5f49673ef8c7c6c29ee9ca2359f2fc6fe21"
+      ],
+      "tools": [
+        [
+          3,
+          "list_files",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          7,
+          "read_file",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "grep",
+          "ok"
+        ],
+        [
+          10,
+          "grep",
+          "ok"
+        ],
+        [
+          11,
+          "read_file",
+          "ok"
+        ],
+        [
+          12,
+          "read_file",
+          "ok"
+        ],
+        [
+          13,
+          "grep",
+          "ok"
+        ],
+        [
+          14,
+          "read_file",
+          "ok"
+        ],
+        [
+          15,
+          "grep",
+          "ok"
+        ],
+        [
+          16,
+          "read_file",
+          "ok"
+        ]
+      ],
+      "empty_steps": [
+        1,
+        2
+      ],
+      "empty_checks_ms": 3594.151,
+      "budget_phases": [
+        [
+          13,
+          "repair"
+        ]
+      ],
+      "decision_phases": [
+        [
+          1,
+          "focus",
+          0
+        ],
+        [
+          2,
+          "repair",
+          0
+        ],
+        [
+          3,
+          "repair",
+          0
+        ],
+        [
+          4,
+          "repair",
+          0
+        ],
+        [
+          5,
+          "repair",
+          0
+        ],
+        [
+          6,
+          "repair",
+          0
+        ],
+        [
+          7,
+          "repair",
+          0
+        ],
+        [
+          8,
+          "repair",
+          0
+        ],
+        [
+          9,
+          "repair",
+          0
+        ],
+        [
+          10,
+          "repair",
+          0
+        ],
+        [
+          11,
+          "repair",
+          0
+        ],
+        [
+          12,
+          "repair",
+          0
+        ],
+        [
+          13,
+          "repair",
+          0
+        ],
+        [
+          14,
+          "repair",
+          0
+        ],
+        [
+          15,
+          "repair",
+          0
+        ],
+        [
+          16,
+          "repair",
+          0
+        ]
+      ]
+    },
+    {
+      "trial": {
+        "eval_id": "qwen-a1",
+        "variant": "baseline",
+        "enable_observation_masking": true,
+        "task_id": "task_real_06",
+        "difficulty": "hard",
+        "trial_index": 1,
+        "run_id": "qwen-a1-baseline-task_real_06-t1",
+        "passed": false,
+        "public_passed": false,
+        "hidden_passed": null,
+        "stop_reason": "max_steps",
+        "verifier_reason": "pytest_failed",
+        "tampered_files": [],
+        "steps_used": 16,
+        "prompt_tokens": 110405,
+        "completion_tokens": 599,
+        "total_tokens": 111004,
+        "cost_usd": 0.0112801,
+        "closeout": {
+          "revision": 0,
+          "last_edit": null,
+          "public": null,
+          "last_public_step": null,
+          "evidence": {},
+          "checked": false,
+          "review_done": false,
+          "announced": false,
+          "last_budget_phase": "",
+          "targeted_ok": false,
+          "last_test_failed": false,
+          "hint_count": 0,
+          "budget_count": 0,
+          "board_count": 0,
+          "coverage_runs": 0,
+          "proactive_runs": 0,
+          "public_runs": 1,
+          "verifier_ms": 1472.9459999944083,
+          "self_test_ms": 0.0,
+          "final_public": false,
+          "final_reason": "pytest_failed",
+          "tampered_files": [],
+          "submissions": 0,
+          "rejected": 0
+        },
+        "hidden_ms": 0.0
+      },
+      "has_patch": false,
+      "versions": [
+        {
+          "step": 0,
+          "edits": 0,
+          "net_files": 0,
+          "version_key": "30f288d6cb010d597e78e063ba0bae535bb74d64fac5578b2551eb2065dc6117",
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed",
+          "syntax_error": false,
+          "checks": {
+            "tag": "failed",
+            "wheel": "failed",
+            "valid": "verified"
+          }
+        }
+      ],
+      "steps": [
+        2003,
+        2513,
+        2749,
+        2939,
+        3010,
+        3078,
+        3145,
+        4374,
+        5472,
+        6876,
+        8478,
+        10030,
+        11836,
+        13297,
+        14762,
+        16442
+      ],
+      "first_public": null,
+      "first_pass": null,
+      "stable_pass": null,
+      "tail_tokens": null,
+      "tail_steps": null,
+      "regressed": false,
+      "unsafe_first_public": false,
+      "incomplete_when_green": false,
+      "all_mapped": false,
+      "signals": {
+        "completion_hint": [],
+        "review_feedback": [],
+        "budget_hint": [],
+        "coverage_board": [],
+        "coverage_check": []
+      },
+      "new_tokens": 111004,
+      "request_chain": [
+        "b76a92cb00e9c5dd1c293b6b145d72649538cf64d0cca97cf35a6fc5646f5da9",
+        "5932b0df069d59cb55c64669ce6acb966895f0b6ccdc6948b55e123d27a98e77",
+        "de9131c7d4d9af3fd33d6ebca541f6ece319a3c4c9ea69f719caf138de2e0b18",
+        "14d7e0f5f5b01433d05b1a5d4a43f1280ab8ed76631ae3089a8c7044979014ad",
+        "e9a40388d10dc8e13f25308eec1aa2377d0cddc8ab5adbcc79caf94561b8db59",
+        "6c228e32a228f0ba715c2bd57fde8990baa5335343b15faccdb0d63b8c427bac",
+        "8b99978c9216dfd180e77adec6decb6653589ee3de54cc05ad7763e94c712d49",
+        "ae1bc247554249fd2be7efe9183f70d846fa179642aa320d59f05d27ab78f1b0",
+        "c45742989434b7ced3d15231bfa5d72180410ceed5738113df5152e745edd178",
+        "1a9d2b1918c51cdf3d4c2cd2000a5a9eca0a228f8754c35364cb15a572bb9645",
+        "092822d0a71d1f6043215530709dd7c086bef5def75dcdc17bd04d522d51b893",
+        "d2d30f93fddd8c9de44e73184f7e4ef697959f50fab1f18d8402b9da68530eb1",
+        "c0d528572a81f15d3d879972bfd1e3226e672cb58161c1086b151044b211d872",
+        "96fc7e60aaf9fa04a7d49ace4d26e3287628b1a7a0e4c414afc05ccbc58b16d1",
+        "962b226d006fbf390a69e0afae4c566d87bc50decd6fa004d3caa7f566ec1008",
+        "1babe4f6b7d2ec94a82b081465aae5b9327e2df90677e1a1b85a4350b58760f1"
+      ],
+      "tools": [
+        [
+          1,
+          "list_files",
+          "ok"
+        ],
+        [
+          2,
+          "list_files",
+          "ok"
+        ],
+        [
+          3,
+          "list_files",
+          "ok"
+        ],
+        [
+          4,
+          "grep",
+          "ok"
+        ],
+        [
+          5,
+          "grep",
+          "ok"
+        ],
+        [
+          6,
+          "grep",
+          "ok"
+        ],
+        [
+          7,
+          "grep",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ],
+        [
+          10,
+          "read_file",
+          "ok"
+        ],
+        [
+          11,
+          "read_file",
+          "ok"
+        ],
+        [
+          12,
+          "read_file",
+          "ok"
+        ],
+        [
+          13,
+          "read_file",
+          "ok"
+        ],
+        [
+          14,
+          "read_file",
+          "ok"
+        ],
+        [
+          15,
+          "read_file",
+          "ok"
+        ],
+        [
+          16,
+          "read_file",
+          "ok"
+        ]
+      ],
+      "empty_steps": [],
+      "empty_checks_ms": 0,
+      "budget_phases": [],
+      "decision_phases": []
+    },
+    {
+      "trial": {
+        "eval_id": "qwen-a1",
+        "variant": "baseline",
+        "enable_observation_masking": true,
+        "task_id": "task_real_11",
+        "difficulty": "medium",
+        "trial_index": 1,
+        "run_id": "qwen-a1-baseline-task_real_11-t1",
+        "passed": false,
+        "public_passed": false,
+        "hidden_passed": null,
+        "stop_reason": "max_steps",
+        "verifier_reason": "pytest_failed",
+        "tampered_files": [],
+        "steps_used": 16,
+        "prompt_tokens": 133245,
+        "completion_tokens": 590,
+        "total_tokens": 133835,
+        "cost_usd": 0.0135605,
+        "closeout": {
+          "revision": 0,
+          "last_edit": null,
+          "public": false,
+          "last_public_step": 2,
+          "evidence": {},
+          "checked": false,
+          "review_done": false,
+          "announced": false,
+          "last_budget_phase": "",
+          "targeted_ok": false,
+          "last_test_failed": true,
+          "hint_count": 0,
+          "budget_count": 0,
+          "board_count": 0,
+          "coverage_runs": 0,
+          "proactive_runs": 0,
+          "public_runs": 2,
+          "verifier_ms": 4190.046,
+          "self_test_ms": 0.0,
+          "final_public": false,
+          "final_reason": "pytest_failed",
+          "tampered_files": [],
+          "submissions": 2,
+          "rejected": 2
+        },
+        "hidden_ms": 0.0
+      },
+      "has_patch": false,
+      "versions": [
+        {
+          "step": 0,
+          "edits": 0,
+          "net_files": 0,
+          "version_key": "a04dd7186777f211202056a12feb49db2cd456f01c7df389b61afac66d686749",
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed",
+          "syntax_error": false,
+          "checks": {
+            "option": "failed",
+            "isolated": "failed",
+            "default": "verified"
+          }
+        }
+      ],
+      "steps": [
+        2012,
+        2225,
+        2428,
+        2973,
+        3154,
+        4404,
+        5771,
+        7080,
+        8721,
+        10141,
+        11592,
+        13091,
+        14493,
+        14554,
+        14774,
+        16422
+      ],
+      "first_public": null,
+      "first_pass": null,
+      "stable_pass": null,
+      "tail_tokens": null,
+      "tail_steps": null,
+      "regressed": false,
+      "unsafe_first_public": false,
+      "incomplete_when_green": false,
+      "all_mapped": false,
+      "signals": {
+        "completion_hint": [],
+        "review_feedback": [],
+        "budget_hint": [],
+        "coverage_board": [],
+        "coverage_check": []
+      },
+      "new_tokens": 133835,
+      "request_chain": [
+        "b0eb990bbb22af85b1f4c368676a2fc39a905ad453817d6049ad9dc6c32f5cd2",
+        "ed4589729979266da84b0995ba53347abc24e1a3b087aa6a465ab37dedfd6491",
+        "ecda24128a82ac546f450cb4700dd8238fef0154d1cd469e9e68e3737fa8a200",
+        "61d4a69583c7564a4b04206538fe75b05380e103f5362c3b2e06efcc4ff78c44",
+        "fa5034a544ce9ddc7bfa2e14df7a883635cb8e29f1f5490440fa7b7786354e82",
+        "20c8a258978227cf52925fb204b80a369dcb04d43a6be7f7d06c36bfeccb77e9",
+        "12cf61a2e2d4fd895fdeb3cf89fdd06541afc16e6c0e317f34b385aaac4e1442",
+        "d5f1c78ec093c8067db9807a9a48bb30ec917766286ddf686d4c8af5fdb11de6",
+        "17d66c8ce29ad29bbfe304fc824be923b36e4bd36533fb29bf6e3c1959387683",
+        "9f24c897fa70336681c5336b71df64faeb8e197646fa0bbc50e8d3283c41013e",
+        "0c63cadf864ad15090a25b481bbe8b04b0dcfe8f4333221a435acfa0eb9a7662",
+        "b7f7fd1da66232434882236902a2bc5c624f05414f076211fd0791efaec8b0b2",
+        "34a0f43e67387bd8de59659b70dbfe1bbdf48be8067825b4fd2dc09072331549",
+        "b37d4632ca40bc906d866935a42597fe95bcbd4054e5fb4ff6c4ab8b96c7c349",
+        "75dfe42400f655e490e9fddfc46680e14715a92fa8beafc48ddea21800e484ba",
+        "3e105dfa30f367725465e76cc4d9336fd0b8f2c71506703576cd1885939f37a0"
+      ],
+      "tools": [
+        [
+          3,
+          "list_files",
+          "ok"
+        ],
+        [
+          4,
+          "list_files",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          7,
+          "read_file",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "read_file",
+          "ok"
+        ],
+        [
+          10,
+          "read_file",
+          "ok"
+        ],
+        [
+          11,
+          "read_file",
+          "ok"
+        ],
+        [
+          12,
+          "read_file",
+          "ok"
+        ],
+        [
+          13,
+          "grep",
+          "ok"
+        ],
+        [
+          14,
+          "grep",
+          "ok"
+        ],
+        [
+          15,
+          "read_file",
+          "ok"
+        ],
+        [
+          16,
+          "read_file",
+          "ok"
+        ]
+      ],
+      "empty_steps": [
+        1,
+        2
+      ],
+      "empty_checks_ms": 4190.046,
+      "budget_phases": [],
+      "decision_phases": []
+    },
+    {
+      "trial": {
+        "eval_id": "qwen-a1",
+        "variant": "E",
+        "enable_observation_masking": true,
+        "task_id": "task_real_11",
+        "difficulty": "medium",
+        "trial_index": 1,
+        "run_id": "qwen-a1-E-task_real_11-t1",
+        "passed": false,
+        "public_passed": false,
+        "hidden_passed": null,
+        "stop_reason": "max_steps",
+        "verifier_reason": "pytest_failed",
+        "tampered_files": [],
+        "steps_used": 16,
+        "prompt_tokens": 124482,
+        "completion_tokens": 1415,
+        "total_tokens": 125897,
+        "cost_usd": 0.0130142,
+        "closeout": {
+          "revision": 1,
+          "last_edit": 15,
+          "public": false,
+          "last_public_step": 16,
+          "evidence": {
+            "option": {
+              "revision": 1,
+              "step": 15,
+              "status": "pending",
+              "tests": [
+                "requirements_public/test_requirements.py::test_invoke_option_and_context_setting"
+              ],
+              "reason": "awaiting_test"
+            },
+            "isolated": {
+              "revision": 1,
+              "step": 15,
+              "status": "pending",
+              "tests": [
+                "requirements_public/test_requirements.py::test_command_defaults_are_preserved"
+              ],
+              "reason": "awaiting_test"
+            },
+            "default": {
+              "revision": 1,
+              "step": 15,
+              "status": "pending",
+              "tests": [
+                "requirements_public/test_requirements.py::test_regular_invocation"
+              ],
+              "reason": "awaiting_test"
+            }
+          },
+          "checked": false,
+          "review_done": false,
+          "announced": false,
+          "last_budget_phase": "verify",
+          "targeted_ok": false,
+          "last_test_failed": true,
+          "hint_count": 0,
+          "budget_count": 2,
+          "board_count": 16,
+          "coverage_runs": 0,
+          "proactive_runs": 0,
+          "public_runs": 3,
+          "verifier_ms": 5868.053999999999,
+          "self_test_ms": 0.0,
+          "final_public": false,
+          "final_reason": "pytest_failed",
+          "tampered_files": [],
+          "submissions": 2,
+          "rejected": 2
+        },
+        "hidden_ms": 0.0
+      },
+      "has_patch": true,
+      "versions": [
+        {
+          "step": 15,
+          "edits": 1,
+          "net_files": 1,
+          "version_key": "6760c58f302b18f46a30bc833efa3490284e980f110e5ce042d7a6b126fe8dd8",
+          "public": false,
+          "hidden": null,
+          "reason": "pytest_failed",
+          "syntax_error": false,
+          "checks": {
+            "option": "failed",
+            "isolated": "failed",
+            "default": "verified"
+          }
+        }
+      ],
+      "steps": [
+        2129,
+        2342,
+        2545,
+        3102,
+        4352,
+        5661,
+        7081,
+        8532,
+        10080,
+        10148,
+        10368,
+        12014,
+        13259,
+        13435,
+        13910,
+        6939
+      ],
+      "first_public": null,
+      "first_pass": null,
+      "stable_pass": null,
+      "tail_tokens": null,
+      "tail_steps": null,
+      "regressed": false,
+      "unsafe_first_public": false,
+      "incomplete_when_green": false,
+      "all_mapped": false,
+      "signals": {
+        "completion_hint": [],
+        "review_feedback": [],
+        "budget_hint": [
+          13,
+          16
+        ],
+        "coverage_board": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ],
+        "coverage_check": []
+      },
+      "new_tokens": 125897,
+      "request_chain": [
+        "1ec1e1abe3a7ffcd49dae5c221e875a759085e67cc53e21681ebf868732ba4f9",
+        "aea3fd3f0713b928211acd360ea543a096c5ecc0a0fcf2035be57fe7a77be0ad",
+        "bedcef7763f775039313497d51a05c9c8c57c5a0bb4e2bb11a02af853239e132",
+        "400ed1131286e02d25fc860a9f9f603e02620b9939f9b7cc12e951cc47f56421",
+        "22d2ca1b15f71cc5d11174c9c5e514a6c78308bb48a3ea4c834da1e834a29518",
+        "324f904946c76d3d7b91e1a28bfdfe2f9ff527ad42b03c2e65ab4089e1c5f298",
+        "080c19ad77d6d326290149e1907d061248e8a17c6b6d7bbf378ab5e8dff0fc9f",
+        "c46ab40127f54e426de7c30acc5052186a60a051d74e8bf90afe63aebac18669",
+        "4da6d7e74b79c44e041a3dd2706f7fc8819ddb30a305a456de0d27c5fb25c3bf",
+        "120fd0a420fce2b7c85f2d58b239dd7d62cc4c3d565517d4be6f6875acb1cb6f",
+        "5c97e9dc380520ffd8f585a1e792271a0842069762fa3cf1f99bbd08debafb8b",
+        "c7e9686dc22a35a8ea43c8acb9a4e388be24115f993b07dff2e08db477666345",
+        "4637b8f6fc673408f1d88c7d6c0746a7675014071a4285bff783f5200235fad1",
+        "8a2e6a1df4be36681862e2bf7b2dc10709b9dafd68cde3206b7cb471fe01aa6e",
+        "a139de4cbde56cfe59dfba63371f3685388547ff878a6f3584a5eb89ca6a33a9",
+        "d372574925f70f43b94d7939f74c7bbd2329a9c58ad8c968fae5a7cada0e0020"
+      ],
+      "tools": [
+        [
+          3,
+          "list_files",
+          "ok"
+        ],
+        [
+          4,
+          "read_file",
+          "ok"
+        ],
+        [
+          5,
+          "read_file",
+          "ok"
+        ],
+        [
+          6,
+          "read_file",
+          "ok"
+        ],
+        [
+          7,
+          "read_file",
+          "ok"
+        ],
+        [
+          8,
+          "read_file",
+          "ok"
+        ],
+        [
+          9,
+          "grep",
+          "ok"
+        ],
+        [
+          10,
+          "grep",
+          "ok"
+        ],
+        [
+          11,
+          "read_file",
+          "ok"
+        ],
+        [
+          12,
+          "read_file",
+          "ok"
+        ],
+        [
+          13,
+          "grep",
+          "ok"
+        ],
+        [
+          14,
+          "update_plan",
+          "ok"
+        ],
+        [
+          15,
+          "edit_file",
+          "ok"
+        ],
+        [
+          16,
+          "edit_file",
+          "edit_error"
+        ]
+      ],
+      "empty_steps": [
+        1,
+        2
+      ],
+      "empty_checks_ms": 4106.113,
+      "budget_phases": [
+        [
+          13,
+          "repair"
+        ],
+        [
+          16,
+          "verify"
+        ]
+      ],
+      "decision_phases": [
+        [
+          1,
+          "focus",
+          0
+        ],
+        [
+          2,
+          "repair",
+          0
+        ],
+        [
+          3,
+          "repair",
+          0
+        ],
+        [
+          4,
+          "repair",
+          0
+        ],
+        [
+          5,
+          "repair",
+          0
+        ],
+        [
+          6,
+          "repair",
+          0
+        ],
+        [
+          7,
+          "repair",
+          0
+        ],
+        [
+          8,
+          "repair",
+          0
+        ],
+        [
+          9,
+          "repair",
+          0
+        ],
+        [
+          10,
+          "repair",
+          0
+        ],
+        [
+          11,
+          "repair",
+          0
+        ],
+        [
+          12,
+          "repair",
+          0
+        ],
+        [
+          13,
+          "repair",
+          0
+        ],
+        [
+          14,
+          "repair",
+          0
+        ],
+        [
+          15,
+          "repair",
+          0
+        ],
+        [
+          16,
+          "verify",
+          1
+        ]
+      ]
+    }
+  ],
+  "metrics": {
+    "overall": {
+      "trials": 6,
+      "passed": 0,
+      "pass_rate": 0.0,
+      "normal_stops": 0,
+      "delivered": 0,
+      "delivery_rate": 0.0,
+      "passed_without_delivery": 0,
+      "judged_submissions": 0,
+      "premature": 0,
+      "premature_rate": null,
+      "errors": 0,
+      "tokens": 678082,
+      "tokens_per_pass": null,
+      "tokens_per_delivery": null,
+      "observed": 6,
+      "exposed": 3,
+      "exposure_rate": 0.5,
+      "completion_exposed": 0,
+      "coverage_exposed": 3,
+      "budget_exposed": 3,
+      "rejected": 8,
+      "mapped": 9,
+      "verified": 0,
+      "coverage_rate": 0.0,
+      "manual": 1,
+      "public_checks": 12,
+      "proactive_checks": 0,
+      "coverage_checks": 0,
+      "verifier_ms": 21537.557,
+      "self_test_ms": 1427.43,
+      "hidden_ms": 0.0,
+      "syntax_errors": 0,
+      "empty_responses": 8,
+      "empty_checks_ms": 15389.986,
+      "no_edit": 4,
+      "zero_diff": 0,
+      "posthoc_mapped": 18,
+      "posthoc_verified": 6,
+      "strict_pass": 0,
+      "strict_delivery": 0,
+      "ever_public": 0,
+      "unsafe_first_public": 0,
+      "unsafe_first_public_rate": null,
+      "ever_pass": 0,
+      "regressions": 0,
+      "regression_rate": null,
+      "stable": 0,
+      "tail_tokens": null,
+      "tail_fraction": null,
+      "tail_steps": null,
+      "hints_or_negative_feedback": 0,
+      "actual_coverage": 0,
+      "patches": 2,
+      "new_tokens": 678082
+    },
+    "groups": {
+      "baseline": {
+        "trials": 3,
+        "passed": 0,
+        "pass_rate": 0.0,
+        "normal_stops": 0,
+        "delivered": 0,
+        "delivery_rate": 0.0,
+        "passed_without_delivery": 0,
+        "judged_submissions": 0,
+        "premature": 0,
+        "premature_rate": null,
+        "errors": 0,
+        "tokens": 346164,
+        "tokens_per_pass": null,
+        "tokens_per_delivery": null,
+        "observed": 3,
+        "exposed": 0,
+        "exposure_rate": 0.0,
+        "completion_exposed": 0,
+        "coverage_exposed": 0,
+        "budget_exposed": 0,
+        "rejected": 2,
+        "mapped": 0,
+        "verified": 0,
+        "coverage_rate": null,
+        "manual": 0,
+        "public_checks": 4,
+        "proactive_checks": 0,
+        "coverage_checks": 0,
+        "verifier_ms": 7259.229,
+        "self_test_ms": 0.0,
+        "hidden_ms": 0.0,
+        "syntax_errors": 0,
+        "empty_responses": 2,
+        "empty_checks_ms": 4190.046,
+        "no_edit": 3,
+        "zero_diff": 0,
+        "posthoc_mapped": 9,
+        "posthoc_verified": 3,
+        "strict_pass": 0,
+        "strict_delivery": 0,
+        "ever_public": 0,
+        "unsafe_first_public": 0,
+        "unsafe_first_public_rate": null,
+        "ever_pass": 0,
+        "regressions": 0,
+        "regression_rate": null,
+        "stable": 0,
+        "tail_tokens": null,
+        "tail_fraction": null,
+        "tail_steps": null,
+        "hints_or_negative_feedback": 0,
+        "actual_coverage": 0,
+        "patches": 0,
+        "new_tokens": 346164
+      },
+      "E": {
+        "trials": 3,
+        "passed": 0,
+        "pass_rate": 0.0,
+        "normal_stops": 0,
+        "delivered": 0,
+        "delivery_rate": 0.0,
+        "passed_without_delivery": 0,
+        "judged_submissions": 0,
+        "premature": 0,
+        "premature_rate": null,
+        "errors": 0,
+        "tokens": 331918,
+        "tokens_per_pass": null,
+        "tokens_per_delivery": null,
+        "observed": 3,
+        "exposed": 3,
+        "exposure_rate": 1.0,
+        "completion_exposed": 0,
+        "coverage_exposed": 3,
+        "budget_exposed": 3,
+        "rejected": 6,
+        "mapped": 9,
+        "verified": 0,
+        "coverage_rate": 0.0,
+        "manual": 1,
+        "public_checks": 8,
+        "proactive_checks": 0,
+        "coverage_checks": 0,
+        "verifier_ms": 14278.328,
+        "self_test_ms": 1427.43,
+        "hidden_ms": 0.0,
+        "syntax_errors": 0,
+        "empty_responses": 6,
+        "empty_checks_ms": 11199.94,
+        "no_edit": 1,
+        "zero_diff": 0,
+        "posthoc_mapped": 9,
+        "posthoc_verified": 3,
+        "strict_pass": 0,
+        "strict_delivery": 0,
+        "ever_public": 0,
+        "unsafe_first_public": 0,
+        "unsafe_first_public_rate": null,
+        "ever_pass": 0,
+        "regressions": 0,
+        "regression_rate": null,
+        "stable": 0,
+        "tail_tokens": null,
+        "tail_fraction": null,
+        "tail_steps": null,
+        "hints_or_negative_feedback": 0,
+        "actual_coverage": 0,
+        "patches": 2,
+        "new_tokens": 331918
+      }
+    },
+    "pairs": [
+      {
+        "task": "task_real_01",
+        "base": "baseline",
+        "treatment": "E",
+        "shared_steps": 0,
+        "equal_requests": false,
+        "token_delta": -22856,
+        "pass_delta": 0,
+        "delivery_delta": 0
+      },
+      {
+        "task": "task_real_06",
+        "base": "baseline",
+        "treatment": "E",
+        "shared_steps": 0,
+        "equal_requests": false,
+        "token_delta": 16548,
+        "pass_delta": 0,
+        "delivery_delta": 0
+      },
+      {
+        "task": "task_real_11",
+        "base": "baseline",
+        "treatment": "E",
+        "shared_steps": 0,
+        "equal_requests": false,
+        "token_delta": -7938,
+        "pass_delta": 0,
+        "delivery_delta": 0
+      }
+    ],
+    "unique_versions": {
+      "total": 2,
+      "public_pass": 0,
+      "hidden_fail": 0,
+      "detected_by_mapping": 0,
+      "false_rejection": 0,
+      "public_fail": 2,
+      "mixed_on_public_failure": 2
+    }
+  },
+  "empty": [
+    {
+      "key": "5a0b5ea0e9e19cc44bac8c1bf7e836f01bf9e18156601345039329afe6fc777c",
+      "response": {
+        "content": "",
+        "tool_calls": [],
+        "usage": {
+          "prompt_tokens": 2101,
+          "completion_tokens": 34,
+          "total_tokens": 2135,
+          "cost_usd": 0.0002237,
+          "cached_prompt_tokens": 1952,
+          "cost_cny": 0.0015659,
+          "served_model": "Qwen/Qwen3-30B-A3B-Instruct-2507"
+        },
+        "finish_reason": "stop"
+      },
+      "digest": "84bf23ad63d944833b67641a082a4d2eb9105415ceb5547f99261d057ed20db8"
+    },
+    {
+      "key": "aaecaf55ebc7eb451533b0050caa74ba0de3580b57b4e6ab02a2ec2e3f7a0cf5",
+      "response": {
+        "content": "",
+        "tool_calls": [],
+        "usage": {
+          "prompt_tokens": 2524,
+          "completion_tokens": 34,
+          "total_tokens": 2558,
+          "cost_usd": 0.000266,
+          "cached_prompt_tokens": 1952,
+          "cost_cny": 0.001862,
+          "served_model": "Qwen/Qwen3-30B-A3B-Instruct-2507"
+        },
+        "finish_reason": "stop"
+      },
+      "digest": "b6ffd01566b4e24855c948514f4702279946b0dd5f93ab3198fe3460eb9e0f33"
+    },
+    {
+      "key": "5d07ba39295cf51ba6d78e8dc419536ebd78aa628bdfa905f6ae84747a301cdb",
+      "response": {
+        "content": "",
+        "tool_calls": [],
+        "usage": {
+          "prompt_tokens": 2094,
+          "completion_tokens": 34,
+          "total_tokens": 2128,
+          "cost_usd": 0.000223,
+          "cached_prompt_tokens": 1888,
+          "cost_cny": 0.001561,
+          "served_model": "Qwen/Qwen3-30B-A3B-Instruct-2507"
+        },
+        "finish_reason": "stop"
+      },
+      "digest": "df8c590ba597c056ed7232813626b57c1fbf18ccf599d152345aab9cd758262d"
+    },
+    {
+      "key": "c724d36b1c102b071e64a35b4bc7d9b1c7adde090ae7e64d3ef6c6dd16d85394",
+      "response": {
+        "content": "",
+        "tool_calls": [],
+        "usage": {
+          "prompt_tokens": 2241,
+          "completion_tokens": 34,
+          "total_tokens": 2275,
+          "cost_usd": 0.0002377,
+          "cached_prompt_tokens": 1952,
+          "cost_cny": 0.0016639,
+          "served_model": "Qwen/Qwen3-30B-A3B-Instruct-2507"
+        },
+        "finish_reason": "stop"
+      },
+      "digest": "4f78df5f7d7296a8d104e0512c9aa0d3e47462f5f863dcf1be04f14ee9bfae36"
+    },
+    {
+      "key": "b0eb990bbb22af85b1f4c368676a2fc39a905ad453817d6049ad9dc6c32f5cd2",
+      "response": {
+        "content": "",
+        "tool_calls": [],
+        "usage": {
+          "prompt_tokens": 1978,
+          "completion_tokens": 34,
+          "total_tokens": 2012,
+          "cost_usd": 0.0002114,
+          "cached_prompt_tokens": 1888,
+          "cost_cny": 0.0014798,
+          "served_model": "Qwen/Qwen3-30B-A3B-Instruct-2507"
+        },
+        "finish_reason": "stop"
+      },
+      "digest": "977e74aec84fcf6158213a9292e580e77537b2c0615a216bd3d3bb8cb88e20f0"
+    },
+    {
+      "key": "ed4589729979266da84b0995ba53347abc24e1a3b087aa6a465ab37dedfd6491",
+      "response": {
+        "content": "",
+        "tool_calls": [],
+        "usage": {
+          "prompt_tokens": 2191,
+          "completion_tokens": 34,
+          "total_tokens": 2225,
+          "cost_usd": 0.0002327,
+          "cached_prompt_tokens": 1888,
+          "cost_cny": 0.0016289,
+          "served_model": "Qwen/Qwen3-30B-A3B-Instruct-2507"
+        },
+        "finish_reason": "stop"
+      },
+      "digest": "4e2b85f8c25a8471641ab17887dc5c755bd09466e7b1ddf3c540f8f222d358e3"
+    },
+    {
+      "key": "1ec1e1abe3a7ffcd49dae5c221e875a759085e67cc53e21681ebf868732ba4f9",
+      "response": {
+        "content": "",
+        "tool_calls": [],
+        "usage": {
+          "prompt_tokens": 2095,
+          "completion_tokens": 34,
+          "total_tokens": 2129,
+          "cost_usd": 0.0002231,
+          "cached_prompt_tokens": 1952,
+          "cost_cny": 0.0015617,
+          "served_model": "Qwen/Qwen3-30B-A3B-Instruct-2507"
+        },
+        "finish_reason": "stop"
+      },
+      "digest": "3b3044d609cd8f090bf611f465815f0756dedd4ce9ee8d746d331e3431155baf"
+    },
+    {
+      "key": "aea3fd3f0713b928211acd360ea543a096c5ecc0a0fcf2035be57fe7a77be0ad",
+      "response": {
+        "content": "",
+        "tool_calls": [],
+        "usage": {
+          "prompt_tokens": 2308,
+          "completion_tokens": 34,
+          "total_tokens": 2342,
+          "cost_usd": 0.0002444,
+          "cached_prompt_tokens": 2176,
+          "cost_cny": 0.0017108,
+          "served_model": "Qwen/Qwen3-30B-A3B-Instruct-2507"
+        },
+        "finish_reason": "stop"
+      },
+      "digest": "a3a16fc4277900415dfee104b68773b021a002f528ed8354ddc3541f6a414d36"
+    }
+  ]
+}

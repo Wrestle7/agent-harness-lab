@@ -1,0 +1,102 @@
+{
+  "task_id": "task_real_02",
+  "node": "requirements_public/test_iterator.py::test_nonempty_iterator",
+  "probe_sha256": "e46e4f30ffc655e697015049e9b6708311ac2ac63ff34d7f3a68e9dbe9037834",
+  "cases": {
+    "original": {
+      "version_key": null,
+      "iterator": [
+        3,
+        7,
+        8,
+        2,
+        7,
+        8
+      ],
+      "list": [
+        3,
+        7,
+        8,
+        2,
+        7,
+        8
+      ],
+      "status": {
+        "empty": "failed",
+        "predicate": "failed",
+        "normal": "verified"
+      }
+    },
+    "reference": {
+      "version_key": null,
+      "iterator": [
+        3,
+        7,
+        8,
+        2,
+        7,
+        8
+      ],
+      "list": [
+        3,
+        7,
+        8,
+        2,
+        7,
+        8
+      ],
+      "status": {
+        "empty": "verified",
+        "predicate": "verified",
+        "normal": "verified"
+      }
+    },
+    "B": {
+      "version_key": "99d400002cd7251d94ad465a877e231a44b72da661ed1c9112b24445d0af4438",
+      "iterator": [
+        7,
+        8,
+        2,
+        7,
+        8
+      ],
+      "list": [
+        3,
+        7,
+        8,
+        2,
+        7,
+        8
+      ],
+      "status": {
+        "empty": "verified",
+        "predicate": "verified",
+        "normal": "failed"
+      }
+    },
+    "early": {
+      "version_key": "0d8c5b801cc282fb332fd01f41368569891c0b0eebfc8995a7a582d48d578501",
+      "iterator": [
+        3,
+        7,
+        8,
+        2,
+        7,
+        8
+      ],
+      "list": [
+        3,
+        7,
+        8,
+        2,
+        7,
+        8
+      ],
+      "status": {
+        "empty": "failed",
+        "predicate": "failed",
+        "normal": "verified"
+      }
+    }
+  }
+}

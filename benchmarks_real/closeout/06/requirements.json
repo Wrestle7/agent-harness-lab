@@ -1,0 +1,5 @@
+[
+  {"id":"tag","text":"直接解析逐段拒绝非法标识符并抛出 InvalidTag","tests":["requirements_public/test_requirements.py::test_tag_domain_error"]},
+  {"id":"wheel","text":"wheel 入口对非法解释器抛出 InvalidWheelFilename","tests":["requirements_public/test_requirements.py::test_wheel_domain_error"]},
+  {"id":"valid","text":"两个入口均保留合法自定义解释器","tests":["requirements_public/test_requirements.py::test_valid_custom_segments"]}
+]

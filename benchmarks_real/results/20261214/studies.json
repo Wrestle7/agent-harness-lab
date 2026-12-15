@@ -1,0 +1,2280 @@
+{
+  "progress": {
+    "study": "progress",
+    "code_sha256": "b7cb6a79a5e01ec6417115f46aaabd51e1da95d7358ab4223696dcdeb4ea783d",
+    "model": "deepseek-chat",
+    "seed": 1124,
+    "n": 96,
+    "rechecked": 86,
+    "patches": 86,
+    "arms": {
+      "off": {
+        "n": 48,
+        "passed": 23,
+        "completed": 18,
+        "public": 30,
+        "tokens": 13879537,
+        "steps": 957,
+        "generated": 128285,
+        "patch": 39,
+        "edit_tokens": 35763,
+        "repeat_edit_tokens": 17120,
+        "reminders": 0,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "child_tokens": 0,
+        "child_steps": 0,
+        "child_calls": 0,
+        "no_edit": 9,
+        "median_first_edit": 10,
+        "estimated_usd": 3.853952,
+        "median_sec": 32.597,
+        "observations": {
+          "PASS": 18,
+          "LOOP_THRASHING": 5,
+          "MAX_STEPS_EXHAUSTED": 18,
+          "HIDDEN_TESTS_FAILED": 7
+        },
+        "calls": {
+          "list_files": 68,
+          "grep": 374,
+          "read_file": 569,
+          "edit_file": 114,
+          "run_pytest": 227
+        },
+        "failures": {
+          "run_pytest": 94,
+          "edit_file": 6,
+          "list_files": 1,
+          "read_file": 2
+        }
+      },
+      "on": {
+        "n": 48,
+        "passed": 33,
+        "completed": 26,
+        "public": 39,
+        "tokens": 14007505,
+        "steps": 989,
+        "generated": 133454,
+        "patch": 47,
+        "edit_tokens": 39846,
+        "repeat_edit_tokens": 17809,
+        "reminders": 16,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "child_tokens": 0,
+        "child_steps": 0,
+        "child_calls": 0,
+        "no_edit": 1,
+        "median_first_edit": 10,
+        "estimated_usd": 3.892793,
+        "median_sec": 52.724,
+        "observations": {
+          "PASS": 26,
+          "MAX_STEPS_EXHAUSTED": 14,
+          "HIDDEN_TESTS_FAILED": 6,
+          "LOOP_THRASHING": 2
+        },
+        "calls": {
+          "list_files": 66,
+          "grep": 324,
+          "read_file": 518,
+          "edit_file": 130,
+          "run_pytest": 311,
+          "update_plan": 3
+        },
+        "failures": {
+          "run_pytest": 122,
+          "edit_file": 3
+        }
+      }
+    },
+    "pairs": {
+      "on": {
+        "baseline": "off",
+        "wins": 11,
+        "losses": 1,
+        "ties": 36,
+        "improved_tasks": 8,
+        "worse_tasks": 1,
+        "token_delta": 127968
+      }
+    },
+    "per_task": {
+      "task_real_01": {
+        "off": 2,
+        "on": 3
+      },
+      "task_real_02": {
+        "off": 0,
+        "on": 1
+      },
+      "task_real_03": {
+        "off": 2,
+        "on": 3
+      },
+      "task_real_04": {
+        "off": 3,
+        "on": 3
+      },
+      "task_real_05": {
+        "off": 0,
+        "on": 0
+      },
+      "task_real_06": {
+        "off": 3,
+        "on": 3
+      },
+      "task_real_07": {
+        "off": 1,
+        "on": 3
+      },
+      "task_real_08": {
+        "off": 1,
+        "on": 3
+      },
+      "task_real_09": {
+        "off": 0,
+        "on": 1
+      },
+      "task_real_10": {
+        "off": 1,
+        "on": 1
+      },
+      "task_real_11": {
+        "off": 2,
+        "on": 3
+      },
+      "task_real_12": {
+        "off": 1,
+        "on": 3
+      },
+      "task_real_13": {
+        "off": 1,
+        "on": 0
+      },
+      "task_real_14": {
+        "off": 3,
+        "on": 3
+      },
+      "task_real_15": {
+        "off": 0,
+        "on": 0
+      },
+      "task_real_16": {
+        "off": 3,
+        "on": 3
+      }
+    }
+  },
+  "fold": {
+    "study": "fold",
+    "code_sha256": "5fe280586212ef01d6e8078127ec6bfe97a583578d798f2a99e39436c295e34d",
+    "model": "deepseek-chat",
+    "seed": 1124,
+    "n": 18,
+    "rechecked": 18,
+    "patches": 18,
+    "arms": {
+      "off": {
+        "n": 6,
+        "passed": 6,
+        "completed": 6,
+        "public": 6,
+        "tokens": 480412,
+        "steps": 66,
+        "generated": 19270,
+        "patch": 6,
+        "edit_tokens": 13247,
+        "repeat_edit_tokens": 2297,
+        "reminders": 0,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "child_tokens": 0,
+        "child_steps": 0,
+        "child_calls": 0,
+        "no_edit": 0,
+        "median_first_edit": 5.0,
+        "estimated_usd": 0.145705,
+        "median_sec": 22.771,
+        "observations": {
+          "PASS": 6
+        },
+        "calls": {
+          "list_files": 6,
+          "read_file": 42,
+          "run_pytest": 20,
+          "edit_file": 28
+        },
+        "failures": {
+          "run_pytest": 11
+        }
+      },
+      "preview": {
+        "n": 6,
+        "passed": 4,
+        "completed": 4,
+        "public": 4,
+        "tokens": 402925,
+        "steps": 69,
+        "generated": 16355,
+        "patch": 6,
+        "edit_tokens": 11009,
+        "repeat_edit_tokens": 2504,
+        "reminders": 0,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "child_tokens": 0,
+        "child_steps": 0,
+        "child_calls": 0,
+        "no_edit": 0,
+        "median_first_edit": 4.0,
+        "estimated_usd": 0.122364,
+        "median_sec": 19.522,
+        "observations": {
+          "PASS": 4,
+          "LOOP_THRASHING": 2
+        },
+        "calls": {
+          "list_files": 6,
+          "read_file": 49,
+          "run_pytest": 15,
+          "edit_file": 28,
+          "grep": 1
+        },
+        "failures": {
+          "run_pytest": 11
+        }
+      },
+      "snapshot": {
+        "n": 6,
+        "passed": 6,
+        "completed": 6,
+        "public": 6,
+        "tokens": 386829,
+        "steps": 61,
+        "generated": 16400,
+        "patch": 6,
+        "edit_tokens": 11593,
+        "repeat_edit_tokens": 2231,
+        "reminders": 0,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "child_tokens": 0,
+        "child_steps": 0,
+        "child_calls": 0,
+        "no_edit": 0,
+        "median_first_edit": 4.5,
+        "estimated_usd": 0.118056,
+        "median_sec": 18.461,
+        "observations": {
+          "PASS": 6
+        },
+        "calls": {
+          "list_files": 6,
+          "read_file": 33,
+          "run_pytest": 17,
+          "edit_file": 30
+        },
+        "failures": {
+          "run_pytest": 8
+        }
+      }
+    },
+    "pairs": {
+      "preview": {
+        "baseline": "off",
+        "wins": 0,
+        "losses": 2,
+        "ties": 4,
+        "improved_tasks": 0,
+        "worse_tasks": 1,
+        "token_delta": -77487
+      },
+      "snapshot": {
+        "baseline": "off",
+        "wins": 0,
+        "losses": 0,
+        "ties": 6,
+        "improved_tasks": 0,
+        "worse_tasks": 0,
+        "token_delta": -93583
+      }
+    },
+    "per_task": {
+      "task_09_kv_transaction": {
+        "off": 3,
+        "preview": 1,
+        "snapshot": 3
+      },
+      "task_10_mini_orm_query": {
+        "off": 3,
+        "preview": 3,
+        "snapshot": 3
+      }
+    }
+  },
+  "transfer": {
+    "study": "transfer",
+    "code_sha256": "5fe280586212ef01d6e8078127ec6bfe97a583578d798f2a99e39436c295e34d",
+    "model": "deepseek-chat",
+    "seed": 1124,
+    "n": 54,
+    "rechecked": 52,
+    "patches": 52,
+    "arms": {
+      "off": {
+        "n": 18,
+        "passed": 18,
+        "completed": 18,
+        "public": 18,
+        "tokens": 854984,
+        "steps": 146,
+        "generated": 30640,
+        "patch": 18,
+        "edit_tokens": 19116,
+        "repeat_edit_tokens": 1848,
+        "reminders": 0,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "child_tokens": 0,
+        "child_steps": 0,
+        "child_calls": 0,
+        "no_edit": 0,
+        "median_first_edit": 4.0,
+        "estimated_usd": 0.256277,
+        "median_sec": 13.364,
+        "observations": {
+          "PASS": 18
+        },
+        "calls": {
+          "list_files": 18,
+          "read_file": 84,
+          "edit_file": 58,
+          "run_pytest": 39,
+          "update_plan": 2
+        },
+        "failures": {
+          "run_pytest": 14
+        }
+      },
+      "preview": {
+        "n": 18,
+        "passed": 17,
+        "completed": 17,
+        "public": 17,
+        "tokens": 826189,
+        "steps": 166,
+        "generated": 30079,
+        "patch": 17,
+        "edit_tokens": 17622,
+        "repeat_edit_tokens": 2722,
+        "reminders": 0,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "child_tokens": 0,
+        "child_steps": 0,
+        "child_calls": 0,
+        "no_edit": 1,
+        "median_first_edit": 4,
+        "estimated_usd": 0.248037,
+        "median_sec": 13.54,
+        "observations": {
+          "PASS": 17,
+          "LOOP_THRASHING": 1
+        },
+        "calls": {
+          "list_files": 18,
+          "read_file": 117,
+          "edit_file": 59,
+          "run_pytest": 29
+        },
+        "failures": {
+          "run_pytest": 10
+        }
+      },
+      "snapshot": {
+        "n": 18,
+        "passed": 17,
+        "completed": 17,
+        "public": 17,
+        "tokens": 699345,
+        "steps": 137,
+        "generated": 27486,
+        "patch": 17,
+        "edit_tokens": 16431,
+        "repeat_edit_tokens": 2078,
+        "reminders": 0,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "child_tokens": 0,
+        "child_steps": 0,
+        "child_calls": 0,
+        "no_edit": 1,
+        "median_first_edit": 5,
+        "estimated_usd": 0.211637,
+        "median_sec": 12.672,
+        "observations": {
+          "PASS": 17,
+          "LOOP_THRASHING": 1
+        },
+        "calls": {
+          "list_files": 18,
+          "read_file": 91,
+          "edit_file": 57,
+          "run_pytest": 29
+        },
+        "failures": {
+          "run_pytest": 12
+        }
+      }
+    },
+    "pairs": {
+      "preview": {
+        "baseline": "off",
+        "wins": 0,
+        "losses": 1,
+        "ties": 17,
+        "improved_tasks": 0,
+        "worse_tasks": 1,
+        "token_delta": -28795
+      },
+      "snapshot": {
+        "baseline": "off",
+        "wins": 0,
+        "losses": 1,
+        "ties": 17,
+        "improved_tasks": 0,
+        "worse_tasks": 1,
+        "token_delta": -155639
+      }
+    },
+    "per_task": {
+      "task_01_rate_limiter": {
+        "off": 1,
+        "preview": 1,
+        "snapshot": 1
+      },
+      "task_02_ini_parser": {
+        "off": 1,
+        "preview": 1,
+        "snapshot": 1
+      },
+      "task_03_lru_cache": {
+        "off": 1,
+        "preview": 1,
+        "snapshot": 1
+      },
+      "task_04_cart_discount": {
+        "off": 1,
+        "preview": 1,
+        "snapshot": 1
+      },
+      "task_05_task_dag": {
+        "off": 1,
+        "preview": 1,
+        "snapshot": 1
+      },
+      "task_06_invoice_ledger": {
+        "off": 1,
+        "preview": 1,
+        "snapshot": 1
+      },
+      "task_07_event_bus": {
+        "off": 1,
+        "preview": 1,
+        "snapshot": 1
+      },
+      "task_08_cron_matcher": {
+        "off": 1,
+        "preview": 1,
+        "snapshot": 1
+      },
+      "task_11_workflow_retry": {
+        "off": 1,
+        "preview": 1,
+        "snapshot": 1
+      },
+      "task_12_template_engine": {
+        "off": 1,
+        "preview": 0,
+        "snapshot": 0
+      },
+      "task_13_semver_resolver": {
+        "off": 1,
+        "preview": 1,
+        "snapshot": 1
+      },
+      "task_14_circuit_breaker": {
+        "off": 1,
+        "preview": 1,
+        "snapshot": 1
+      },
+      "task_15_trie_autocomplete": {
+        "off": 1,
+        "preview": 1,
+        "snapshot": 1
+      },
+      "task_16_csv_stream_join": {
+        "off": 1,
+        "preview": 1,
+        "snapshot": 1
+      },
+      "task_17_http_router": {
+        "off": 1,
+        "preview": 1,
+        "snapshot": 1
+      },
+      "task_18_state_machine_dsl": {
+        "off": 1,
+        "preview": 1,
+        "snapshot": 1
+      },
+      "task_19_patch_diff_engine": {
+        "off": 1,
+        "preview": 1,
+        "snapshot": 1
+      },
+      "task_20_mini_spreadsheet": {
+        "off": 1,
+        "preview": 1,
+        "snapshot": 1
+      }
+    }
+  },
+  "window": {
+    "study": "window",
+    "code_sha256": "84d4b47372cfd9d3b92f33840a074c08d58d3e38ef9d49f2164920839ae9e92d",
+    "model": "deepseek-chat",
+    "seed": 1124,
+    "n": 18,
+    "rechecked": 16,
+    "patches": 16,
+    "arms": {
+      "snapshot": {
+        "n": 9,
+        "passed": 6,
+        "completed": 6,
+        "public": 6,
+        "tokens": 674196,
+        "steps": 103,
+        "generated": 22474,
+        "patch": 7,
+        "edit_tokens": 13961,
+        "repeat_edit_tokens": 2890,
+        "reminders": 0,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "child_tokens": 0,
+        "child_steps": 0,
+        "child_calls": 0,
+        "no_edit": 2,
+        "median_first_edit": 5,
+        "estimated_usd": 0.200686,
+        "median_sec": 18.43,
+        "observations": {
+          "PASS": 6,
+          "LOOP_THRASHING": 3
+        },
+        "calls": {
+          "list_files": 9,
+          "read_file": 83,
+          "run_pytest": 18,
+          "edit_file": 39,
+          "update_plan": 2
+        },
+        "failures": {
+          "run_pytest": 10
+        }
+      },
+      "adaptive": {
+        "n": 9,
+        "passed": 9,
+        "completed": 9,
+        "public": 9,
+        "tokens": 826398,
+        "steps": 115,
+        "generated": 29468,
+        "patch": 9,
+        "edit_tokens": 20426,
+        "repeat_edit_tokens": 5494,
+        "reminders": 0,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "child_tokens": 0,
+        "child_steps": 0,
+        "child_calls": 0,
+        "no_edit": 0,
+        "median_first_edit": 5,
+        "estimated_usd": 0.247586,
+        "median_sec": 20.177,
+        "observations": {
+          "PASS": 9
+        },
+        "calls": {
+          "list_files": 9,
+          "read_file": 58,
+          "run_pytest": 25,
+          "edit_file": 51,
+          "update_plan": 6
+        },
+        "failures": {
+          "run_pytest": 14
+        }
+      }
+    },
+    "pairs": {
+      "adaptive": {
+        "baseline": "snapshot",
+        "wins": 3,
+        "losses": 0,
+        "ties": 6,
+        "improved_tasks": 2,
+        "worse_tasks": 0,
+        "token_delta": 152202
+      }
+    },
+    "per_task": {
+      "task_09_kv_transaction": {
+        "snapshot": 2,
+        "adaptive": 3
+      },
+      "task_10_mini_orm_query": {
+        "snapshot": 3,
+        "adaptive": 3
+      },
+      "task_12_template_engine": {
+        "snapshot": 1,
+        "adaptive": 3
+      }
+    }
+  },
+  "retrieval": {
+    "study": "retrieval",
+    "code_sha256": "034feb29c166ef43730383bab0901fa0458535079d8a9e9232d349f70a26b398",
+    "model": "deepseek-chat",
+    "seed": 1124,
+    "n": 16,
+    "rechecked": 15,
+    "patches": 15,
+    "arms": {
+      "off": {
+        "n": 4,
+        "passed": 4,
+        "completed": 2,
+        "public": 4,
+        "tokens": 1449431,
+        "steps": 87,
+        "generated": 10914,
+        "patch": 4,
+        "edit_tokens": 2516,
+        "repeat_edit_tokens": 911,
+        "reminders": 3,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "child_tokens": 0,
+        "child_steps": 0,
+        "child_calls": 0,
+        "no_edit": 0,
+        "median_first_edit": 14.0,
+        "estimated_usd": 0.400405,
+        "median_sec": 59.976,
+        "observations": {
+          "PASS": 2,
+          "MAX_STEPS_EXHAUSTED": 2
+        },
+        "calls": {
+          "list_files": 5,
+          "grep": 33,
+          "read_file": 51,
+          "edit_file": 11,
+          "run_pytest": 24
+        },
+        "failures": {
+          "run_pytest": 11
+        }
+      },
+      "map": {
+        "n": 4,
+        "passed": 4,
+        "completed": 3,
+        "public": 4,
+        "tokens": 1601598,
+        "steps": 89,
+        "generated": 12800,
+        "patch": 4,
+        "edit_tokens": 4133,
+        "repeat_edit_tokens": 1712,
+        "reminders": 3,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 3,
+        "child_tokens": 0,
+        "child_steps": 0,
+        "child_calls": 0,
+        "no_edit": 0,
+        "median_first_edit": 14.0,
+        "estimated_usd": 0.443055,
+        "median_sec": 70.941,
+        "observations": {
+          "PASS": 3,
+          "MAX_STEPS_EXHAUSTED": 1
+        },
+        "calls": {
+          "list_files": 4,
+          "repo_map": 2,
+          "read_file": 53,
+          "grep": 26,
+          "edit_file": 16,
+          "run_pytest": 27,
+          "update_plan": 2
+        },
+        "failures": {
+          "run_pytest": 10
+        }
+      },
+      "references": {
+        "n": 4,
+        "passed": 4,
+        "completed": 2,
+        "public": 4,
+        "tokens": 1693231,
+        "steps": 94,
+        "generated": 11714,
+        "patch": 4,
+        "edit_tokens": 3369,
+        "repeat_edit_tokens": 1527,
+        "reminders": 4,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 8,
+        "child_tokens": 0,
+        "child_steps": 0,
+        "child_calls": 0,
+        "no_edit": 0,
+        "median_first_edit": 14.5,
+        "estimated_usd": 0.466895,
+        "median_sec": 71.486,
+        "observations": {
+          "PASS": 2,
+          "MAX_STEPS_EXHAUSTED": 2
+        },
+        "calls": {
+          "list_files": 6,
+          "grep": 24,
+          "read_file": 48,
+          "edit_file": 13,
+          "run_pytest": 36
+        },
+        "failures": {
+          "run_pytest": 15
+        }
+      },
+      "hybrid": {
+        "n": 4,
+        "passed": 3,
+        "completed": 1,
+        "public": 3,
+        "tokens": 2055042,
+        "steps": 99,
+        "generated": 13141,
+        "patch": 3,
+        "edit_tokens": 3041,
+        "repeat_edit_tokens": 1906,
+        "reminders": 4,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 9,
+        "child_tokens": 0,
+        "child_steps": 0,
+        "child_calls": 0,
+        "no_edit": 1,
+        "median_first_edit": 14,
+        "estimated_usd": 0.565768,
+        "median_sec": 66.539,
+        "observations": {
+          "MAX_STEPS_EXHAUSTED": 2,
+          "LOOP_THRASHING": 1,
+          "PASS": 1
+        },
+        "calls": {
+          "read_file": 55,
+          "list_files": 4,
+          "grep": 41,
+          "edit_file": 8,
+          "run_pytest": 35
+        },
+        "failures": {
+          "run_pytest": 13
+        }
+      }
+    },
+    "pairs": {
+      "map": {
+        "baseline": "off",
+        "wins": 0,
+        "losses": 0,
+        "ties": 4,
+        "improved_tasks": 0,
+        "worse_tasks": 0,
+        "token_delta": 152167
+      },
+      "references": {
+        "baseline": "off",
+        "wins": 0,
+        "losses": 0,
+        "ties": 4,
+        "improved_tasks": 0,
+        "worse_tasks": 0,
+        "token_delta": 243800
+      },
+      "hybrid": {
+        "baseline": "off",
+        "wins": 0,
+        "losses": 1,
+        "ties": 3,
+        "improved_tasks": 0,
+        "worse_tasks": 1,
+        "token_delta": 605611
+      }
+    },
+    "per_task": {
+      "task_real_06": {
+        "off": 1,
+        "map": 1,
+        "references": 1,
+        "hybrid": 1
+      },
+      "task_real_07": {
+        "off": 1,
+        "map": 1,
+        "references": 1,
+        "hybrid": 1
+      },
+      "task_real_08": {
+        "off": 1,
+        "map": 1,
+        "references": 1,
+        "hybrid": 1
+      },
+      "task_real_10": {
+        "off": 1,
+        "map": 1,
+        "references": 1,
+        "hybrid": 0
+      }
+    }
+  },
+  "explore": {
+    "study": "explore",
+    "code_sha256": "0ed272297e19280f54fb678c0e0a322801872a8713dbf999943c59eb26889ea5",
+    "model": "deepseek-chat",
+    "seed": 1124,
+    "n": 16,
+    "rechecked": 12,
+    "patches": 12,
+    "arms": {
+      "single": {
+        "n": 8,
+        "passed": 6,
+        "completed": 3,
+        "public": 6,
+        "tokens": 3213342,
+        "steps": 179,
+        "generated": 19748,
+        "patch": 6,
+        "edit_tokens": 2827,
+        "repeat_edit_tokens": 797,
+        "reminders": 5,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "child_tokens": 0,
+        "child_steps": 0,
+        "child_calls": 0,
+        "no_edit": 2,
+        "median_first_edit": 13.5,
+        "estimated_usd": 0.883993,
+        "median_sec": 30.699,
+        "observations": {
+          "PASS": 3,
+          "MAX_STEPS_EXHAUSTED": 5
+        },
+        "calls": {
+          "list_files": 8,
+          "grep": 71,
+          "read_file": 120,
+          "edit_file": 13,
+          "run_pytest": 34
+        },
+        "failures": {
+          "run_pytest": 10
+        }
+      },
+      "explorer": {
+        "n": 8,
+        "passed": 6,
+        "completed": 4,
+        "public": 6,
+        "tokens": 2691034,
+        "steps": 191,
+        "generated": 32590,
+        "patch": 6,
+        "edit_tokens": 6588,
+        "repeat_edit_tokens": 2988,
+        "reminders": 6,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "child_tokens": 91110,
+        "child_steps": 32,
+        "child_calls": 48,
+        "no_edit": 2,
+        "median_first_edit": 13.0,
+        "estimated_usd": 0.753629,
+        "median_sec": 53.3,
+        "observations": {
+          "MAX_STEPS_EXHAUSTED": 4,
+          "PASS": 4
+        },
+        "calls": {
+          "list_files": 8,
+          "grep": 51,
+          "read_file": 111,
+          "edit_file": 26,
+          "run_pytest": 50
+        },
+        "failures": {
+          "run_pytest": 14
+        }
+      }
+    },
+    "pairs": {
+      "explorer": {
+        "baseline": "single",
+        "wins": 1,
+        "losses": 1,
+        "ties": 6,
+        "improved_tasks": 1,
+        "worse_tasks": 1,
+        "token_delta": -522308
+      }
+    },
+    "per_task": {
+      "task_real_06": {
+        "single": 2,
+        "explorer": 2
+      },
+      "task_real_07": {
+        "single": 2,
+        "explorer": 2
+      },
+      "task_real_08": {
+        "single": 2,
+        "explorer": 1
+      },
+      "task_real_10": {
+        "single": 0,
+        "explorer": 1
+      }
+    }
+  },
+  "memory": {
+    "study": "memory",
+    "code_sha256": "982b6057bbc7b9fd38db1b722a3896f84196b03cf517513cf1517e7a93d366d8",
+    "model": "deepseek-chat",
+    "seed": 1124,
+    "n": 12,
+    "rechecked": 11,
+    "patches": 11,
+    "arms": {
+      "without": {
+        "n": 6,
+        "passed": 4,
+        "completed": 4,
+        "public": 6,
+        "tokens": 2075871,
+        "steps": 109,
+        "generated": 15440,
+        "patch": 6,
+        "edit_tokens": 4315,
+        "repeat_edit_tokens": 1276,
+        "reminders": 2,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "child_tokens": 0,
+        "child_steps": 0,
+        "child_calls": 0,
+        "no_edit": 0,
+        "median_first_edit": 11.5,
+        "estimated_usd": 0.5733,
+        "median_sec": 37.061,
+        "observations": {
+          "PASS": 4,
+          "HIDDEN_TESTS_FAILED": 2
+        },
+        "calls": {
+          "list_files": 6,
+          "grep": 43,
+          "read_file": 76,
+          "edit_file": 17,
+          "run_pytest": 24
+        },
+        "failures": {
+          "run_pytest": 5
+        }
+      },
+      "with": {
+        "n": 6,
+        "passed": 4,
+        "completed": 4,
+        "public": 5,
+        "tokens": 1798959,
+        "steps": 104,
+        "generated": 11776,
+        "patch": 5,
+        "edit_tokens": 2532,
+        "repeat_edit_tokens": 633,
+        "reminders": 4,
+        "memory": 2,
+        "loaded": 0,
+        "ranked": 0,
+        "child_tokens": 0,
+        "child_steps": 0,
+        "child_calls": 0,
+        "no_edit": 1,
+        "median_first_edit": 13,
+        "estimated_usd": 0.495493,
+        "median_sec": 28.465,
+        "observations": {
+          "PASS": 4,
+          "HIDDEN_TESTS_FAILED": 1,
+          "MAX_STEPS_EXHAUSTED": 1
+        },
+        "calls": {
+          "list_files": 6,
+          "grep": 36,
+          "read_file": 75,
+          "edit_file": 12,
+          "run_pytest": 14
+        },
+        "failures": {
+          "run_pytest": 4
+        }
+      }
+    },
+    "pairs": {
+      "with": {
+        "baseline": "without",
+        "wins": 0,
+        "losses": 0,
+        "ties": 6,
+        "improved_tasks": 0,
+        "worse_tasks": 0,
+        "token_delta": -276912
+      }
+    },
+    "per_task": {
+      "task_real_06": {
+        "without": 2,
+        "with": 2
+      },
+      "task_real_10": {
+        "without": 0,
+        "with": 0
+      },
+      "task_real_16": {
+        "without": 2,
+        "with": 2
+      }
+    }
+  },
+  "skills": {
+    "study": "skills",
+    "code_sha256": "982b6057bbc7b9fd38db1b722a3896f84196b03cf517513cf1517e7a93d366d8",
+    "model": "deepseek-chat",
+    "seed": 1124,
+    "n": 8,
+    "rechecked": 8,
+    "patches": 8,
+    "arms": {
+      "off": {
+        "n": 4,
+        "passed": 2,
+        "completed": 2,
+        "public": 3,
+        "tokens": 364369,
+        "steps": 55,
+        "generated": 6714,
+        "patch": 4,
+        "edit_tokens": 1005,
+        "repeat_edit_tokens": 0,
+        "reminders": 0,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "child_tokens": 0,
+        "child_steps": 0,
+        "child_calls": 0,
+        "no_edit": 0,
+        "median_first_edit": 6.0,
+        "estimated_usd": 0.103952,
+        "median_sec": 33.462,
+        "observations": {
+          "HIDDEN_TESTS_FAILED": 1,
+          "LOOP_THRASHING": 1,
+          "PASS": 2
+        },
+        "calls": {
+          "list_files": 10,
+          "grep": 12,
+          "read_file": 41,
+          "run_pytest": 17,
+          "edit_file": 5
+        },
+        "failures": {
+          "run_pytest": 10,
+          "read_file": 2
+        }
+      },
+      "on": {
+        "n": 4,
+        "passed": 2,
+        "completed": 2,
+        "public": 4,
+        "tokens": 338496,
+        "steps": 52,
+        "generated": 6129,
+        "patch": 4,
+        "edit_tokens": 1461,
+        "repeat_edit_tokens": 220,
+        "reminders": 0,
+        "memory": 0,
+        "loaded": 4,
+        "ranked": 0,
+        "child_tokens": 0,
+        "child_steps": 0,
+        "child_calls": 0,
+        "no_edit": 0,
+        "median_first_edit": 5.5,
+        "estimated_usd": 0.096481,
+        "median_sec": 34.093,
+        "observations": {
+          "HIDDEN_TESTS_FAILED": 2,
+          "PASS": 2
+        },
+        "calls": {
+          "list_files": 4,
+          "load_skill": 4,
+          "read_file": 37,
+          "run_pytest": 16,
+          "edit_file": 10,
+          "grep": 5
+        },
+        "failures": {
+          "run_pytest": 7,
+          "read_file": 1,
+          "edit_file": 2
+        }
+      }
+    },
+    "pairs": {
+      "on": {
+        "baseline": "off",
+        "wins": 0,
+        "losses": 0,
+        "ties": 4,
+        "improved_tasks": 0,
+        "worse_tasks": 0,
+        "token_delta": -25873
+      }
+    },
+    "per_task": {
+      "task_real_15": {
+        "off": 0,
+        "on": 0
+      },
+      "task_real_16": {
+        "off": 2,
+        "on": 2
+      }
+    }
+  },
+  "recall": {
+    "study": "recall",
+    "code_sha256": "77a687b1cf5c485c50ae7f21291f843d880f19cdf50ae6af934a180f842add59",
+    "model": "deepseek-chat",
+    "seed": 1124,
+    "n": 12,
+    "rechecked": 11,
+    "patches": 11,
+    "arms": {
+      "without": {
+        "n": 6,
+        "passed": 4,
+        "completed": 4,
+        "public": 4,
+        "tokens": 1740065,
+        "steps": 102,
+        "generated": 13180,
+        "patch": 5,
+        "edit_tokens": 3143,
+        "repeat_edit_tokens": 789,
+        "reminders": 2,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "child_tokens": 0,
+        "child_steps": 0,
+        "child_calls": 0,
+        "no_edit": 1,
+        "median_first_edit": 10,
+        "estimated_usd": 0.480757,
+        "median_sec": 26.337,
+        "observations": {
+          "PASS": 4,
+          "MAX_STEPS_EXHAUSTED": 2
+        },
+        "calls": {
+          "list_files": 7,
+          "grep": 44,
+          "read_file": 75,
+          "edit_file": 15,
+          "run_pytest": 12
+        },
+        "failures": {
+          "run_pytest": 2,
+          "edit_file": 1
+        }
+      },
+      "tag_pairs": {
+        "n": 6,
+        "passed": 6,
+        "completed": 5,
+        "public": 6,
+        "tokens": 1576010,
+        "steps": 102,
+        "generated": 14367,
+        "patch": 6,
+        "edit_tokens": 5035,
+        "repeat_edit_tokens": 1635,
+        "reminders": 2,
+        "memory": 6,
+        "loaded": 0,
+        "ranked": 0,
+        "child_tokens": 0,
+        "child_steps": 0,
+        "child_calls": 0,
+        "no_edit": 0,
+        "median_first_edit": 10.5,
+        "estimated_usd": 0.437447,
+        "median_sec": 38.407,
+        "observations": {
+          "PASS": 5,
+          "MAX_STEPS_EXHAUSTED": 1
+        },
+        "calls": {
+          "list_files": 6,
+          "read_file": 56,
+          "grep": 31,
+          "edit_file": 21,
+          "run_pytest": 30
+        },
+        "failures": {
+          "edit_file": 1,
+          "run_pytest": 5
+        }
+      }
+    },
+    "pairs": {
+      "tag_pairs": {
+        "baseline": "without",
+        "wins": 2,
+        "losses": 0,
+        "ties": 4,
+        "improved_tasks": 1,
+        "worse_tasks": 0,
+        "token_delta": -164055
+      }
+    },
+    "per_task": {
+      "task_real_06": {
+        "without": 2,
+        "tag_pairs": 2
+      },
+      "task_real_10": {
+        "without": 0,
+        "tag_pairs": 2
+      },
+      "task_real_16": {
+        "without": 2,
+        "tag_pairs": 2
+      }
+    }
+  },
+  "edit": {
+    "study": "edit",
+    "code_sha256": "77a687b1cf5c485c50ae7f21291f843d880f19cdf50ae6af934a180f842add59",
+    "model": "deepseek-chat",
+    "seed": 1124,
+    "n": 18,
+    "rechecked": 18,
+    "patches": 18,
+    "arms": {
+      "minimal": {
+        "n": 9,
+        "passed": 8,
+        "completed": 8,
+        "public": 9,
+        "tokens": 801369,
+        "steps": 116,
+        "generated": 22215,
+        "patch": 9,
+        "edit_tokens": 14771,
+        "repeat_edit_tokens": 5143,
+        "reminders": 0,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "child_tokens": 0,
+        "child_steps": 0,
+        "child_calls": 0,
+        "no_edit": 0,
+        "median_first_edit": 5,
+        "estimated_usd": 0.234808,
+        "median_sec": 20.509,
+        "observations": {
+          "PASS": 8,
+          "HIDDEN_TESTS_FAILED": 1
+        },
+        "calls": {
+          "list_files": 9,
+          "read_file": 56,
+          "run_pytest": 29,
+          "edit_file": 47
+        },
+        "failures": {
+          "run_pytest": 17
+        }
+      },
+      "preview": {
+        "n": 9,
+        "passed": 7,
+        "completed": 7,
+        "public": 9,
+        "tokens": 627256,
+        "steps": 95,
+        "generated": 20941,
+        "patch": 9,
+        "edit_tokens": 13445,
+        "repeat_edit_tokens": 2507,
+        "reminders": 0,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "child_tokens": 0,
+        "child_steps": 0,
+        "child_calls": 0,
+        "no_edit": 0,
+        "median_first_edit": 5,
+        "estimated_usd": 0.18674,
+        "median_sec": 17.566,
+        "observations": {
+          "PASS": 7,
+          "HIDDEN_TESTS_FAILED": 2
+        },
+        "calls": {
+          "list_files": 9,
+          "read_file": 52,
+          "run_pytest": 25,
+          "edit_file": 37
+        },
+        "failures": {
+          "run_pytest": 10
+        }
+      }
+    },
+    "pairs": {
+      "preview": {
+        "baseline": "minimal",
+        "wins": 1,
+        "losses": 2,
+        "ties": 6,
+        "improved_tasks": 0,
+        "worse_tasks": 1,
+        "token_delta": -174113
+      }
+    },
+    "per_task": {
+      "task_11_workflow_retry": {
+        "minimal": 3,
+        "preview": 3
+      },
+      "task_13_semver_resolver": {
+        "minimal": 3,
+        "preview": 3
+      },
+      "task_19_patch_diff_engine": {
+        "minimal": 2,
+        "preview": 1
+      }
+    }
+  },
+  "holdout": {
+    "study": "holdout",
+    "code_sha256": "77a687b1cf5c485c50ae7f21291f843d880f19cdf50ae6af934a180f842add59",
+    "model": "deepseek-chat",
+    "seed": 1124,
+    "n": 24,
+    "rechecked": 19,
+    "patches": 19,
+    "arms": {
+      "off": {
+        "n": 12,
+        "passed": 6,
+        "completed": 2,
+        "public": 8,
+        "tokens": 4543375,
+        "steps": 267,
+        "generated": 33015,
+        "patch": 8,
+        "edit_tokens": 9610,
+        "repeat_edit_tokens": 5178,
+        "reminders": 0,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "child_tokens": 0,
+        "child_steps": 0,
+        "child_calls": 0,
+        "no_edit": 4,
+        "median_first_edit": 15.5,
+        "estimated_usd": 1.254114,
+        "median_sec": 30.245,
+        "observations": {
+          "LOOP_THRASHING": 3,
+          "MAX_STEPS_EXHAUSTED": 5,
+          "HIDDEN_TESTS_FAILED": 2,
+          "PASS": 2
+        },
+        "calls": {
+          "list_files": 12,
+          "grep": 110,
+          "read_file": 157,
+          "run_pytest": 39,
+          "update_plan": 1,
+          "edit_file": 20
+        },
+        "failures": {
+          "run_pytest": 15,
+          "edit_file": 4
+        }
+      },
+      "on": {
+        "n": 12,
+        "passed": 9,
+        "completed": 8,
+        "public": 11,
+        "tokens": 4753195,
+        "steps": 273,
+        "generated": 30183,
+        "patch": 11,
+        "edit_tokens": 6144,
+        "repeat_edit_tokens": 1742,
+        "reminders": 9,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "child_tokens": 0,
+        "child_steps": 0,
+        "child_calls": 0,
+        "no_edit": 1,
+        "median_first_edit": 14,
+        "estimated_usd": 1.308415,
+        "median_sec": 44.998,
+        "observations": {
+          "PASS": 8,
+          "MAX_STEPS_EXHAUSTED": 2,
+          "HIDDEN_TESTS_FAILED": 2
+        },
+        "calls": {
+          "list_files": 12,
+          "run_pytest": 61,
+          "read_file": 163,
+          "grep": 72,
+          "edit_file": 20
+        },
+        "failures": {
+          "run_pytest": 19
+        }
+      }
+    },
+    "pairs": {
+      "on": {
+        "baseline": "off",
+        "wins": 4,
+        "losses": 1,
+        "ties": 7,
+        "improved_tasks": 1,
+        "worse_tasks": 0,
+        "token_delta": 209820
+      }
+    },
+    "per_task": {
+      "task_real_17": {
+        "off": 0,
+        "on": 3
+      },
+      "task_real_18": {
+        "off": 1,
+        "on": 1
+      },
+      "task_real_19": {
+        "off": 2,
+        "on": 2
+      },
+      "task_real_20": {
+        "off": 3,
+        "on": 3
+      }
+    }
+  },
+  "guard": {
+    "study": "guard",
+    "code_sha256": "388661e2bf41781f00a1afa065aa5f602c5077369b9885c0d54391dc04d0e969",
+    "model": "deepseek-chat",
+    "seed": 1124,
+    "n": 18,
+    "rechecked": 15,
+    "patches": 15,
+    "arms": {
+      "file": {
+        "n": 9,
+        "passed": 3,
+        "completed": 3,
+        "public": 3,
+        "tokens": 944456,
+        "steps": 152,
+        "generated": 20187,
+        "patch": 6,
+        "edit_tokens": 9733,
+        "repeat_edit_tokens": 2929,
+        "reminders": 2,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "child_tokens": 0,
+        "child_steps": 0,
+        "child_calls": 0,
+        "no_edit": 3,
+        "median_first_edit": 7.5,
+        "estimated_usd": 0.271758,
+        "median_sec": 13.086,
+        "observations": {
+          "LOOP_THRASHING": 6,
+          "PASS": 3
+        },
+        "calls": {
+          "list_files": 9,
+          "read_file": 125,
+          "run_pytest": 15,
+          "edit_file": 33,
+          "update_plan": 4
+        },
+        "failures": {
+          "run_pytest": 11
+        }
+      },
+      "range": {
+        "n": 9,
+        "passed": 7,
+        "completed": 7,
+        "public": 7,
+        "tokens": 1305826,
+        "steps": 189,
+        "generated": 29370,
+        "patch": 9,
+        "edit_tokens": 15446,
+        "repeat_edit_tokens": 3956,
+        "reminders": 4,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "child_tokens": 0,
+        "child_steps": 0,
+        "child_calls": 0,
+        "no_edit": 0,
+        "median_first_edit": 12,
+        "estimated_usd": 0.37695,
+        "median_sec": 18.825,
+        "observations": {
+          "LOOP_THRASHING": 2,
+          "PASS": 7
+        },
+        "calls": {
+          "list_files": 9,
+          "read_file": 128,
+          "run_pytest": 22,
+          "edit_file": 49,
+          "update_plan": 8
+        },
+        "failures": {
+          "run_pytest": 13,
+          "edit_file": 1
+        }
+      }
+    },
+    "pairs": {
+      "range": {
+        "baseline": "file",
+        "wins": 4,
+        "losses": 0,
+        "ties": 5,
+        "improved_tasks": 2,
+        "worse_tasks": 0,
+        "token_delta": 361370
+      }
+    },
+    "per_task": {
+      "task_09_kv_transaction": {
+        "file": 0,
+        "range": 1
+      },
+      "task_10_mini_orm_query": {
+        "file": 3,
+        "range": 3
+      },
+      "task_12_template_engine": {
+        "file": 0,
+        "range": 3
+      }
+    }
+  },
+  "release_small": {
+    "study": "release_small",
+    "code_sha256": "388661e2bf41781f00a1afa065aa5f602c5077369b9885c0d54391dc04d0e969",
+    "model": "deepseek-chat",
+    "seed": 1124,
+    "n": 40,
+    "rechecked": 40,
+    "patches": 40,
+    "arms": {
+      "current": {
+        "n": 20,
+        "passed": 18,
+        "completed": 18,
+        "public": 19,
+        "tokens": 1425232,
+        "steps": 254,
+        "generated": 40938,
+        "patch": 20,
+        "edit_tokens": 22123,
+        "repeat_edit_tokens": 4560,
+        "reminders": 1,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "child_tokens": 0,
+        "child_steps": 0,
+        "child_calls": 0,
+        "no_edit": 0,
+        "median_first_edit": 5.0,
+        "estimated_usd": 0.418791,
+        "median_sec": 13.186,
+        "observations": {
+          "PASS": 18,
+          "LOOP_THRASHING": 1,
+          "HIDDEN_TESTS_FAILED": 1
+        },
+        "calls": {
+          "list_files": 19,
+          "read_file": 162,
+          "edit_file": 74,
+          "run_pytest": 49,
+          "grep": 1,
+          "update_plan": 5
+        },
+        "failures": {
+          "run_pytest": 22
+        }
+      },
+      "candidate": {
+        "n": 20,
+        "passed": 20,
+        "completed": 20,
+        "public": 20,
+        "tokens": 1163194,
+        "steps": 194,
+        "generated": 39457,
+        "patch": 20,
+        "edit_tokens": 23142,
+        "repeat_edit_tokens": 4685,
+        "reminders": 0,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "child_tokens": 0,
+        "child_steps": 0,
+        "child_calls": 0,
+        "no_edit": 0,
+        "median_first_edit": 4.0,
+        "estimated_usd": 0.346812,
+        "median_sec": 11.262,
+        "observations": {
+          "PASS": 20
+        },
+        "calls": {
+          "list_files": 19,
+          "read_file": 98,
+          "edit_file": 72,
+          "run_pytest": 48,
+          "update_plan": 12
+        },
+        "failures": {
+          "run_pytest": 18
+        }
+      }
+    },
+    "pairs": {
+      "candidate": {
+        "baseline": "current",
+        "wins": 2,
+        "losses": 0,
+        "ties": 18,
+        "improved_tasks": 2,
+        "worse_tasks": 0,
+        "token_delta": -262038
+      }
+    },
+    "per_task": {
+      "task_01_rate_limiter": {
+        "current": 1,
+        "candidate": 1
+      },
+      "task_02_ini_parser": {
+        "current": 1,
+        "candidate": 1
+      },
+      "task_03_lru_cache": {
+        "current": 1,
+        "candidate": 1
+      },
+      "task_04_cart_discount": {
+        "current": 1,
+        "candidate": 1
+      },
+      "task_05_task_dag": {
+        "current": 1,
+        "candidate": 1
+      },
+      "task_06_invoice_ledger": {
+        "current": 1,
+        "candidate": 1
+      },
+      "task_07_event_bus": {
+        "current": 1,
+        "candidate": 1
+      },
+      "task_08_cron_matcher": {
+        "current": 1,
+        "candidate": 1
+      },
+      "task_09_kv_transaction": {
+        "current": 0,
+        "candidate": 1
+      },
+      "task_10_mini_orm_query": {
+        "current": 1,
+        "candidate": 1
+      },
+      "task_11_workflow_retry": {
+        "current": 1,
+        "candidate": 1
+      },
+      "task_12_template_engine": {
+        "current": 1,
+        "candidate": 1
+      },
+      "task_13_semver_resolver": {
+        "current": 1,
+        "candidate": 1
+      },
+      "task_14_circuit_breaker": {
+        "current": 1,
+        "candidate": 1
+      },
+      "task_15_trie_autocomplete": {
+        "current": 1,
+        "candidate": 1
+      },
+      "task_16_csv_stream_join": {
+        "current": 1,
+        "candidate": 1
+      },
+      "task_17_http_router": {
+        "current": 1,
+        "candidate": 1
+      },
+      "task_18_state_machine_dsl": {
+        "current": 0,
+        "candidate": 1
+      },
+      "task_19_patch_diff_engine": {
+        "current": 1,
+        "candidate": 1
+      },
+      "task_20_mini_spreadsheet": {
+        "current": 1,
+        "candidate": 1
+      }
+    }
+  },
+  "release_real": {
+    "study": "release_real",
+    "code_sha256": "388661e2bf41781f00a1afa065aa5f602c5077369b9885c0d54391dc04d0e969",
+    "model": "deepseek-chat",
+    "seed": 1124,
+    "n": 40,
+    "rechecked": 11,
+    "patches": 11,
+    "arms": {
+      "current": {
+        "n": 20,
+        "passed": 3,
+        "completed": 3,
+        "public": 3,
+        "tokens": 1411131,
+        "steps": 231,
+        "generated": 24106,
+        "patch": 6,
+        "edit_tokens": 3329,
+        "repeat_edit_tokens": 1426,
+        "reminders": 5,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "child_tokens": 0,
+        "child_steps": 0,
+        "child_calls": 0,
+        "no_edit": 14,
+        "median_first_edit": 6.0,
+        "estimated_usd": 0.401013,
+        "median_sec": 12.071,
+        "observations": {
+          "LOOP_THRASHING": 16,
+          "PASS": 3,
+          "MAX_STEPS_EXHAUSTED": 1
+        },
+        "calls": {
+          "list_files": 32,
+          "grep": 90,
+          "read_file": 152,
+          "edit_file": 10,
+          "run_pytest": 18
+        },
+        "failures": {
+          "run_pytest": 14,
+          "edit_file": 2
+        }
+      },
+      "candidate": {
+        "n": 20,
+        "passed": 3,
+        "completed": 2,
+        "public": 4,
+        "tokens": 1602682,
+        "steps": 247,
+        "generated": 25579,
+        "patch": 5,
+        "edit_tokens": 4004,
+        "repeat_edit_tokens": 1908,
+        "reminders": 5,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "child_tokens": 0,
+        "child_steps": 0,
+        "child_calls": 0,
+        "no_edit": 14,
+        "median_first_edit": 6.5,
+        "estimated_usd": 0.453955,
+        "median_sec": 12.867,
+        "observations": {
+          "LOOP_THRASHING": 14,
+          "MAX_STEPS_EXHAUSTED": 3,
+          "PASS": 2,
+          "HIDDEN_TESTS_FAILED": 1
+        },
+        "calls": {
+          "list_files": 33,
+          "grep": 90,
+          "read_file": 159,
+          "edit_file": 17,
+          "run_pytest": 29
+        },
+        "failures": {
+          "run_pytest": 17
+        }
+      }
+    },
+    "pairs": {
+      "candidate": {
+        "baseline": "current",
+        "wins": 1,
+        "losses": 1,
+        "ties": 18,
+        "improved_tasks": 1,
+        "worse_tasks": 1,
+        "token_delta": 191551
+      }
+    },
+    "per_task": {
+      "task_real_01": {
+        "current": 0,
+        "candidate": 0
+      },
+      "task_real_02": {
+        "current": 0,
+        "candidate": 0
+      },
+      "task_real_03": {
+        "current": 0,
+        "candidate": 0
+      },
+      "task_real_04": {
+        "current": 0,
+        "candidate": 0
+      },
+      "task_real_05": {
+        "current": 0,
+        "candidate": 0
+      },
+      "task_real_06": {
+        "current": 1,
+        "candidate": 1
+      },
+      "task_real_07": {
+        "current": 1,
+        "candidate": 0
+      },
+      "task_real_08": {
+        "current": 0,
+        "candidate": 0
+      },
+      "task_real_09": {
+        "current": 0,
+        "candidate": 1
+      },
+      "task_real_10": {
+        "current": 0,
+        "candidate": 0
+      },
+      "task_real_11": {
+        "current": 0,
+        "candidate": 0
+      },
+      "task_real_12": {
+        "current": 0,
+        "candidate": 0
+      },
+      "task_real_13": {
+        "current": 0,
+        "candidate": 0
+      },
+      "task_real_14": {
+        "current": 0,
+        "candidate": 0
+      },
+      "task_real_15": {
+        "current": 0,
+        "candidate": 0
+      },
+      "task_real_16": {
+        "current": 1,
+        "candidate": 1
+      },
+      "task_real_17": {
+        "current": 0,
+        "candidate": 0
+      },
+      "task_real_18": {
+        "current": 0,
+        "candidate": 0
+      },
+      "task_real_19": {
+        "current": 0,
+        "candidate": 0
+      },
+      "task_real_20": {
+        "current": 0,
+        "candidate": 0
+      }
+    }
+  },
+  "retention": {
+    "study": "retention",
+    "code_sha256": "2c890ef84a5e13c1314f4d3012d079caba85b4a65374e1052563d88e1824f5ab",
+    "model": "deepseek-chat",
+    "seed": 1124,
+    "n": 60,
+    "rechecked": 40,
+    "patches": 40,
+    "arms": {
+      "off": {
+        "n": 20,
+        "passed": 11,
+        "completed": 9,
+        "public": 14,
+        "tokens": 6165402,
+        "steps": 409,
+        "generated": 44972,
+        "patch": 17,
+        "edit_tokens": 11236,
+        "repeat_edit_tokens": 4871,
+        "reminders": 12,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "child_tokens": 0,
+        "child_steps": 0,
+        "child_calls": 0,
+        "no_edit": 3,
+        "median_first_edit": 13,
+        "estimated_usd": 1.701985,
+        "median_sec": 34.551,
+        "observations": {
+          "PASS": 9,
+          "LOOP_THRASHING": 5,
+          "HIDDEN_TESTS_FAILED": 3,
+          "MAX_STEPS_EXHAUSTED": 3
+        },
+        "calls": {
+          "list_files": 21,
+          "grep": 118,
+          "read_file": 225,
+          "edit_file": 40,
+          "run_pytest": 115
+        },
+        "failures": {
+          "run_pytest": 54
+        }
+      },
+      "compact": {
+        "n": 20,
+        "passed": 1,
+        "completed": 1,
+        "public": 2,
+        "tokens": 1287833,
+        "steps": 230,
+        "generated": 25221,
+        "patch": 4,
+        "edit_tokens": 5526,
+        "repeat_edit_tokens": 3978,
+        "reminders": 3,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "child_tokens": 0,
+        "child_steps": 0,
+        "child_calls": 0,
+        "no_edit": 15,
+        "median_first_edit": 4,
+        "estimated_usd": 0.368648,
+        "median_sec": 10.674,
+        "observations": {
+          "LOOP_THRASHING": 17,
+          "MAX_STEPS_EXHAUSTED": 1,
+          "HIDDEN_TESTS_FAILED": 1,
+          "PASS": 1
+        },
+        "calls": {
+          "list_files": 34,
+          "grep": 67,
+          "read_file": 178,
+          "edit_file": 19,
+          "run_pytest": 18
+        },
+        "failures": {
+          "run_pytest": 13,
+          "edit_file": 4
+        }
+      },
+      "retained": {
+        "n": 20,
+        "passed": 12,
+        "completed": 8,
+        "public": 16,
+        "tokens": 4889671,
+        "steps": 393,
+        "generated": 46496,
+        "patch": 19,
+        "edit_tokens": 13318,
+        "repeat_edit_tokens": 5260,
+        "reminders": 10,
+        "memory": 0,
+        "loaded": 0,
+        "ranked": 0,
+        "child_tokens": 0,
+        "child_steps": 0,
+        "child_calls": 0,
+        "no_edit": 1,
+        "median_first_edit": 11,
+        "estimated_usd": 1.358803,
+        "median_sec": 29.454,
+        "observations": {
+          "MAX_STEPS_EXHAUSTED": 3,
+          "LOOP_THRASHING": 5,
+          "PASS": 8,
+          "HIDDEN_TESTS_FAILED": 4
+        },
+        "calls": {
+          "list_files": 22,
+          "grep": 125,
+          "read_file": 223,
+          "edit_file": 46,
+          "run_pytest": 96,
+          "update_plan": 1
+        },
+        "failures": {
+          "run_pytest": 41,
+          "edit_file": 2
+        }
+      }
+    },
+    "pairs": {
+      "compact": {
+        "baseline": "off",
+        "wins": 0,
+        "losses": 10,
+        "ties": 10,
+        "improved_tasks": 0,
+        "worse_tasks": 10,
+        "token_delta": -4877569
+      },
+      "retained": {
+        "baseline": "off",
+        "wins": 3,
+        "losses": 2,
+        "ties": 15,
+        "improved_tasks": 3,
+        "worse_tasks": 2,
+        "token_delta": -1275731
+      }
+    },
+    "per_task": {
+      "task_real_01": {
+        "off": 1,
+        "compact": 0,
+        "retained": 1
+      },
+      "task_real_02": {
+        "off": 0,
+        "compact": 0,
+        "retained": 0
+      },
+      "task_real_03": {
+        "off": 0,
+        "compact": 0,
+        "retained": 0
+      },
+      "task_real_04": {
+        "off": 1,
+        "compact": 0,
+        "retained": 1
+      },
+      "task_real_05": {
+        "off": 0,
+        "compact": 0,
+        "retained": 0
+      },
+      "task_real_06": {
+        "off": 1,
+        "compact": 0,
+        "retained": 1
+      },
+      "task_real_07": {
+        "off": 1,
+        "compact": 0,
+        "retained": 1
+      },
+      "task_real_08": {
+        "off": 1,
+        "compact": 0,
+        "retained": 0
+      },
+      "task_real_09": {
+        "off": 1,
+        "compact": 0,
+        "retained": 0
+      },
+      "task_real_10": {
+        "off": 0,
+        "compact": 0,
+        "retained": 1
+      },
+      "task_real_11": {
+        "off": 1,
+        "compact": 0,
+        "retained": 1
+      },
+      "task_real_12": {
+        "off": 1,
+        "compact": 0,
+        "retained": 1
+      },
+      "task_real_13": {
+        "off": 0,
+        "compact": 0,
+        "retained": 0
+      },
+      "task_real_14": {
+        "off": 1,
+        "compact": 0,
+        "retained": 1
+      },
+      "task_real_15": {
+        "off": 0,
+        "compact": 0,
+        "retained": 0
+      },
+      "task_real_16": {
+        "off": 1,
+        "compact": 1,
+        "retained": 1
+      },
+      "task_real_17": {
+        "off": 1,
+        "compact": 0,
+        "retained": 1
+      },
+      "task_real_18": {
+        "off": 0,
+        "compact": 0,
+        "retained": 0
+      },
+      "task_real_19": {
+        "off": 0,
+        "compact": 0,
+        "retained": 1
+      },
+      "task_real_20": {
+        "off": 0,
+        "compact": 0,
+        "retained": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "sha256": "61ce2cdd60a28be4d38ca9a161b9768d3ed1e2fabc2671f2bdef4f91bd157573",
+  "tasks": {
+    "task_real_01": {
+      "base": "08dca284ba5446a026afdc34067b658f9da989eb",
+      "fix": "c629214760c78c0a2235e896d335cccfb3a64466",
+      "original": {
+        "public": false,
+        "requirements": {
+          "equal": "failed",
+          "hash": "failed",
+          "length": "verified",
+          "space": "unverified"
+        },
+        "hidden": null
+      },
+      "reference": {
+        "public": true,
+        "requirements": {
+          "equal": "verified",
+          "hash": "verified",
+          "length": "verified",
+          "space": "unverified"
+        },
+        "hidden": true
+      }
+    },
+    "task_real_06": {
+      "base": "826426fc88773515fab149a5f6bde85761e57fbb",
+      "fix": "26fa1d42ccd98010d5fcf701dd10069e761b034c",
+      "original": {
+        "public": false,
+        "requirements": {
+          "tag": "failed",
+          "wheel": "failed",
+          "valid": "verified"
+        },
+        "hidden": null
+      },
+      "reference": {
+        "public": true,
+        "requirements": {
+          "tag": "verified",
+          "wheel": "verified",
+          "valid": "verified"
+        },
+        "hidden": true
+      }
+    },
+    "task_real_11": {
+      "base": "ac0e297ec2d7d78455a7d18ce306996e668c4a85",
+      "fix": "90a2973f85fffc4d8a20effb2bcdff3f394c5e62",
+      "original": {
+        "public": false,
+        "requirements": {
+          "option": "failed",
+          "isolated": "failed",
+          "default": "verified"
+        },
+        "hidden": null
+      },
+      "reference": {
+        "public": true,
+        "requirements": {
+          "option": "verified",
+          "isolated": "verified",
+          "default": "verified"
+        },
+        "hidden": true
+      }
+    }
+  }
+}

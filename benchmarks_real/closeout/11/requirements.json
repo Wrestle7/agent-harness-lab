@@ -1,0 +1,5 @@
+[
+  {"id":"option","text":"调用参数和上下文设置可同名并独立生效","tests":["requirements_public/test_requirements.py::test_invoke_option_and_context_setting"]},
+  {"id":"isolated","text":"单次设置优先且不污染后续执行","tests":["requirements_public/test_requirements.py::test_command_defaults_are_preserved"]},
+  {"id":"default","text":"未传映射时保留命令默认值","tests":["requirements_public/test_requirements.py::test_regular_invocation"]}
+]

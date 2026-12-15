@@ -1,0 +1,5 @@
+[
+  {"id":"empty","text":"空列表和未设置的帮助输出一致","tests":["requirements_public/test_requirements.py::test_empty"]},
+  {"id":"prefix","text":"使用自动前缀生成候选变量名","tests":["requirements_public/test_requirements.py::test_prefix"]},
+  {"id":"missing","text":"必填缺失时按声明顺序逐个引用列表或元组中的名称","tests":["requirements_public/test_requirements.py::test_missing"]}
+]
