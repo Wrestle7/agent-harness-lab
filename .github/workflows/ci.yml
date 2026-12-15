@@ -1,0 +1,47 @@
+name: Agent Harness checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      validate_upstream:
+        description: Run the 20 upstream tasks against their pinned baseline and fix
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TMPDIR: ${{ github.workspace }}/.tmp_sandbox/work
+      TEMP: ${{ github.workspace }}/.tmp_sandbox/work
+      TMP: ${{ github.workspace }}/.tmp_sandbox/work
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p .tmp_sandbox/work
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install test and service dependencies
+        run: python -m pip install -e '.[dev,service]'
+      - name: Build the sandbox image without sending the source tree
+        run: docker build -t agent-harness-sandbox:py311 - < Dockerfile.sandbox
+      - name: Run unit tests and Docker integration tests without API keys
+        run: python -m pytest -p no:cacheprovider -ra tests
+      - name: Recalculate the published results without model access
+        run: |
+          PYTHONPATH=src python scripts/study_report.py --verify-export benchmarks_real/results/20261214
+          PYTHONPATH=src python -m scripts.decision_report
+          PYTHONPATH=src python -m scripts.closeout_audit --check benchmarks_real/results/20261215-closeout/ark.json benchmarks_real/results/20261215-closeout/qwen.json
+          PYTHONPATH=src python -m scripts.coverage_analysis --check benchmarks_real/results/20261215-coverage/results.json
+          PYTHONPATH=src python -m scripts.coverage_analysis --check benchmarks_real/results/20261215-coverage/history.json
+          PYTHONPATH=src python -m scripts.coverage_analysis --check benchmarks_real/results/20261215-coverage/qwen.json
+      - name: Verify upstream task baselines and reference fixes
+        if: github.event_name == 'workflow_dispatch' && inputs.validate_upstream
+        run: python scripts/real_suite.py --sandbox docker
