@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from agent_harness.sandbox.docker import DEFAULT_DOCKER_IMAGE, run_command_in_docker
+from agent_harness.sandbox.patch import Changes
 from agent_harness.sandbox.process import (
     DEFAULT_MAX_STREAM_BYTES,
     CommandResult,
@@ -28,6 +29,8 @@ from agent_harness.sandbox.process import (
 DEFAULT_IGNORE_NAMES: frozenset[str] = frozenset(
     {
         ".git",
+        ".env",
+        ".tmp_sandbox",
         "__pycache__",
         ".pytest_cache",
         ".mypy_cache",
@@ -79,6 +82,7 @@ class SandboxWorkspace:
         self._temp_root: Path | None = None
         self._repo_root: Path | None = _existing_root.resolve() if _existing_root else None
         self._owns_dir = _existing_root is None
+        self.changes: Changes = {}
 
     @classmethod
     def from_existing_dir(
@@ -115,12 +119,21 @@ class SandboxWorkspace:
             raise SandboxInitError(f"源仓库不存在或不是目录: {self.source_repo}")
 
         try:
+            def exclude(folder: str, names: list[str]) -> set[str]:
+                # 复制前过滤链接，避免 copytree 跟随指向仓库外的目录或文件。
+                return {n for n in names if n in self.ignore_names
+                        or (Path(folder) == self.source_repo and n in {"runs", "traces", ".agent_harness"})
+                        or (n.startswith(".env.") and n != ".env.example")
+                        or (Path(folder) / n).is_symlink()
+                        or (os.name == "nt" and os.lstat(Path(folder) / n).st_file_attributes
+                            & stat.FILE_ATTRIBUTE_REPARSE_POINT)}
+
             temp_dir = Path(tempfile.mkdtemp(prefix=self.prefix))
             repo_copy = temp_dir / "repo"
             shutil.copytree(
                 self.source_repo,
                 repo_copy,
-                ignore=shutil.ignore_patterns(*self.ignore_names),
+                ignore=exclude,
                 symlinks=False,
             )
         except OSError as exc:

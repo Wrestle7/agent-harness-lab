@@ -108,6 +108,9 @@ class FailureLesson(BaseModel):
     topic: str = Field(min_length=1, max_length=120)
     lesson: str = Field(min_length=1, max_length=1_000)
     tags: list[str] = Field(default_factory=list)
+    source_task: str | None = Field(default=None, min_length=1, max_length=200)
+    source_run: str | None = Field(default=None, min_length=1, max_length=300)
+    review_sha256: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
     repo_scope: str | None = Field(default=None, max_length=120)
     status: MemoryStatus = Field(default=MemoryStatus.ACTIVE)
     polarity: str | None = Field(
@@ -161,6 +164,9 @@ class MemoryBundle(BaseModel):
     total_lessons_scanned: int = Field(default=0, ge=0)
     skipped_corrupt_lines: int = Field(default=0, ge=0)
     skipped_inactive: int = Field(default=0, ge=0)
+    inactive_ids: list[str] = Field(default_factory=list)
+    source_excluded_ids: list[str] = Field(default_factory=list)
+    superseded_versions: int = Field(default=0, ge=0)
     conflict_groups: list[list[str]] = Field(default_factory=list)
     suppressed_conflict_ids: list[str] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
@@ -297,6 +303,16 @@ class FailureMemoryStore:
                 )
         return lessons, skipped_corrupt, warnings
 
+    @staticmethod
+    def current(lessons: list[FailureLesson]) -> list[FailureLesson]:
+        """每个 ID 只保留最新版本，同一时刻以最后追加的为准。停用记录同样参与选择。"""
+        latest = {}
+        for item in lessons:
+            previous = latest.get(item.id)
+            if previous is None or previous.updated_at.timestamp() <= item.updated_at.timestamp():
+                latest[item.id] = item
+        return list(latest.values())
+
     def append(self, lesson: FailureLesson) -> None:
         """追加持久化一条结构化失败经验并立即 flush。"""
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -319,6 +335,23 @@ def _collect_repo_hints(repo_root: Path, *, max_files: int = 40) -> str:
     return " ".join(parts)
 
 
+def _matched_task_tags(task: str, tags: list[str]) -> list[str]:
+    """仅用题面中的完整标签。嵌套标签只计一次，避免文件名等仓库提示造成误召回。"""
+    terms = {tag.strip().casefold() for tag in tags if 2 <= len(tag.strip()) <= 80}
+    query = task.casefold()
+    hits = []
+    for term in sorted(terms, key=lambda s: (-len(s), s)):
+        if any(term in longer for longer in hits):
+            continue
+        if term.isascii():
+            if len(term) < 3 or not re.search(r"(?<![a-z0-9_])" + re.escape(term) + r"(?![a-z0-9_])", query):
+                continue
+        elif term not in query:
+            continue
+        hits.append(term)
+    return hits
+
+
 class LightweightMemoryManager:
     """统一编排项目规则加载、历史失败经验 Top-K 检索、冲突检测与安全隔离渲染。"""
 
@@ -330,6 +363,7 @@ class LightweightMemoryManager:
         top_k: int = 3,
         max_lessons_chars: int = 1_500,
         min_score: float = 0.15,
+        tag_pairs: bool = False,
         conflict_policy: ConflictPolicy = ConflictPolicy.ANNOTATE,
     ) -> None:
         self.store = FailureMemoryStore(memory_file) if memory_file is not None else None
@@ -337,6 +371,7 @@ class LightweightMemoryManager:
         self.top_k = top_k
         self.max_lessons_chars = max_lessons_chars
         self.min_score = min_score
+        self.tag_pairs = tag_pairs
         self.conflict_policy = conflict_policy
 
     def _score_lesson(
@@ -485,17 +520,28 @@ class LightweightMemoryManager:
         repo_hints = _collect_repo_hints(repo_root)
         query_tokens = _tokenize(f"{task} {effective_repo_name} {repo_hints}")
 
-        skipped_inactive = 0
+        inactive_ids = []
+        source_excluded = []
+        revisions = FailureMemoryStore.current(all_lessons)
         scored: list[MemoryCandidate] = []
-        for lesson in all_lessons:
+        for lesson in revisions:
             if lesson.status == MemoryStatus.DEPRECATED:
-                skipped_inactive += 1
+                inactive_ids.append(lesson.id)
+                continue
+            if lesson.source_task and lesson.source_task.casefold() == effective_repo_name.casefold():
+                source_excluded.append(lesson.id)
                 continue
             score, matched = self._score_lesson(
                 lesson,
                 query_tokens=query_tokens,
                 repo_name=effective_repo_name,
             )
+            if self.tag_pairs and (not lesson.repo_scope or lesson.repo_scope == "*"
+                                   or lesson.repo_scope.casefold() == effective_repo_name.casefold()):
+                hits = _matched_task_tags(task, lesson.tags)
+                if len(hits) >= 2:
+                    score = max(score, 0.15)
+                    matched = sorted(set(matched) | set(hits))
             if score >= self.min_score:
                 scored.append(MemoryCandidate(lesson=lesson, score=score, matched_terms=matched))
 
@@ -546,7 +592,10 @@ class LightweightMemoryManager:
             selected_lessons=selected,
             total_lessons_scanned=len(all_lessons),
             skipped_corrupt_lines=skipped_corrupt,
-            skipped_inactive=skipped_inactive,
+            skipped_inactive=len(inactive_ids),
+            inactive_ids=inactive_ids,
+            source_excluded_ids=source_excluded,
+            superseded_versions=len(all_lessons) - len(revisions),
             conflict_groups=conflict_groups,
             suppressed_conflict_ids=suppressed_conflict_ids,
             warnings=warnings,

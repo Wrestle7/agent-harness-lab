@@ -6,10 +6,13 @@
 from __future__ import annotations
 
 import asyncio
+import difflib
 import heapq
 import os
 import re
+import shutil
 import sys
+import tempfile
 from collections.abc import Awaitable, Callable
 from pathlib import Path
 
@@ -17,6 +20,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from agent_harness.loop.errors import ProbeOutcome, execute_write_with_state_probe
 from agent_harness.sandbox.process import run_subprocess_in_sandbox
+from agent_harness.sandbox.patch import checked_path
 from agent_harness.sandbox.workspace import DEFAULT_IGNORE_NAMES, PathViolationError, SandboxWorkspace
 from agent_harness.tools.permissions import PermissionLevel
 from agent_harness.tools.registry import ToolOutput, ToolRegistry, ToolSpec
@@ -24,6 +28,40 @@ from agent_harness.tools.registry import ToolOutput, ToolRegistry, ToolSpec
 
 DEFAULT_MAX_READ_LINES = 200
 DEFAULT_MAX_FILE_BYTES = 1_000_000  # 1MB 上限，防止读取巨型文件或二进制块
+
+
+def _edit_hint(original: str, old_text: str) -> str:
+    """仅返回候选行供模型复查，写入仍要求精确唯一匹配。"""
+    needle = max((s.strip() for s in old_text.splitlines()), key=len, default="")[:160]
+    if len(needle) < 4:
+        return ""
+    lines = original.splitlines()
+    candidates = [s.strip()[:160] for s in lines[:5000]]
+    matches = difflib.get_close_matches(needle, candidates, n=1, cutoff=0.72)
+    if not matches:
+        return ""
+    index = candidates.index(matches[0])
+    return f"\n相似行仅供核对 L{index+1}: {lines[index][:160]}"
+
+
+async def _atomic_write(path: Path, data: bytes, before: bytes) -> None:
+    # 后台线程只写临时文件。取消后不再执行提交，避免迟到的线程覆盖后续编辑。
+    with tempfile.NamedTemporaryFile(dir=path.parent, prefix=".agent-edit-", delete=False) as temp:
+        staged = Path(temp.name)
+    try:
+        worker = asyncio.create_task(asyncio.to_thread(staged.write_bytes, data))
+        try:
+            await asyncio.shield(worker)
+        except asyncio.CancelledError:
+            # Windows 要先关闭文件句柄再清理临时文件。
+            await asyncio.shield(worker)
+            raise
+        if path.read_bytes() != before:
+            raise OSError("保存前文件已变化，请重新读取后编辑")
+        shutil.copymode(path, staged)
+        os.replace(staged, path)
+    finally:
+        staged.unlink(missing_ok=True)
 
 
 class ReadFileArgs(BaseModel):
@@ -77,19 +115,25 @@ class EditFileArgs(BaseModel):
     )
     new_text: str = Field(description="替换后的新代码片段")
 
+    @model_validator(mode="after")
+    def normalize_crlf(self) -> EditFileArgs:
+        self.old_text = self.old_text.replace("\r\n", "\n")
+        self.new_text = self.new_text.replace("\r\n", "\n")
+        return self
+
 
 class RunPytestArgs(BaseModel):
     """在沙盒目录内运行 pytest 验证代码改动。"""
 
     model_config = ConfigDict(extra="forbid")
 
-    target: str = Field(default=".", description="测试目录或测试文件路径（沙盒内相对路径）")
+    target: str = Field(default=".", description="测试目录、文件或文件::类::测试名（沙盒内相对路径）")
     keyword: str | None = Field(default=None, description="可选 pytest -k 过滤表达式")
     timeout_sec: float | None = Field(
         default=None,
         gt=0.0,
         le=300.0,
-        description="可选单次超时时间（秒），省略时使用全局配置",
+        description="单次超时秒数，仅可缩短全局上限",
     )
 
     @model_validator(mode="after")
@@ -120,14 +164,10 @@ def create_builtin_registry(
     max_read_lines: int = DEFAULT_MAX_READ_LINES,
     max_file_bytes: int = DEFAULT_MAX_FILE_BYTES,
     write_bytes_fn: Callable[[Path, bytes], Awaitable[None]] | None = None,
+    edit_feedback: str = "preview",
 ) -> ToolRegistry:
     """创建绑定到指定沙盒实例的内置工具。"""
-    registry = ToolRegistry()
-
-    async def _default_write_bytes(path: Path, data: bytes) -> None:
-        await asyncio.to_thread(path.write_bytes, data)
-
-    effective_writer = write_bytes_fn or _default_write_bytes
+    registry = ToolRegistry(sandbox)
 
     async def handle_list_files(args: ListFilesArgs) -> ToolOutput:
         base = sandbox.resolve_path(args.path, must_exist=True)
@@ -275,6 +315,11 @@ def create_builtin_registry(
 
     async def handle_edit_file(args: EditFileArgs) -> ToolOutput:
         resolved = sandbox.resolve_path(args.path, must_exist=True)
+        rel = sandbox.to_relative_posix(resolved)
+        try:
+            checked_path(sandbox.root, rel)
+        except ValueError as exc:
+            raise PathViolationError(str(exc)) from exc
         if resolved.is_dir():
             return ToolOutput(
                 ok=False,
@@ -295,8 +340,10 @@ def create_builtin_registry(
             )
 
         raw_bytes = resolved.read_bytes()
-        newline_style = "\r\n" if b"\r\n" in raw_bytes else "\n"
-        original = raw_bytes.decode("utf-8").replace("\r\n", "\n")
+        if rel in sandbox.changes and sandbox.changes[rel][1] != raw_bytes:
+            return ToolOutput(ok=False, error_type="edit_error", content="文件已在编辑工具之外变化，拒绝覆盖。")
+        source = raw_bytes.decode("utf-8")
+        original = source.replace("\r\n", "\n")
         occurrences = original.count(args.old_text)
         if occurrences == 0:
             return ToolOutput(
@@ -305,6 +352,7 @@ def create_builtin_registry(
                 content=(
                     f"在 `{args.path}` 中未找到匹配的 old_text。"
                     "请先调用 read_file 查看最新内容，确保缩进和换行完全一致。"
+                    f"{_edit_hint(original, args.old_text)}"
                 ),
             )
         if occurrences > 1:
@@ -318,9 +366,28 @@ def create_builtin_registry(
             )
 
         updated = original.replace(args.old_text, args.new_text, 1)
-        if newline_style == "\r\n":
-            updated = updated.replace("\n", "\r\n")
-        target_bytes = updated.encode("utf-8")
+        if updated == original:
+            return ToolOutput(ok=False, error_type="edit_error", content="替换前后内容相同，未修改文件。")
+        # 匹配使用 LF 视图。只在替换范围内写入本地换行符，原文件其他段落保持逐字节一致。
+        first = original.index(args.old_text)
+        if source == original:
+            target_bytes = updated.encode("utf-8")
+        else:
+            # 把 LF 偏移映射到原文，兼容同一文件混用 CRLF 与 LF。
+            def raw_offset(pos: int) -> int:
+                start = 0
+                for _ in range(original.count("\n", 0, pos)):
+                    start = source.index("\n", start) + 1
+                return start + pos - (original.rfind("\n", 0, pos) + 1)
+
+            left = raw_offset(first)
+            right = raw_offset(first + len(args.old_text))
+            eol = source.find("\n", left)
+            if eol < 0:
+                eol = source.rfind("\n")
+            newline = "\r\n" if eol > 0 and source[eol - 1] == "\r" else "\n"
+            new = args.new_text.replace("\n", newline)
+            target_bytes = (source[:left] + new + source[right:]).encode("utf-8")
 
         def _probe_edit_state() -> ProbeOutcome:
             try:
@@ -334,7 +401,8 @@ def create_builtin_registry(
             return "uncertain"
 
         probe = await execute_write_with_state_probe(
-            lambda: effective_writer(resolved, target_bytes),
+            lambda: (write_bytes_fn(resolved, target_bytes) if write_bytes_fn
+                     else _atomic_write(resolved, target_bytes, raw_bytes)),
             _probe_edit_state,
             timeout_sec=write_timeout_sec,
         )
@@ -345,23 +413,45 @@ def create_builtin_registry(
                 content=f"修改 `{sandbox.to_relative_posix(resolved)}` 失败：{probe.message}",
             )
 
+        initial = sandbox.changes.get(rel, (raw_bytes, raw_bytes))[0]
+        sandbox.changes[rel] = (initial, target_bytes)
         old_lines = len(args.old_text.splitlines())
         new_lines = len(args.new_text.splitlines())
         extra_note = f"（{probe.message}）" if probe.timed_out else ""
+        lines = updated.splitlines()
+        start = original.count("\n", 0, first)
+        preview = "\n".join(
+            f"L{i+1}: {lines[i][:160]}" for i in range(max(0, start-1), min(len(lines), start+4))
+        )
+        feedback = f"\n修改后局部片段：\n{preview}"
+        if edit_feedback == "minimal":
+            feedback = ""
+        elif edit_feedback == "snapshot" and len(updated) <= 4200 and len(lines) <= 180:
+            feedback = "\n修改后文件快照：\n" + "\n".join(
+                f"L{i}: {line}" for i, line in enumerate(lines, 1)
+            )
         return ToolOutput(
             ok=True,
             content=(
                 f"已成功修改 `{sandbox.to_relative_posix(resolved)}` "
                 f"（替换 1 处：{old_lines} 行 -> {new_lines} 行）。{extra_note}"
+                f"{feedback}"
             ),
         )
 
     async def handle_run_pytest(args: RunPytestArgs) -> ToolOutput:
-        resolved_target = sandbox.resolve_path(args.target, must_exist=True)
+        path, sep, node = args.target.partition("::")
+        resolved_target = sandbox.resolve_path(path, must_exist=True)
         rel_target = sandbox.to_relative_posix(resolved_target)
-        effective_timeout = args.timeout_sec if args.timeout_sec is not None else default_timeout_sec
+        if rel_target.startswith(("-", "@")):
+            raise ValueError("目标不能解析成命令行参数")
+        if sep:
+            if not resolved_target.is_file() or not node.strip() or "\x00" in node:
+                raise ValueError("无效的 pytest 节点，请使用文件::测试名")
+            rel_target += sep + node
+        effective_timeout = min(args.timeout_sec or default_timeout_sec, default_timeout_sec)
 
-        pytest_args = ["-q", rel_target]
+        pytest_args = ["-q"] if rel_target == "." else ["-q", rel_target]
         if args.keyword:
             pytest_args.extend(["-k", args.keyword.strip()])
 
@@ -398,7 +488,7 @@ def create_builtin_registry(
 
         return ToolOutput(
             ok=False,
-            error_type="pytest_failed",
+            error_type="pytest_failed" if cmd_result.exit_code == 1 else "pytest_error",
             exit_code=cmd_result.exit_code,
             content=(
                 f"pytest 未通过（exit_code={cmd_result.exit_code}）：\n"

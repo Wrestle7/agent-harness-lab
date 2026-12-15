@@ -20,7 +20,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 
-from agent_harness.sandbox.workspace import PathViolationError
+from agent_harness.sandbox.workspace import PathViolationError, SandboxWorkspace
 from agent_harness.schemas import ToolCall, ToolResult
 from agent_harness.tools.permissions import PermissionLevel, PermissionPolicy
 from agent_harness.trace import JsonlTraceWriter
@@ -120,7 +120,8 @@ def _format_validation_error(tool_name: str, exc: ValidationError) -> str:
 class ToolRegistry:
     """管理全部工具定义并统一承接校验、权限门控与容错执行。"""
 
-    def __init__(self) -> None:
+    def __init__(self, workspace: SandboxWorkspace | None = None) -> None:
+        self.workspace = workspace
         self._specs: dict[str, ToolSpec] = {}
 
     def register(self, spec: ToolSpec, *, replace: bool = False) -> None:
