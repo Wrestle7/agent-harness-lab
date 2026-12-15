@@ -150,7 +150,17 @@ def verify_export(data):
     order = qwen.schedule() if is_qwen else [list(x) for x in schedule()]
     if prior:
         order = [[t, a] for a in ARMS for t in ids]
-        require(meta["archive"] == sha256(history.ARCHIVE.read_bytes()).hexdigest(), "历史 B 组来源变化")
+        raw_archive = history.ARCHIVE.read_bytes()
+        lf_archive = raw_archive.replace(b"\r\n", b"\n")
+        crlf_archive = lf_archive.replace(b"\n", b"\r\n")
+        require(
+            meta["archive"] in {
+                sha256(raw_archive).hexdigest(),
+                sha256(lf_archive).hexdigest(),
+                sha256(crlf_archive).hexdigest(),
+            },
+            "历史 B 组来源变化",
+        )
         for item in entries[:len(ids)]:
             old = prior[item["trial"]["task_id"]]
             require(all(item[k] == old[k] for k in ("steps", "versions", "request_chain", "tools"))

@@ -31,7 +31,7 @@ _PROTECTED_TEST_CONFIG_NAMES: frozenset[str] = frozenset({"conftest.py", "pytest
 
 def is_test_rel_path(rel_posix: str) -> bool:
     """判断归一化后的沙盒相对路径是否属于受保护的测试文件或测试配置。"""
-    norm = PurePosixPath(rel_posix.strip("/"))
+    norm = PurePosixPath(rel_posix.replace("\\", "/").strip("/"))
     if not norm.parts:
         return False
 
@@ -57,8 +57,9 @@ def make_no_test_edit_guard(sandbox: SandboxWorkspace) -> WriteGuardFn:
         raw_path = args.get("path")
         if not isinstance(raw_path, str) or not raw_path.strip():
             return None
+        normalized = raw_path.replace("\\", "/")
         try:
-            resolved = sandbox.resolve_path(raw_path, must_exist=False)
+            resolved = sandbox.resolve_path(normalized, must_exist=False)
         except PathViolationError:
             # 越界路径留给工具内部抛出 path_violation，保持错误分类准确
             return None
