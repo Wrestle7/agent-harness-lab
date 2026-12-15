@@ -187,7 +187,7 @@
 - **根因**：把 Memory 当成普通相似度检索（高分就注入），忽略了“高相似 ≠ 同语境有效”以及跨项目/跨命名导致的语义冲突。
 - **改进后的做法与取舍（修复）**：
   - 升级 `_detect_conflicts()` 为“同 `topic` **或** `topic+tags` 高词项重叠（≥2 公共词或 Jaccard ≥ 0.35）”配合立场 `polarity` / 正反禁令线索与连通分量归并，精准抓出跨主题冲突；
-  - 新增可配置 `ConflictPolicy`（`annotate` 打标警示 vs `suppress` 直接熔断屏蔽），在宁缺毋滥的高严谨场景下直接拦截冲突记忆（详见 `docs/interview/hooks.md` 挖坑点 5）。
+  - 新增可配置 `ConflictPolicy`（`annotate` 打标警示 vs `suppress` 直接熔断屏蔽），在宁缺毋滥的高严谨场景下直接拦截冲突记忆（回归测试见 `tests/test_plan_and_memory.py` 与 `scripts/fault_injection.py`）。
 
 ### [2026-12-08] 故障注入 4（tools/registry + loop）：一次挂 30 个工具引发 Schema 膨胀与选错工具风险
 - **故障标签**：`TOOL_SCHEMA_HALLUCINATION` / `CONTEXT_LOSS`
@@ -238,13 +238,13 @@
   - **剩余唯一 Bad Case 拆解（`task_09_kv_transaction #1`，Step 15 `loop_detected`）**：
     - 拆 Trace 发现两处精细权衡：① 对同一文件需连续做 3 处修改时，`edit_file` 后立刻折叠旧 `read_file` 会诱发模型多花 1 步重读确认（也是短/中任务步数略升、总均值偏高的主因）；② Step 12 读 `1-110` 行、Step 13 翻页续读 `104-121` 行（7 行上下文衔接重叠）被当前严苛的“任意行重叠即计重读”命中（后续可将重复读判定收紧为“重叠比例 ≥ 50%”，避免误伤带上下文余量的分页阅读）。
 
-### [2026-12-08] evals + sandbox：20 题 SWE-bench `hidden_tests/` 公开/隐藏分离 + 4 路并发 Qwen 实测抓出真实 `OVERFIT_PUBLIC_TESTS`
+### [2026-12-08] Qwen 的 20 题实验有 3 次公开测试通过、隐藏测试失败
 - **故障标签**：`VERIFIER_HACK` / `PREMATURE_STOP` / `CONTEXT_LOSS`
 - **最初简单做法**：全部测试用例均放在沙盒公开 `tests/` 目录内，且 `run_eval_suite()` 串行逐趟执行（40 趟 Qwen 串行需 ~30 分钟）。
 - **故意造坑 / 实测暴露的问题（现象 + Trace 定位）**：
   - 现象：将基准扩容至 **20 题（5 Easy + 8 Medium + 7 Hard，`task_01` ~ `task_20`）**，全量配齐物理隔离的 `hidden_tests/`，并在 `runner.py` 接入 `asyncio.Semaphore(4)` 4 路并发 + `asyncio.Lock` 原子落盘，在课题组 **Qwen3.5-122B-A10B** 上跑 20 × 1 × A/B（40 趟，`eval-20261208-060124-989dd1`）：
     - **并发提速实测**：40 趟累计单趟耗时 **1,792 秒（~29.9 分钟）**，4 路并发实际墙钟仅耗时 **~8.7 分钟（提速 3.43×）**，且 `trials.jsonl` 40 行零损坏；
-    - **隐藏测试真实揪出 3 趟过拟合/欠泛化修复（`OVERFIT_PUBLIC_TESTS`）**：`task_02_ini_parser`（开/关折叠两趟均 `stop=completed` 公开 4/4 全绿，但隐藏终审测引号后 `;` 行尾注释挂掉）与 `task_07_event_bus`（`masking_on` 公开全绿、隐藏通配边界挂掉）；
+    - **复核结果**  `task_02_ini_parser` 两次均漏掉引号后的分号行尾注释，当时可见规格只写了井号，属于规格不一致，现已补全说明。`task_07_event_bus` 折叠组一次漏掉通配边界。历史试次原样保留，后续先记录 `HIDDEN_TESTS_FAILED` 再复核原因。
     - **跨模型折叠收益分化**：工作集感知折叠在单任务上大幅省 Token（`task_12` **-33.3%** 省 8.3 万 Tokens、`task_13` **-53.0%**、`task_16` **-27.6%**、`task_08` **-26.5%**），且将重叠重读门槛收紧至 ≥50% 后 20 趟零 `LOOP_THRASHING` 误杀；但 Qwen 在多处修改同一文件的 `task_09`/`task_10` 上同样印证了“改完即折旧源码诱发多步重读”的现象（两趟长尾拉高总体均值 +5.1%），为后续引入“按总字符阈值触发折叠 + 延迟折叠已改源码”提供了充分实证。
 - **改进后的做法与取舍（修复）**：
   - `SandboxWorkspace` 通过 `DEFAULT_IGNORE_NAMES` 物理排除 `hidden_tests/`，评测器二阶段先做公开 SHA-256 + `pytest`，通过后再注入 `hidden_tests/` 终审；

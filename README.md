@@ -1,159 +1,221 @@
 # agent-harness-lab
 
-> 用 **Python 3.11、`Pydantic v2` 和 `asyncio`** 实现的 Coding Agent Harness。支持动态计划、项目记忆、双模式沙盒、跨进程 `stdio` MCP、5 类故障注入和 20 题并发基准评测。Web 控制台通过 FastAPI SSE 显示运行过程，SQLite 保存运行历史。全量测试共 **62 项**，其中包含真实 Docker 和 Uvicorn TCP 集成测试。
+> 基于原生 `Python 3.11 + Pydantic v2 + asyncio` 自研的 Coding Agent 执行框架与评测实验室（不依赖编排框架）。支持隔离沙盒与安全补丁交付、评测/开发双模式、断点续跑、上下文互补保留、收尾证据核对、真实开源仓库基准测试、stdio MCP 与 FastAPI SSE Web 控制台。
+
+[设计取舍与实验决策](docs/design_decisions.md) · [CLI 交付与续跑手册](docs/agent_workflow.md) · [20 题上游仓库实验报告](benchmarks_real/results/20261214/REPORT.md) · [停止条件与双模型探针](benchmarks_real/results/20261215/REPORT.md) · [收尾策略 24 趟对照](benchmarks_real/results/20261215-closeout/REPORT.md) · [首次编辑检查配对](benchmarks_real/results/20261215-coverage/REPORT.md)
 
 ---
 
-## 1. 系统全链路架构（CLI / Eval / FastAPI+SSE 三入口闭环）
+## 1. 一览：核心工程能力与真实开源仓库结果
+
+项目在 3 个真实开源 Python 仓库（`more-itertools`、`click`、`packaging`）上固定了 **20 个上游第一父提交**（10 道关联独立 Issue，10 道来自 PR，题面不提供源码路径；见 [SOURCES.md](benchmarks_real/SOURCES.md)），并与原有 20 道自建小型任务分开计分。全部统计均附带脱敏归档，可零密钥离线复算。
+
+### 1.1 上下文互补保留对照（20 道真实开源仓库题，同版本 DeepSeek）
+
+| 上下文策略（`benchmarks_real/results/20261214`） | 公开通过 | 公开+隐藏双测通过 | 正常交付（`completed`） | 全程零编辑 | 总 Tokens | 单次双测通过成本 |
+|---|---:|---:|---:|---:|---:|---:|
+| 关闭折叠（全量历史） | 14/20 | 11/20 | 9/20 | 3 | 6,165,402 | 560,491 |
+| 紧凑折叠（仅近期窗口 + 工作集） | 2/20 | 1/20 | 1/20 | 15 | 1,287,833 | 1,287,833 |
+| **补充保留互补片段（默认 `64,000` 字符软预算）** | **16/20** | **12/20** | **8/20** | **1** | **4,889,671（-20.7%）** | **407,473** |
+
+> 关键发现：紧凑折叠虽然单趟最便宜，但把多文件上下文挤掉后导致 15/20 陷入重复读取零编辑，单位成功成本反而最高；补充保留策略降低 20.7% 总用量，但与全量组 15 题平局（3 胜 2 负）、正常交付少 1 题，说明不应仅凭单批通过率差异宣称绝对胜出。
+
+### 1.2 同模型、同 5 个 MCP 工具的主流 Coding Agent 对照（20 道真实仓库题）
+
+统一使用 `deepseek-chat`（温度 0、最多 25 次请求）、相同题面、经 MCP 提供的同一组 5 个仓库工具与同一断网 Docker 双测验收（注：受限工具协议会改变外部客户端的默认工作流，仅用于观察行为差异，不代表各产品默认体验排名；详见 [design_decisions.md](docs/design_decisions.md#10-同模型同工具下的主流-coding-agent-对照)）：
+
+| 客户端 | 公开+隐藏双测通过 | 模型请求数 | 总 Tokens | 自测调用数 | 末次编辑后自测绿但终验失败 |
+|---|---:|---:|---:|---:|---:|
+| **agent-harness-lab（本项目）** | **13/20** | 311 | 4,861,123 | 74 | 4 |
+| **Kimi Code CLI 2.10.0** | **14/20** | 276 | 7,330,565 | 34 | 3 |
+| **OpenCode 1.18.32** | **13/20** | 299 | 5,093,642 | 33 | 2 |
+
+### 1.3 五项关键实证结论
+
+- **补丁交付与隔离回放**：跨 15 组共 450 趟真实实验产出的 **372 份非空补丁**，在独立干净副本中重放应用与双测核验 **372/372** 结论一致（含稳定复现的失败）；编辑工具记录首次成功写入前的字节基线，写回时保留用户原有的未提交修改与暂存区（[patch.py](src/agent_harness/sandbox/patch.py)）。
+- **为什么不能“公开测试一绿就自动停”**：在历史 60 趟运行（90 个中间代码版本）上做离线逐版本重放，每次编辑后公开通过即强制停机会把双测通过数从 **24/60 降到 21/60**（提前掐断第 01 题哈希补修与第 11 题状态恢复）。后续 24 趟收尾对照与 10 题首次编辑配对进一步证实“检查覆盖什么边界”比“何时触发检查”更具决定性，因此收尾与提前检查开关均默认关闭（[completion.py](src/agent_harness/loop/completion.py)）。
+- **半程行动提醒与可见行区间判重**：25 步预算过半仍无成功编辑时温和提醒聚焦，使 `01–16` 题双测从 `23/48 → 33/48`（零编辑 `9 → 1`），新增 `17–20` 题从 `6/12 → 9/12`；改用 $O(H+L)$ 差分数组按**实际可见连续行段**判定半页重叠重读后，小型难题 `09/10/12` 从 `3/9 → 7/9`（[engine.py](src/agent_harness/loop/engine.py)）。
+- **断点续跑与事故恢复**：[checkpoint.py](src/agent_harness/loop/checkpoint.py) 用 `FileLock` + `os.replace` 原子持久化 `pending/ready/finished` 状态并绑定源仓摘要哈希；真实两次进程退出演练（[resume.json](benchmarks_real/results/20261214/resume.json)）复用第 4 步已落盘响应零重复请求（`13,966 → 13,966 → 57,133` tokens）并完成交付。
+- **审慎对待可选扩展（默认关闭）**：AST 图检索将 20 题离线前三召回率从 `57.5%` 提至 `82.5%`，但在线端到端收益有限；只读探索子任务配来源校验引用（[evidence.py](src/agent_harness/loop/evidence.py)）较自由摘要明显止跌（`6/9` vs `2/9`），但相对纯图检索（`5/9`）增加成本且少 1 次正常交付；记忆与技能消融亦未呈现跨题稳定提分，均保留为显式可选开关。
+
+---
+
+## 2. 系统全链路架构
 
 ```mermaid
 flowchart LR
     subgraph Entry["1. 多入口接入"]
-        CLI["CLI run / eval"]
-        Web["单文件 Web 控制台<br/>会话历史 / 斜杠命令 / 工具 Diff"]
-        API["FastAPI + SSE<br/>(白名单403 / 并发429 / SQLite)"]
-        Web -->|"POST SSE"| API
+        CLI["CLI: run / eval / apply-patch / serve"]
+        Web["FastAPI + SSE Web 控制台<br/>(基础交互运行 / 逐行 Diff / SQLite 历史)"]
+        Web -->|"POST SSE"| CLI
     end
 
-    CLI --> SB["2. local / Docker 隔离沙盒<br/>临时副本排除 hidden_tests/"]
-    API --> SB
-    SB --> MEM["3. 轻量 Memory + 工具路由<br/>(AGENTS.md / 冲突屏蔽 / 30→12裁剪)"]
-    MEM --> CTX["4. 上下文视图<br/>(工作集感知折叠 + 尾钉最新 Plan)"]
-    CTX --> LLM["5. LLMClient 调用<br/>(DeepSeek/Qwen 分类退避重试)"]
-    LLM -->|"有 tool_calls"| GUARD["6. 熔断防线<br/>(费用/周期/计划空转/重叠重读)"]
-    GUARD --> REG["7. ToolRegistry<br/>list_files / grep / read_file / edit_file / run_pytest"]
-    REG --> EXEC["8. 沙盒执行 / stdio MCP<br/>local 终止进程树 / Docker 强制移除容器"]
-    EXEC --> TRUNC["9. 双层截断<br/>(上下文40/60截断 + Trace预览上限)"]
-    TRUNC --> CTX
-    LLM -->|"无 tool_calls"| VER["10. 公开验收<br/>SHA-256 + pytest"]
+    CLI --> SB["2. 隔离工作副本 + 模式隔离<br/>local / Docker(--network none --read-only)<br/>Eval(护测试) vs Dev(create_file / 限定命令)"]
+    SB --> PREP["3. 可选上下文增强(默认关)<br/>AST 符号图 / 只读探索 / Skills / 冲突屏蔽 Memory"]
+    PREP --> CTX["4. ContextManager<br/>40/60 头尾截断 + 互补片段保留(64k) + 尾钉 Plan"]
+    CTX --> LLM["5. LLMClient (OpenAI 兼容)<br/>DeepSeek / Qwen / 豆包 · 分类退避重试 · cached_tokens"]
+    LLM -->|"有 tool_calls"| GUARD["6. 护栏与循环熔断<br/>预算 / 差分数组可见区间重读 / 半程提醒 / 重复测试签名"]
+    GUARD --> REG["7. ToolRegistry & Permissions<br/>Pydantic 校验 / Top-K 菜单裁剪 / 原子写 / stdio MCP"]
+    REG --> EXEC["8. 执行与检查点<br/>进程树清理 & Docker force-rm · FileLock Checkpoint"]
+    EXEC --> CTX
+    LLM -->|"无 tool_calls"| VER["9. CompletionController & Verifier<br/>invalid_submission 拦截 · SHA-256 + pytest · 可选需求证据"]
     VER -->|"未通过"| CTX
-    VER -->|"公开通过"| DONE["11. StopReason.COMPLETED<br/>JSONL Trace / SSE 推流 / 断连清理"]
-    DONE -->|"仅 eval"| HOLDOUT["注入 hidden_tests/<br/>沿用本次沙盒模式执行终审"]
+    VER -->|"通过 / 到限"| OUT["10. 交付与终审<br/>patch.py 净差异 + .patch.json 预演写回<br/>eval 注入 hidden_tests/ 独立终审"]
 ```
 
----
-
-## 2. 核心工程亮点（v1 + v2 完整范围）
-
-- **核心组件 100% 自研（不依赖编排框架）**：`AgentLoop`、工具注册/路由/容错、`PlanState`、`LightweightMemoryManager`、`ContextManager`、二阶段防作弊验证器与并发评测引擎全部基于原生 `Python 3.11 + Pydantic v2 + asyncio` 实现；外部仅使用官方 `openai` SDK（兼容 DeepSeek / 本地 Qwen）、官方 `mcp` SDK、`FastAPI`/`uvicorn`/`aiosqlite` 与 `pytest`。
-- **Plan 动态规划与尾部钉白板**：结构化 `update_plan` 工具强制单时刻最多 1 条 `in_progress`、自动区分正常推进（`plan_updated`）与新线索重排（`plan_replanned`）；最新白板由 `ContextManager` 临时附在末尾消息视图中——**免疫旧输出折叠、防长程中间迷失，且不改早期消息前缀（Prefix Cache 友好）**；连续空转改计划受 `LOOP_DETECTED` 拦截（且不误杀参数校验自愈）。
-- **分层轻量 Memory 与冲突防投毒**：自动加载仓库规则（`AGENTS.md` / `.agent_rules.md`，带预算截断与二进制/越界软链降级）+ JSONL 结构化历史失败经验（坏行跳过、过期过滤、原生中英文词项 Top-K 匹配）；支持**跨主题高重叠冲突检测**与 `annotate` / `suppress` 双策略，并强制包裹在 User 不可信数据区，严格执行 **`系统安全红线 > 项目规则 > 历史经验`** 优先级铁律。
-- **最小安全防护、三级权限与全链路取消清理**：
-  - 每次运行克隆任务仓库到独立临时目录（物理排除 `hidden_tests/`），文件读写强过 `resolve(strict=False)` + `is_relative_to(root)` 拦截 `../` 与软链越界；
-  - `list_files` 按字典序返回沙盒相对路径，支持深度和条数上限，跳过隐藏测试、缓存目录和越界软链；
-  - `local` 模式在超时或取消时终止进程树，并设置 `PYTHONDONTWRITEBYTECODE=1`，避免快速等长修改误读旧 `.pyc`。`docker` 模式从 `Dockerfile.sandbox` 构建镜像，在只读根文件系统和断网容器中运行 pytest，默认限额为 1 CPU、512 MiB 内存和 64 个 PID。真实容器测试检查了断网、配额、只读根目录和超时后零容器残留；
-  - `ToolRegistry` 提供统一外层超时兜底（对 `run_pytest` 预留 `+5s` 防取消竞态）、Trace 大输出预览上限（防 270KB 日志撑爆 JSONL）与 30+ 工具按任务相关性 Top-K 菜单裁剪。
-- **SWE-bench 风格二阶段验收 + 4 路并发评测**：
-  - 事前 `write_guard` 路径归一化拦截改测试，事后运行前后双次核验公开测试 SHA-256 指纹 + 全量 `pytest`；
-  - 公开全绿后外部注入 `hidden_tests/` 独立终审，精准揪出硬编码/欠泛化修复（归因标签 `OVERFIT_PUBLIC_TESTS`）；
-  - `run_eval_suite` 基于 `asyncio.Semaphore(4)` + `asyncio.Lock` 原子写 `trials.jsonl` + 连续 3 次 0-token 基础设施早停熔断，自动产出分难度（Easy/Medium/Hard）对比表与失败 Bad Case 归因表。
-- **Web 控制台与服务**：`GET /` 提供 Claude Code / OpenCode 风格的单文件控制台。可用斜杠命令选择基准任务、模型和沙盒，也可切换 stdio MCP。执行流显示工具结果、逐行 Diff 和悬浮计划。`POST /api/v1/runs/stream` 提供 SSE，`GET /health` 返回服务与 Docker 状态，`GET /api/v1/benchmarks` 返回基准任务。`GET /api/v1/runs` 和 `GET /api/v1/runs/{run_id}` 查询 SQLite 历史。断连后服务回收沙盒、释放并发槽位并更新记录。
+> **入口边界说明**：Web 控制台（`server/app.py` + `server/static/index.html`）覆盖基础运行流、工具 Diff 展示、stdio MCP 切换与 SQLite 历史查询；v3 的补丁导出与应用（`apply-patch`）、开发模式（`--mode dev`）、断点续跑（`--checkpoint/--resume`）和收尾策略开关均在 CLI 主链路提供（详见 [agent_workflow.md](docs/agent_workflow.md)）。
 
 ![Web 控制台实跑截图（Docker 沙盒 + 逐行红绿 Diff + 折叠统计 + SQLite 历史）](docs/assets/web-console-demo.png)
 
 ---
 
-## 3. 真实量化评测与跨模型 A/B 调优数据
+## 3. 核心模块速览
 
-### 3.1 DeepSeek `deepseek-chat`：12 题梯度基准 × 2 次（工作集感知折叠三组对照）
-
-基准涵盖 5 Easy（`task_01~05`）+ 4 Medium（`task_06~09`）+ 3 Hard（`task_10~12`，5–6 文件多跳耦合），每组 24 趟（批次 `eval-20261208-053232-ee3d03` & `eval-20261208-054419-c7006f`）：
-
-| 实验组 | 折叠配置 | 整体 Pass@1 | Easy (10) | Medium (8) | **Hard (6)** | **Hard 均 Prompt Tokens** | **Hard Token 节省** | 整体均 Prompt Tokens |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| **Baseline** (`masking_off`) | 关闭折叠 | **100.0% (24/24)** | 100% | 100% | **100.0% (6/6)** | **103,074.2** | Baseline | 47,265.2 |
-| **初版固定窗口** (`keep=4`) | 固定计数窗口 | 66.7% (16/24) | 100% | 75.0% | **0.0% (0/6)** ❌ | 44,652.3 *(8 条早停)* | 无效 *(全 `LOOP_THRASHING`)* | 35,523.6 |
-| **工作集感知折叠** (`keep=2, files=6`) | 保护 6 活跃源码 + 折 `grep`/已改旧码 | **95.8% (23/24)** | 100% | 87.5% | **100.0% (6/6)** ✅ | **91,634.7** | **-11.1% (-11,440/趟)** ✅ | 49,291.2 (+4.3%) |
-
-> **关键发现**：固定计数窗口 `keep=4` 在 v1 的 3 文件小题上有效（15/15，省 7.7%），但扩到 5–6 文件 Hard 题后立刻因工作集大于窗口坍塌至 **0/6**；升级为**工作集感知折叠**后 Hard 组满血恢复 **6/6 (100%)** 且净省 **11.1%** Prompt Tokens（`task_10` 降 ~30%、`task_12 #2` 从 167k 降至 119k 省 **29%**）——这一设计也与后来走读 `Gemini CLI` 源码看到的 `RETRIEVAL_TOOL_NAMES_EXEMPT_FROM_COLLAPSE` 高度一致。
-
-### 3.2 Qwen `Qwen3.5-122B-A10B`：20 题全量基准 + `hidden_tests/` 隐藏终审 + 4 路并发
-
-基准扩充至 **20 题**（5 Easy + 8 Medium + 7 Hard，`task_01` ~ `task_20`，全量配齐 `hidden_tests/`），4 路并发跑 40 趟（批次 `eval-20261208-060124-989dd1`）：
-
-| 实验组 | 整体 Pass@1（公开+隐藏双过） | Easy (5) | Medium (8) | Hard (7) | 均步数 | 均 Prompt Tokens | 均单趟耗时 | 4 路并发墙钟提速 |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **`masking_off`** | **95.0% (19/20)** | 80% | **100%** | **100%** | 11.35 | 85,792.9 | 39.63s | 累计 1,792s → 实际 ~8.7m (**3.43×**) |
-| **`masking_on` (`keep=2, files=6`)** | **85.0% (17/20)** | 80% | 87.5% | 85.7% | 13.60 | 90,141.2 | 49.97s | 单任务最高省 **53.0%** (`task_13`) / **33.3%** (`task_12`) |
-
-> **隐藏终审实战战果**：20 题实测中，SWE-bench 风格 `hidden_tests/` 真实活捉 **3 趟“公开测试全绿、隐藏测试失败（`OVERFIT_PUBLIC_TESTS`）”**（如 `task_02_ini_parser` 仅修 `#` 注释漏了 `;` 注释），验证了仅靠锁死公开测试无法防止修复欠泛化/硬编码。
+- **原生无框架核心**：`AgentLoop`、工具注册与权限门、`PlanState`、`ContextManager`、`Checkpoint`、`CompletionController`、补丁交付与并发评测引擎全部基于 `Python 3.11 + Pydantic v2 + asyncio` 自研；外部仅依赖官方 `openai` SDK、`mcp` SDK、`FastAPI`/`uvicorn`/`aiosqlite`、`filelock` 与 `pytest`。
+- **隔离沙盒与安全交付**：
+  - 每次运行复制仓库至临时工作副本（物理过滤 `.git`、`.env*`、`hidden_tests/`、`runs/`、符号链接与 Windows 重解析点）；
+  - `edit_file` 采用临时文件 + `asyncio.shield` + `os.replace` 原子提交并保留混合换行符，超时后先经状态探针确认是否已落盘再决定下一步；`create_file` 采用 `os.link` 独占新建绝不覆盖；
+  - `local` 模式超时/取消强杀完整进程树并注入 `PYTHONDONTWRITEBYTECODE=1`（根治 1 秒内等长修改撞 `.pyc` 缓存）；`docker` 模式使用断网、只读根文件系统、1 CPU / 512 MiB / 64 PID 硬限额，超时强制移除容器；
+  - `apply-patch` 默认先做摘要核对与独立副本预演，确认无基线冲突后显式加 `--write` 才写回用户工作区。
+- **可观测与可复现评测**：
+  - JSONL Trace 单行即时 flush，工具大输出在上下文与 Trace 双层截断；
+  - 区分**公开通过**、**公开+隐藏双测通过**、**正常交付（`completed` 且双测通过）**、**补丁独立回放一致**四项口径，不把预算耗尽后的补验通过混计为 Agent 自主交付；
+  - 内置 5 类确定性故障注入脚本（[fault_injection.py](scripts/fault_injection.py)）与全量自动化测试（覆盖真实 Docker 容器、stdio MCP、Uvicorn TCP SSE 断连、补丁混合换行/脏基线、检查点中断恢复、收尾证据与离线报告复算）。
 
 ---
 
-## 4. 5 类故障注入演练与核心知识沉淀
-
-仓库提供一键确定性故障注入脚本（`scripts/fault_injection.py`），5/5 全部稳定复现并落盘真实 JSONL Trace：
-1. **工具超时**：自定义慢工具 `803ms` 统一兜底中止 + `run_pytest` `1238ms` 强杀 Windows 孙进程树；
-2. **270KB 超大输出**：上下文头尾截断至 2,000 字符（保住尾部 `AssertionError`），JSONL Trace 预览压至 **4,465 字节（-98.3%）**；
-3. **跨主题冲突 Memory**：精准捕获不同 `topic` 下的正反矛盾经验，`suppress` 策略拦截冲突条目仅放行干净经验；
-4. **一次挂 30 个工具**：核心常驻 + 相关性 Top-K 裁剪为 10 个，每轮直省 **50.3%** Schema 字符并精准保留任务相关工具；
-5. **穿插重读未改文件**：绕过旧纯只读滑窗的重叠重读在第 3 步先发提醒、第 5 步果断 `LOOP_DETECTED` 熔断（且 ≥50% 重叠阈值放行正常翻页衔接）。
-
-**深度技术与面试文档直达**：
-- 排障演进实录（含 18 条真实踩坑与 Trace 定位）：[docs/notes/failures.md](docs/notes/failures.md)
-- 开源/业界架构对照（`mini-swe-agent` + `Gemini CLI` 真实源码 + `Claude Code` 官方架构）：[docs/notes/harness_reading.md](docs/notes/harness_reading.md)
-- Session / Memory / RAG 边界与选型笔记：[docs/notes/session_memory_rag.md](docs/notes/session_memory_rag.md)
-- 面试 5 大挖坑点与三层防反杀手册（100% 绑定本仓库真实代码与 Trace）：[docs/interview/hooks.md](docs/interview/hooks.md)
-
----
-
-## 5. 目录结构
+## 4. 目录结构
 
 ```text
 src/agent_harness/
-  config.py          # 双 API（DeepSeek / Qwen）强类型配置、SecretStr 脱敏与全部护栏开关
-  schemas.py         # 核心协议契约（Role / StopReason / ToolCall / ToolResult / TraceEvent）
-  trace.py           # 单行追加 + 立即 flush 的 JSONL Trace 写入器（支持实时回调）
-  cli.py             # doctor / run / eval（支持并发与分层）/ serve 命令行入口
-  sandbox/           # local 临时副本 / Docker 测试容器、路径校验、超时和取消清理
-  tools/             # list_files 等 5 个内置 Pydantic 工具、三级权限、工具筛选、stdio MCP
-  plan/              # PlanState 结构化白板、update_plan 动态重规划工具
-  memory/            # AGENTS.md 项目规则加载、JSONL 失败经验检索、跨主题冲突检测与 suppress 策略
-  context/           # 40%/60% 头尾截断、工作集感知 Observation Masking、尾部钉 Plan 白板
-  loop/              # 异步 AgentLoop、LLMClient 协议、分类退避重试、SHA-256+pytest 验证器
-  evals/             # 20 题基准加载、SWE-bench hidden_tests 终审、Semaphore 并发与归因报告器
-  server/            # FastAPI POST SSE、aiosqlite 历史、static/index.html 单文件控制台
-Dockerfile.sandbox    # Docker 双模式沙盒的 Python 3.11 / pytest 镜像
-benchmarks/          # 20 个梯度多文件任务仓（task_01 ~ task_20，全配 tests/ + hidden_tests/）
-scripts/             # fault_injection.py（一键运行 5 类确定性故障注入演练）
-tests/               # 62 项自动化测试，含真实 Docker、stdio MCP 与 Uvicorn TCP
-docs/                # failures.md、harness_reading.md、session_memory_rag.md、hooks.md、reviews.md
+  config.py          # 多提供方配置（DeepSeek / Qwen / 方舟 / 硅基流动）、计价与护栏开关
+  schemas.py         # 核心契约（Role / StopReason / ToolCall / ToolResult / TraceEvent）
+  closeout.py        # 需求证据模型、状态机与动态尾预算建议
+  trace.py           # 单行追加 + flush 的 JSONL Trace 写入器
+  cli.py             # doctor / run / eval / apply-patch / serve 命令行入口
+  sandbox/           # local / Docker 沙盒、进程树清理、patch.py 净补丁导出与预演应用
+  tools/             # builtin（含原子编辑与 ::nodeid）、development、repository、symbols、skills、permissions、registry、stdio MCP
+  plan/              # PlanState 结构化白板与 update_plan 动态重规划
+  memory/            # AGENTS.md 项目规则、JSONL 失败经验检索、跨主题冲突检测与消融工具
+  context/           # 40/60 头尾截断、工作集感知折叠、64k 互补片段保留、尾钉 Plan
+  loop/              # AgentLoop、checkpoint、completion、coverage、explorer、evidence、errors、llm、verifier
+  evals/             # 并发评测引擎（Semaphore + Lock）、hidden_tests 二阶段终审与失败归因
+  server/            # FastAPI POST SSE 服务、aiosqlite 历史与单文件 Web 控制台
+benchmarks/          # 20 道自建梯度小型任务（task_01 ~ task_20，配 tests/ + hidden_tests/）
+benchmarks_real/     # 20 道上游开源仓库任务清单、验收用例与全部脱敏实验归档
+scripts/             # 故障注入、出题回放、对照实验与离线复算脚本（索引见 scripts/README.md）
+tests/               # 自动化测试套件（含真实 Docker、stdio MCP 与 Uvicorn TCP）
+docs/                # design_decisions.md、agent_workflow.md、notes/（failures / harness_reading / session_memory_rag）
+examples/skills/     # 按需加载的项目技能示例（package-review/SKILL.md）
+Dockerfile.sandbox   # 断网只读评测容器镜像定义（Python 3.11 + pytest）
 ```
 
 ---
 
-## 6. 本地环境与一键复现命令
+## 5. 快速复现与离线核验
 
-使用 Python 3.11 或更新版本。安装项目及服务、测试依赖后，可在 conda 的 `agentforge` 环境运行以下命令。
+以下所有命令从项目根目录执行，需 Python 3.11+（本项目使用 conda 环境 `agentforge`）。
+
+### 5.1 零 API 密钥、无需 Docker：离线复算全部公开实验报告
 
 ```powershell
-# 1. 安装依赖，首次运行时复制模板并填写模型 API Key
+$env:PYTHONUTF8 = '1'
+$env:PYTHONPATH = (Resolve-Path src).Path
+
+# 1. 复算 2026-12-14 的 15 组 450 趟实验与三客户端对照
+python scripts/study_report.py --verify-export benchmarks_real/results/20261214
+
+# 2. 复算 2026-12-15 双模型探针、历史 60 趟停止规则与留一敏感性
+python -m scripts.decision_report
+
+# 3. 复算 2026-12-15 收尾策略 24 趟对照与去重账本
+python -m scripts.closeout_audit --check benchmarks_real/results/20261215-closeout/ark.json benchmarks_real/results/20261215-closeout/qwen.json
+
+# 4. 复算 2026-12-15 首次编辑检查配对与精确 McNemar 检验
+python -m scripts.coverage_analysis --check benchmarks_real/results/20261215-coverage/results.json
+python -m scripts.coverage_analysis --check benchmarks_real/results/20261215-coverage/history.json
+python -m scripts.coverage_analysis --check benchmarks_real/results/20261215-coverage/qwen.json
+```
+
+### 5.2 安装依赖、构建沙盒镜像并运行完整测试套件
+
+```powershell
+# 1. 安装依赖（如需在线跑模型，复制模板并填写 API Key）
 python -m pip install -e ".[dev,service]"
 if (-not (Test-Path -LiteralPath .env)) { Copy-Item .env.example .env }
 
-# 2. 启动 Docker 后构建镜像，再运行全量 62 项测试
-docker build -f Dockerfile.sandbox -t agent-harness-sandbox:py311 .
-python -m pytest -v
+# 2. 构建断网测试镜像（仅传入 Dockerfile，避免打包整个工作区）
+$env:TMP = (New-Item -ItemType Directory -Force .tmp_sandbox/work).FullName
+$env:TEMP = $env:TMP
+$env:PYTHONUTF8 = '1'
+Get-Content -Raw -Encoding UTF8 Dockerfile.sandbox | docker build -t agent-harness-sandbox:py311 -
 
-# 3. 环境与双 API 配置自检（API Key 自动脱敏）
+# 3. 运行全量单元测试与真实 Docker / MCP / SSE 集成测试
+python -m pytest -p no:cacheprovider -ra tests
+
+# 4. 运行 5 类确定性故障注入演练（零模型费用，落盘 JSONL Trace）
+python scripts/fault_injection.py --output-dir runs/fault_injection
+```
+
+### 5.3 在线运行、补丁审阅与断点续跑
+
+```powershell
+# 配置自检（自动脱敏 API Key）
 python -m agent_harness.cli doctor
 
-# 4. 一键运行 5 类确定性故障注入演练（落盘 5 份 Trace 与汇总 JSON）
-python scripts/fault_injection.py --output-dir runs/fault_injection
-
-# 5. 在单个仓库上运行 Coding Agent（支持 --use-mcp / --no-plan / --no-memory / --no-masking）
+# 评测模式运行单任务并导出可回放补丁
 python -m agent_harness.cli --provider deepseek run `
   --repo benchmarks/task_06_invoice_ledger `
   --task "阅读 AGENTS.md、源码与测试，修复账单精度、折后计税与锁定汇率退款 Bug，确保 pytest 通过" `
-  --sandbox docker --auto-approve-pytest
+  --sandbox docker --auto-approve-pytest --out-patch runs/invoice.patch
 
-# 6. 一键复现 20 题 × 4 路并发 A/B 评测（含 SWE-bench hidden_tests 终审与工作集感知折叠）
-python -m agent_harness.cli --provider qwen eval `
-  --repeats 1 --ab --concurrency 4 --max-steps 25 `
-  --sandbox docker --keep-recent-tools 2 --working-set-files 6 -y
+# 预检补丁（默认只做摘要与临时副本预演，加 --write 才写回）
+python -m agent_harness.cli apply-patch --repo benchmarks/task_06_invoice_ledger --patch runs/invoice.patch
 
-# 7. 启动 Web 控制台
+# 启动 Web 控制台（访问 http://127.0.0.1:8000）
 python -m agent_harness.cli serve --host 127.0.0.1 --port 8000 --max-concurrency 4
 ```
 
-启动后访问 [本地控制台](http://127.0.0.1:8000)。输入 `/bench` 选择任务，或用 `/options` 填写仓库路径。`/sandbox` 切换 `local` 和 `docker`，`/mcp` 切换 stdio MCP。默认沙盒为 `local`，可在 `.env` 中通过 `AGENT_SANDBOX_MODE` 调整。
+更多开发模式（`--mode dev`）、断点续跑（`--checkpoint/--resume`）、收尾开关与 20 题上游仓库全套复现命令见 [docs/agent_workflow.md](docs/agent_workflow.md) 与 [benchmarks_real/EXPERIMENTS.md](benchmarks_real/EXPERIMENTS.md)。
+
+---
+
+## 6. 历史小仓基线（v1–v2）与延伸技术文档
+
+<details>
+<summary>展开查看早期自建 20 题基准数据（12/08 历史快照）与 5 类故障注入摘要</summary>
+
+### 早期 DeepSeek 12 题 × 2 次（工作集感知折叠演进）
+
+| 实验组（`eval-20261208-053232` & `054419`） | 整体 Pass@1 | Hard (6) | Hard 均 Prompt Tokens | 整体均 Prompt Tokens |
+|---|---:|---:|---:|---:|
+| Baseline（关闭折叠） | 100.0% (24/24) | 6/6 | 103,074.2 | 47,265.2 |
+| 初版固定窗口（`keep=4`） | 66.7% (16/24) | 0/6 | 44,652.3 *(全早停)* | 35,523.6 |
+| 工作集感知折叠（`keep=2, files=6`） | 95.8% (23/24) | 6/6 | 91,634.7 (-11.1%) | 49,291.2 (+4.3%) |
+
+### 早期 Qwen3.5-122B-A10B 20 题 + `hidden_tests/` 4 路并发
+
+| 实验组（`eval-20261208-060124`） | 整体双测通过 | 均步数 | 均 Prompt Tokens | 均耗时 | 并发提速 |
+|---|---:|---:|---:|---:|---|
+| `masking_off` | 95.0% (19/20) | 11.35 | 85,792.9 | 39.63s | 3.43×（4 路） |
+| `masking_on` (`keep=2, files=6`) | 85.0% (17/20) | 13.60 | 90,141.2 | 49.97s | — |
+
+> 注：历史批次共 3 次公开绿、隐藏红。其中 `task_02_ini_parser` 两次因当时源码注释未写明分号行尾注释属规格不一致，现已补齐说明；`task_07_event_bus` 一次为真实漏测通配边界。历史记录保持原值。
+
+### 5 类确定性故障注入（`scripts/fault_injection.py`）
+
+1. **工具超时**：慢工具 `803ms` 兜底中止 + `run_pytest` `1238ms` 强杀 Windows 孙进程树；
+2. **270KB 超大输出**：上下文 40/60 头尾截断至 2,000 字符，Trace 预览压至 4,465 字节（-98.3%）；
+3. **跨主题冲突 Memory**：精准检出跨 `topic` 矛盾经验，`suppress` 拦截冲突条目仅放行干净条目；
+4. **30 工具裁剪**：核心常驻 + 相关性 Top-K 裁至 10 个，单轮省 50.3% Schema 字符；
+5. **穿插重复读未改文件**：绕过纯只读滑窗的重复读在第 3 步提醒、第 5 步 `LOOP_DETECTED` 熔断，同时放行顺序翻页。
+
+</details>
+
+**延伸技术文档**：
+- 10 项核心工程取舍与实证边界：[docs/design_decisions.md](docs/design_decisions.md)
+- CLI 开发模式、补丁应用、断点续跑与收尾开关：[docs/agent_workflow.md](docs/agent_workflow.md)
+- 排障演进实录（含真实踩坑与 Trace 定位）：[docs/notes/failures.md](docs/notes/failures.md)
+- 开源框架源码对照（`mini-swe-agent` / `Gemini CLI` / `Claude Code`）：[docs/notes/harness_reading.md](docs/notes/harness_reading.md)
+- Session / Memory / RAG 边界笔记：[docs/notes/session_memory_rag.md](docs/notes/session_memory_rag.md)
+- 全部脚本分类索引：[scripts/README.md](scripts/README.md)

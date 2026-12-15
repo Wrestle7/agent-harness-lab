@@ -31,6 +31,7 @@ runs/
 *.sqlite
 *.sqlite3
 .tmp_sandbox/
+.private/
 
 # IDE & OS files
 .vscode/
